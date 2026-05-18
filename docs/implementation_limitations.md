@@ -1,18 +1,17 @@
 # BenchVault Implementation Limitations
 
-Last reviewed: May 15, 2026.
+Last reviewed: May 18, 2026.
 
-This document is intentionally blunt. BenchVault is designed for LabArchives GOV
-backup and offline viewing, but the current implementation has clear boundaries
-that users and maintainers should understand before relying on it for records
-work.
+This document lists what BenchVault does today and where it still has limits.
+It is meant to help notebook owners, records staff, IT/security reviewers, and
+maintainers decide how to use the app responsibly.
 
 ## Scope
 
 - BenchVault is a backup and offline-viewing app. It is not a LabArchives
   editor, synchronization client, migration tool, or disaster-recovery restore
   system.
-- The production app does not write copied data back to LabArchives. `Save
+- The production app does not write copied data back to LabArchives. `Copy
   Original` means copying a backed-up original file to a local folder.
 - The app currently targets LabArchives GOV at `api.labarchives-gov.com`. It is
   not configured for other LabArchives regions or deployments.
@@ -24,19 +23,20 @@ work.
 
 ## Read-Only Safety
 
-- Production LabArchives access is allowlisted to browser login, user-access
+- Production LabArchives access is limited to browser login, notebook access
   lookup, and full notebook backup download. This reduces accidental-write risk,
-  but it is a software guardrail rather than a mathematical proof about every
-  future change.
+  but it should still be protected by review, testing, and institutional
+  controls.
 - The repository includes one intentionally write-capable helper,
   `scripts/labarchives_seed_bio_test_notebook.py`, for synthetic integration
   notebooks. It is locked behind an environment guard and an explicit
-  acknowledgement flag, but it must still be treated as a dangerous test tool.
+  acknowledgement flag. It is maintainer-only and is not part of the production
+  app.
 - The app cannot prevent a user from taking unrelated actions in the LabArchives
   web UI after the browser login page opens.
-- The read-only contract is enforced by code review, tests, endpoint allowlists,
-  and documentation. It does not replace network-level controls, institutional
-  policy, or LabArchives-side permissions.
+- The read-only promise is enforced by code review, tests, allowed LabArchives
+  operations, and documentation. It does not replace network-level controls,
+  institutional policy, or LabArchives-side permissions.
 
 ## Permissions And Notebook Eligibility
 
@@ -44,7 +44,7 @@ work.
   A notebook that is visible to an account may still fail backup if the account
   is not the owner.
 - BenchVault can report skipped notebooks, but it cannot grant backup rights or
-  determine institutional ownership beyond what the LabArchives API returns.
+  determine institutional ownership beyond what LabArchives returns.
 - The notebook list is captured during setup from the LabArchives user-access
   response. If ownership or access changes later, setup must be run again before
   the local list reflects the change.
@@ -55,16 +55,16 @@ work.
   LabArchives changes the archive layout or omits data from that export,
   BenchVault can only process what the archive contains.
 - BenchVault keeps the `.7z` archive and derived local files. It does not
-  currently create a second offsite copy, WORM copy, cloud-object-lock copy, or
-  institutional records-management deposit.
+  currently create a second offsite copy, write-once copy, cloud-object-lock
+  copy, or institutional records-management deposit.
 - The app verifies original attachment files that are listed in
-  `entry_parts.json` with attachment metadata. It cannot verify payloads that
+  `entry_parts.json` with attachment metadata. It cannot verify files that
   LabArchives does not list or does not include in the backup archive.
 - A known LabArchives behavior observed during testing is that no-extension
   attachment names were accepted by LabArchives but omitted from the backup
   archive. BenchVault treats missing originals as a backup failure.
 - Failed per-notebook backup attempts are removed from the backup folder after
-  failure. The user sees the skip reason in the log, but partial failed payloads
+  failure. The user sees the skip reason in the log, but partial failed files
   are not kept for later forensic review.
 - Downloads are streamed into a temporary `.part` archive and moved into place
   only after the HTTP response completes, reducing the chance that an interrupted
@@ -72,9 +72,9 @@ work.
 - Backups are full-run copies, not incremental or resumable downloads. Large
   notebooks may take time and storage, and an interrupted backup must be run
   again.
-- The latest run can retry eligible skipped notebooks. Owner-rights failures are
-  not treated as retryable because only notebook owners can download full-size
-  backups.
+- The latest run can retry eligible skipped notebooks. Owner-permission failures
+  are not treated as retryable because only notebook owners can download
+  full-size backups.
 - The app does not yet implement retention rules, deduplication, quota warnings,
   checksum export to external media, or automatic offsite replication.
 
@@ -119,11 +119,12 @@ work.
 
 - BenchVault preserves original files when the full-size backup
   archive includes them, and records attachment version and thumbnail paths when
-  the backup exposes them. It previews only safe local formats inline and can
-  save originals to a chosen local folder.
-- Office documents, PDFs, TIFF images, SnapGene/Geneious files, binary chemical
-  drawings, media, archives, and custom instrument exports are recognized but
-  generally opened outside BenchVault after saving a local copy.
+  the backup exposes them. It previews every LabArchives-viewable attachment
+  family with inline content, a local thumbnail, or a local summary, and can save
+  originals to a chosen local folder.
+- Office documents, PDFs, TIFF images, SnapGene/Geneious files, Sanger traces,
+  chemical drawings, media, archives, and custom instrument exports get local
+  thumbnails or summaries when a safe full renderer is not available.
 - The app does not parse text out of Office documents, PDFs, images, SnapGene
   binaries, media, compressed archives, or proprietary instrument files for
   search.
@@ -131,21 +132,23 @@ work.
   execution environment.
 - The viewer does not execute scripts, macros, embedded HTML, remote resources,
   notebooks, or instrument workflows from backed-up attachments.
+- Generated thumbnail previews are macOS-first through the system Quick Look
+  service. Windows and iPad keep the local summary fallback until platform-native
+  thumbnail generation is implemented.
 - Saved original filenames are sanitized and made unique in the selected
   destination folder, so the local filename may differ slightly from the
   original path when needed to avoid overwriting.
 
 ## Search
 
-- Local search uses lexical relevance, phrase boosts, typo-tolerant matching,
-  and character n-gram similarity, but it is not a full semantic vector-search
-  system.
+- Local search uses word matching, phrase matching, and typo-tolerant matching.
+  It is not a full semantic search system.
 - OpenAI-powered search sends selected notebook excerpts and attachment metadata
   to OpenAI when an API key is configured. Users should not enable it for
   content that policy forbids sending to external services.
 - The OpenAI answer is an aid for finding relevant backed-up pages. It is not a
   scientific, legal, or records-management determination.
-- Search is built from the readable sidecar. Binary attachment contents that are
+- Search is built from the readable backup copy. Attachment contents that are
   not converted into text are not searched beyond their names, paths, sizes, and
   metadata.
 - Search filters narrow the local corpus by page text, attachment metadata,
@@ -156,38 +159,37 @@ work.
 
 ## Integrity And Evidence
 
-- Integrity sealing is tamper-evidence, not immutability. BenchVault can warn
-  when protected files change after backup, but it cannot prevent file changes
-  on a writable filesystem.
-- The local integrity ledger is also a local file. If someone can alter both the
-  backup folder and the local ledger, BenchVault cannot prove originality by
-  itself.
+- Integrity checks can warn when protected files change after backup, but they
+  cannot prevent file changes on a writable filesystem.
+- The local seal record is also a local file. If someone can alter both the
+  backup folder and the local seal record, BenchVault cannot prove originality
+  by itself.
 - BenchVault is not a legal certification system and does not replace formal
   chain-of-custody, records retention, e-signature, litigation-hold, or
   institutional evidence procedures.
-- The current seal uses SHA-256 hashes and local ledger chaining. It does not
-  timestamp with an external trusted timestamp authority, notarize records, or
-  anchor hashes in an external append-only log.
+- The current seal uses SHA-256 digital fingerprints and local record chaining.
+  It does not timestamp with an external trusted timestamp authority, notarize
+  records, or anchor hashes in an external append-only log.
 - Backup metadata paths are treated as untrusted. BenchVault rejects absolute
   paths, drive-letter paths, UNC-style paths, `..` traversal, and symlink targets
   that resolve outside configured backup folders. This protects the viewer and
-  Save Original flow from malformed local metadata, but it does not protect
+  Copy Original flow from malformed local metadata, but it does not protect
   against a fully compromised operating system or malicious replacement of the
   application itself.
 - Derived files such as `render_notebook.json`, readable Markdown, and search
-  chunks are convenience views. The LabArchives `.7z` archive and manifests
+  data are convenience views. The LabArchives `.7z` archive and manifests
   should remain the preservation reference.
-- Audit exports are generated sidecars under `audit/` and are excluded from the
-  protected-file set so exporting a report does not make a sealed backup appear
-  tampered. The external hash anchor is a portable text record, but BenchVault
-  does not itself submit it to an external timestamp authority or institutional
-  system.
+- Audit exports are generated report files under `audit/` and are excluded from
+  the protected-file set so exporting a report does not make a sealed backup
+  appear changed. The external hash anchor is a portable text record, but
+  BenchVault does not itself submit it to an external timestamp authority or
+  institutional system.
 
 ## Credentials And Local Security
 
 - On macOS app launches, BenchVault prefers macOS Keychain for LabArchives
   access ID/access key and the OpenAI API key. It keeps non-secret setup
-  metadata, UID files, user-access XML, schedules, and integrity ledgers in
+  metadata, UID files, notebook access files, schedules, and integrity records in
   ignored local files. They are not pushed to GitHub by design.
 - Existing local secret files are migrated to Keychain when read by the macOS
   app. Non-macOS platforms and test/tooling paths still use the ignored local
@@ -197,7 +199,7 @@ work.
   path is not currently implemented.
 - Credentials are not yet stored in Windows Credential Manager, iPad Keychain,
   hardware-backed secure storage, or an encrypted vault.
-- Backup archives and readable sidecars are not encrypted by BenchVault. The
+- Backup archives and readable copies are not encrypted by BenchVault. The
   selected backup folder must be protected by the operating system, disk
   encryption, institutional storage controls, or other local security measures.
 - The app does not currently implement automatic credential rotation,
@@ -224,9 +226,9 @@ work.
   packaging on `windows-latest`, but credential permission hardening, extractor
   availability, file-picker behavior, installer packaging, signing, and real
   workstation testing still need validation on Windows.
-- iPad support now has GitHub Actions no-codesign build validation and an
-  unsigned validation zip, but background scheduling, local archive extraction,
-  Files app access, document picking, credential storage, Apple signing,
+- iPad support now has GitHub Actions unsigned build validation and an unsigned
+  validation zip, but background scheduling, local archive extraction, Files app
+  access, document picking, credential storage, Apple signing,
   provisioning, and real-device testing must be completed before it can be
   considered supported.
 - The app is not currently distributed as a signed, notarized, managed, or
@@ -236,9 +238,9 @@ work.
 
 - The synthetic integration notebook is large and varied, but it is still
   generated test data. It cannot cover every LabArchives widget, institutional
-  configuration, legacy notebook, or proprietary instrument payload.
+  configuration, legacy notebook, or proprietary instrument file.
 - Automated tests cover parsing, settings, local search, integrity checks,
-  Save Original behavior, and read-only endpoint guardrails. They do not
+  Copy Original behavior, and read-only LabArchives access rules. They do not
   exercise every real LabArchives server behavior on every run.
 - Screenshots use demo data and should not be treated as evidence that a real
   notebook backup was complete.

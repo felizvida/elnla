@@ -17,7 +17,15 @@
   <path d="M0 355 C180 310 352 368 548 320 C720 278 852 272 1028 300 C1172 323 1292 285 1400 245 L1400 420 L0 420 Z" fill="#ccecf2" opacity="0.75"/>
 
   <g transform="translate(92 78)">
-    <text x="0" y="0" fill="#ffffff" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="92" font-weight="800" letter-spacing="0">BenchVault</text>
+    <g transform="translate(0 -36)">
+      <rect x="0" y="0" width="74" height="74" rx="18" fill="#162e51" stroke="#e5faff" stroke-width="3"/>
+      <rect x="19" y="15" width="34" height="44" rx="6" fill="none" stroke="#ffffff" stroke-width="5"/>
+      <path d="M27 27H46" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M27 38H46" stroke="#e5faff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M52 43C58 45 64 45 70 43V55C70 64 64 70 61 72C58 70 52 64 52 55V43Z" fill="#1dc2ae"/>
+      <path d="M57 56L60 59L67 51" fill="none" stroke="#162e51" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="94" y="0" fill="#ffffff" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="92" font-weight="800" letter-spacing="0">BenchVault</text>
     <text x="4" y="55" fill="#ccecf2" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="600">LabArchives GOV backup and read-only notebook viewer</text>
     <text x="4" y="112" fill="#f8fffc" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="23" font-weight="500">Owner-only full-size archives • Original attachment verification • Lab-ready offline review</text>
   </g>
@@ -47,7 +55,7 @@
     <text x="24" y="29" fill="#162e51" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">macOS first</text>
     <rect x="270" y="0" width="292" height="44" rx="22" fill="#ffffff" opacity="0.92"/>
     <text x="294" y="29" fill="#162e51" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Windows and iPad path</text>
-    <rect x="586" y="0" width="310" height="44" rx="22" fill="#ffffff" opacity="0.92"/>
-    <text x="610" y="29" fill="#162e51" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">NIH/NICHD owner-aware</text>
+    <rect x="586" y="0" width="352" height="44" rx="22" fill="#ffffff" opacity="0.92"/>
+    <text x="610" y="29" fill="#162e51" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Owner-eligible backup</text>
   </g>
 </svg>

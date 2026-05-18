@@ -443,6 +443,74 @@ void main() {
     expect(binaryPreview, isNull);
   });
 
+  test('loadAttachmentStructuredPreview summarizes PDF and ZIP packages', () async {
+    final root = await Directory.systemTemp.createTemp(
+      'benchvault_structured_preview_test_',
+    );
+    addTearDown(() => root.delete(recursive: true));
+
+    final service = BackupService(root: root);
+    final originalDir = Directory(
+      '${root.path}/backups/notebooks/demo/2026/05/14/run_005/extracted/notebook/attachments/5/1/original',
+    );
+    await originalDir.create(recursive: true);
+    await File('${originalDir.path}/report.pdf').writeAsString('''
+%PDF-1.7
+1 0 obj << /Type /Catalog /Title (qPCR Report) >>
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >>
+3 0 obj << /Type /Page /Parent 2 0 R >>
+%%EOF
+''');
+    await File('${originalDir.path}/package.zip').writeAsBytes(
+      _centralDirectoryOnlyZip([
+        'word/document.xml',
+        'word/media/image1.png',
+        'docProps/core.xml',
+      ]),
+    );
+    final record = BackupRecord(
+      id: 'run_005_demo',
+      notebookName: 'Demo',
+      createdAt: DateTime.utc(2026, 5, 14),
+      archivePath: 'notebooks/demo/2026/05/14/run_005/notebook.7z',
+      renderPath: 'notebooks/demo/2026/05/14/run_005/render_notebook.json',
+      pageCount: 1,
+    );
+
+    final pdfPreview = await service.loadAttachmentStructuredPreview(
+      record: record,
+      part: const RenderPart(
+        id: 5,
+        kindCode: 2,
+        kindLabel: 'Attachment',
+        renderText: '',
+        position: 1,
+        attachmentName: 'report.pdf',
+        attachmentOriginalPath:
+            'notebooks/demo/2026/05/14/run_005/extracted/notebook/attachments/5/1/original/report.pdf',
+      ),
+    );
+    expect(pdfPreview, contains('Preview: PDF document'));
+    expect(pdfPreview, contains('Estimated pages found locally: 1'));
+
+    final zipPreview = await service.loadAttachmentStructuredPreview(
+      record: record,
+      part: const RenderPart(
+        id: 5,
+        kindCode: 2,
+        kindLabel: 'Attachment',
+        renderText: '',
+        position: 1,
+        attachmentName: 'package.zip',
+        attachmentOriginalPath:
+            'notebooks/demo/2026/05/14/run_005/extracted/notebook/attachments/5/1/original/package.zip',
+      ),
+    );
+    expect(zipPreview, contains('Preview: ZIP archive'));
+    expect(zipPreview, contains('word/document.xml'));
+    expect(zipPreview, contains('Files listed locally: 3'));
+  });
+
   test('OpenAI search settings stay in local credentials', () async {
     final root = await Directory.systemTemp.createTemp(
       'benchvault_openai_test_',
@@ -877,4 +945,52 @@ void main() {
     final afterExport = await service.verifyBackupIntegrity(sealed);
     expect(afterExport.isVerified, isTrue);
   });
+}
+
+List<int> _centralDirectoryOnlyZip(List<String> names) {
+  final bytes = <int>[];
+  final centralDirectoryOffset = 0;
+  for (final name in names) {
+    final nameBytes = utf8.encode(name);
+    _addUint32(bytes, 0x02014b50);
+    _addUint16(bytes, 20);
+    _addUint16(bytes, 20);
+    _addUint16(bytes, 0);
+    _addUint16(bytes, 0);
+    _addUint16(bytes, 0);
+    _addUint16(bytes, 0);
+    _addUint32(bytes, 0);
+    _addUint32(bytes, 0);
+    _addUint32(bytes, 0);
+    _addUint16(bytes, nameBytes.length);
+    _addUint16(bytes, 0);
+    _addUint16(bytes, 0);
+    _addUint16(bytes, 0);
+    _addUint16(bytes, 0);
+    _addUint32(bytes, 0);
+    _addUint32(bytes, 0);
+    bytes.addAll(nameBytes);
+  }
+  final centralDirectorySize = bytes.length;
+  _addUint32(bytes, 0x06054b50);
+  _addUint16(bytes, 0);
+  _addUint16(bytes, 0);
+  _addUint16(bytes, names.length);
+  _addUint16(bytes, names.length);
+  _addUint32(bytes, centralDirectorySize);
+  _addUint32(bytes, centralDirectoryOffset);
+  _addUint16(bytes, 0);
+  return bytes;
+}
+
+void _addUint16(List<int> bytes, int value) {
+  bytes.add(value & 0xff);
+  bytes.add((value >> 8) & 0xff);
+}
+
+void _addUint32(List<int> bytes, int value) {
+  bytes.add(value & 0xff);
+  bytes.add((value >> 8) & 0xff);
+  bytes.add((value >> 16) & 0xff);
+  bytes.add((value >> 24) & 0xff);
 }

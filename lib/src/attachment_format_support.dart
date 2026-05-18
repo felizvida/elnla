@@ -4,7 +4,9 @@ enum AttachmentPreviewMode {
   inlineImage,
   inlineText,
   jupyterSummary,
-  externalViewer,
+  generatedPreview,
+  structuredSummary,
+  archiveSummary,
   downloadOnly,
 }
 
@@ -26,7 +28,10 @@ class AttachmentFormatSupport {
   bool get hasInlinePreview =>
       previewMode == AttachmentPreviewMode.inlineImage ||
       previewMode == AttachmentPreviewMode.inlineText ||
-      previewMode == AttachmentPreviewMode.jupyterSummary;
+      previewMode == AttachmentPreviewMode.jupyterSummary ||
+      previewMode == AttachmentPreviewMode.generatedPreview ||
+      previewMode == AttachmentPreviewMode.structuredSummary ||
+      previewMode == AttachmentPreviewMode.archiveSummary;
 }
 
 AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
@@ -54,8 +59,8 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       labArchivesSupport:
           'LabArchives stores TIFF files, but its Image Annotator notes that TIFF is not browser-native.',
       benchvaultSupport:
-          'BenchVault preserves the original TIFF and can save it locally for image-analysis tools.',
-      previewMode: AttachmentPreviewMode.externalViewer,
+          'BenchVault preserves the original TIFF, shows a local preview or image summary when possible, and can save it locally for image-analysis tools.',
+      previewMode: AttachmentPreviewMode.generatedPreview,
     );
   }
   if (extension == '.pdf' || contentType == 'application/pdf') {
@@ -63,8 +68,8 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       family: 'PDF document',
       labArchivesSupport: 'LabArchives can directly view PDF attachments.',
       benchvaultSupport:
-          'BenchVault recognizes the PDF, preserves the original, and can save it locally for viewing.',
-      previewMode: AttachmentPreviewMode.externalViewer,
+          'BenchVault previews the PDF locally when possible, shows document details, preserves the original, and can save it locally.',
+      previewMode: AttachmentPreviewMode.generatedPreview,
       labArchivesDirectView: true,
     );
   }
@@ -74,8 +79,8 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       labArchivesSupport:
           'LabArchives can view Word, Excel, and PowerPoint files through Office for the Web; newer formats can be edited when enabled.',
       benchvaultSupport:
-          'BenchVault recognizes Office files, preserves the original, and can save it locally for Office-compatible viewing.',
-      previewMode: AttachmentPreviewMode.externalViewer,
+          'BenchVault previews Office files locally when possible, shows document/package details, preserves the original, and can save it locally.',
+      previewMode: AttachmentPreviewMode.generatedPreview,
       labArchivesDirectView: true,
     );
   }
@@ -121,8 +126,8 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       labArchivesSupport:
           'LabArchives SnapGene/Geneious integrations support this sequence-project family and may show a sequence preview.',
       benchvaultSupport:
-          'BenchVault recognizes the format and can save the original file locally for SnapGene, Geneious, or compatible tools.',
-      previewMode: AttachmentPreviewMode.externalViewer,
+          'BenchVault shows a local molecular-file summary, preserves the original, and can save it locally for SnapGene, Geneious, or compatible tools.',
+      previewMode: AttachmentPreviewMode.structuredSummary,
       labArchivesDirectView: true,
     );
   }
@@ -133,10 +138,10 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
           'LabArchives Inventory accepts chemical file formats including CDX, CDXML, MOL, SDF, and SKC.',
       benchvaultSupport: _chemicalTextExtensions.contains(extension)
           ? 'BenchVault previews this text-based chemical file inline and can save the original file locally.'
-          : 'BenchVault recognizes the format and can save the original file locally for a chemical drawing or structure tool.',
+          : 'BenchVault shows a local chemical-file summary and can save the original file locally for a chemical drawing or structure tool.',
       previewMode: _chemicalTextExtensions.contains(extension)
           ? AttachmentPreviewMode.inlineText
-          : AttachmentPreviewMode.externalViewer,
+          : AttachmentPreviewMode.structuredSummary,
       labArchivesDirectView: true,
     );
   }
@@ -148,8 +153,8 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       labArchivesSupport:
           'LabArchives can store media attachments and commonly shows recognized media with viewer or file-type controls.',
       benchvaultSupport:
-          'BenchVault preserves the original media file and can save it locally for playback.',
-      previewMode: AttachmentPreviewMode.externalViewer,
+          'BenchVault previews media locally when possible, shows media details, preserves the original, and can save it locally for playback.',
+      previewMode: AttachmentPreviewMode.generatedPreview,
     );
   }
   if (_archiveExtensions.contains(extension)) {
@@ -158,8 +163,8 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       labArchivesSupport:
           'LabArchives stores arbitrary attachment formats, including packages and archives.',
       benchvaultSupport:
-          'BenchVault preserves the original archive and can save it locally without unpacking it in the read-only viewer.',
-      previewMode: AttachmentPreviewMode.downloadOnly,
+          'BenchVault preserves the original archive and shows a safe local package summary without unpacking it into the backup.',
+      previewMode: AttachmentPreviewMode.archiveSummary,
     );
   }
   return const AttachmentFormatSupport(

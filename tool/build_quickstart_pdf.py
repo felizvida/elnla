@@ -48,8 +48,10 @@ MUTED = colors.HexColor("#5f6f7a")
 RULE = colors.HexColor("#c8d2dc")
 PAPER = colors.HexColor("#fbfcfd")
 SECTION_PAGE_BREAKS = {
-    "First Launch Setup",
-    "Backup Folder Structure",
+    "First Launch Setup": 2.1 * inch,
+    "For Support: Backup Folder Structure": 2.1 * inch,
+    "Search Backed-Up Notebooks": 4.2 * inch,
+    "Set Auto Backup While App Is Open": 4.0 * inch,
 }
 
 
@@ -234,7 +236,7 @@ def image_card_flowables(
     path_text: str,
     alt_text: str,
     *,
-    max_height: float = 2.28 * inch,
+    max_height: float = 2.5 * inch,
     caption: bool = True,
 ) -> list:
     image_path = resolved_image_path(path_text)
@@ -336,8 +338,8 @@ def cover_story(metadata: dict[str, str], st: dict[str, ParagraphStyle]) -> list
     )
     cover_note = callout_flowable(
         "At NIH and NICHD, full-size LabArchives notebook backup is owner-only. "
-        "BenchVault helps make that permission boundary visible before someone "
-        "mistakes a policy restriction for a software failure.",
+        "If a notebook is skipped because your account is not the owner, ask "
+        "the notebook owner to run the backup from their own account.",
         st,
     )
     flowables = [
@@ -354,12 +356,12 @@ def cover_story(metadata: dict[str, str], st: dict[str, ParagraphStyle]) -> list
         *image_card_flowables(
             "../assets/screenshots/benchvault-viewer.png",
             "",
-            max_height=2.25 * inch,
+            max_height=2.45 * inch,
             caption=False,
         ),
         Spacer(1, 0.08 * inch),
         Paragraph(
-            f"{date} · macOS first · Windows and iPad path scaffolded",
+            f"{date} · macOS first · Windows and iPad work in progress",
             st["cover_meta"],
         ),
         PageBreak(),
@@ -472,7 +474,7 @@ def build_story() -> list:
             flush_quotes()
             heading = raw[3:]
             if heading in SECTION_PAGE_BREAKS:
-                story.append(CondPageBreak(2.1 * inch))
+                story.append(CondPageBreak(SECTION_PAGE_BREAKS[heading]))
             story.extend(
                 [
                     Spacer(1, 2),
@@ -541,7 +543,7 @@ def draw_first_page(canvas, doc) -> None:
     canvas.drawRightString(
         PAGE_WIDTH - MARGIN_X,
         0.38 * inch,
-        "Local credentials, notebook IDs, source PDFs, and backups stay outside GitHub.",
+        "Keep credentials, notebook IDs, source PDFs, and backups private and local.",
     )
     canvas.restoreState()
 

@@ -14,17 +14,25 @@ void main() {
     );
     expect(
       _support('raw_image.tif').previewMode,
-      AttachmentPreviewMode.externalViewer,
+      AttachmentPreviewMode.generatedPreview,
     );
     expect(_support('protocol.docx').labArchivesDirectView, isTrue);
+    expect(
+      _support('protocol.docx').previewMode,
+      AttachmentPreviewMode.generatedPreview,
+    );
     expect(
       _support('analysis.ipynb').previewMode,
       AttachmentPreviewMode.jupyterSummary,
     );
     expect(_support('plasmid.dna').family, 'Molecular biology project file');
     expect(
+      _support('plasmid.dna').previewMode,
+      AttachmentPreviewMode.structuredSummary,
+    );
+    expect(
       _support('sanger_trace.ab1').previewMode,
-      AttachmentPreviewMode.externalViewer,
+      AttachmentPreviewMode.structuredSummary,
     );
     expect(
       _support('amplicon.fasta').previewMode,
@@ -35,8 +43,12 @@ void main() {
       AttachmentPreviewMode.inlineText,
     );
     expect(
+      _support('compound.cdx').previewMode,
+      AttachmentPreviewMode.structuredSummary,
+    );
+    expect(
       _support('archive.zip').previewMode,
-      AttachmentPreviewMode.downloadOnly,
+      AttachmentPreviewMode.archiveSummary,
     );
     expect(_support('instrument_export.custom').family, 'Generic attachment');
   });

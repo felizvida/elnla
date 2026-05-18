@@ -1,6 +1,6 @@
 # BenchVault Trust, Safety, And Correctness Model
 
-Last reviewed: May 15, 2026.
+Last reviewed: May 18, 2026.
 
 This document explains how BenchVault works, what evidence it creates, how it
 checks backup correctness, and how it avoids changing the original LabArchives
@@ -10,65 +10,76 @@ and anyone deciding how much confidence to place in a BenchVault backup.
 ## Plain-English Summary
 
 BenchVault is a local backup and read-only viewer for LabArchives GOV notebooks.
-It downloads the full LabArchives backup archive, verifies reported original
-attachment payloads, creates safe local viewing/search sidecars, and seals the
-backup with SHA-256 hashes so later byte changes are visible before review.
+It downloads the full LabArchives backup archive, checks the original attachment
+files that LabArchives reports, creates local reading/search copies, and records
+digital fingerprints so later file changes are visible before review.
 
 The app is designed to answer three questions:
 
 - Did LabArchives return a full backup archive for this notebook?
-- Did the archive contain the original attachment payloads that LabArchives
+- Did the archive contain the original attachment files that LabArchives
   reported?
 - Has any protected local backup file changed since BenchVault sealed it?
 
-BenchVault provides tamper-evidence, not absolute immutability. It can warn when
-a sealed local backup changes. It cannot stop a person, malware process, storage
-administrator, or compromised operating system from modifying files on a writable
-filesystem. Stronger evidence requires storing exported hashes or backup copies
-in an external append-only or WORM-controlled system.
+BenchVault can warn when a local backup file changes after backup. It does not
+make files impossible to change. A person or system with enough access to the
+computer or storage location could still change local files. Stronger evidence
+requires storing the exported fingerprint record, or the backup itself, in a
+separate controlled or write-once records system.
 
-## Main Components
+## What This Means For Notebook Owners And Reviewers
+
+- Use BenchVault to create and read local backup copies of notebooks you own.
+- Check the Notebook Protection status before relying on a local copy.
+- If BenchVault says a notebook needs owner action, the notebook owner should
+  run the backup.
+- If BenchVault says `Local copy not verified`, review the details before using
+  that copy as a trusted backup.
+- For stronger records evidence, export the audit packet and store the hash
+  record or backup copy in an approved system outside the backup folder.
+
+## Implementation Components For Maintainers
 
 - `lib/src/labarchives_client.dart`: typed LabArchives GOV client. Production
   code is limited to read-only operations.
-- `lib/src/backup_service.dart`: setup, preflight checks, download, extraction,
-  verification, readable sidecar generation, integrity sealing, audit export,
-  and Save Original attachment copying.
+- `lib/src/backup_service.dart`: setup, readiness checks, download, extraction,
+  verification, readable copy generation, integrity sealing, audit export,
+  and Copy Original attachment copying.
 - `lib/src/backup_parser.dart`: parses LabArchives JSON backup tables, or a
   SQLite backup layout when JSON tables are absent and `sqlite3` is available.
-- `lib/src/readable_notebook_exporter.dart`: creates Markdown and JSONL search
-  sidecars from the parsed backup.
+- `lib/src/readable_notebook_exporter.dart`: creates Markdown and search data
+  from the parsed backup.
 - `lib/main.dart`: macOS-first Flutter interface for setup, backup, offline
-  viewing, integrity warnings, Save Original, audit export, and search.
+  viewing, integrity warnings, Copy Original, audit export, and search.
 - `test/read_only_contract_test.dart`: regression tests that fail if production
   LabArchives code introduces mutable endpoints.
 - `test/backup_service_settings_test.dart` and `test/backup_parser_test.dart`:
-  regression tests for settings, parsing, search, Save Original, audit export, and
+  regression tests for settings, parsing, search, Copy Original, audit export, and
   integrity behavior.
 
 ## Backup Flow
 
 For each selected notebook, BenchVault follows this sequence:
 
-1. Run preflight checks for local credentials, notebook list, backup folder
-   writability, disk/storage availability, archive extraction tools, read-only
-   API guardrails, search settings, and schedule state.
+1. Run readiness checks for local credentials, notebook list, backup folder
+   access, disk/storage availability, archive extraction tools, read-only
+   LabArchives access, search settings, and schedule state.
 2. Request the LabArchives GOV notebook backup with `json=true`.
 3. Download the archive into a temporary `.part` file and move it to
    `notebook.7z` only after the HTTP response completes.
 4. Extract the archive into an `extracted/` folder.
 5. Parse notebook structure from LabArchives JSON tables, or from
    `notebook/db.sqlite3` when compatible.
-6. Locate each reported original attachment payload and compare its actual byte
+6. Locate each reported original attachment file and compare its actual byte
    count to the LabArchives-reported attachment size.
 7. Write `original_files_manifest.json` with relative paths, byte counts, and
-   SHA-256 hashes for verified original payloads.
+   digital fingerprints for verified original files.
 8. Write `render_notebook.json`, the safe local representation used by the
    read-only viewer.
-9. Write readable/search sidecars under `readable/`.
+9. Write readable/search copies under `readable/`.
 10. Write `backup_record.json`.
 11. Seal the backup with `integrity_manifest.json`.
-12. Append the integrity manifest hash to the local ignored integrity ledger.
+12. Append the backup fingerprint to the local seal record.
 13. Write a run manifest under `runs/` with per-notebook status, timing, log
     lines, skip reasons, retry metadata, and links to successful backup records.
 
@@ -85,7 +96,7 @@ BenchVault checks correctness in several layers.
 The production backup request uses LabArchives `notebook_backup` with
 `json=true`. It deliberately does not pass `no_attachments=true`, because that
 would create a lighter archive but break the preservation requirement for
-full-size original payloads.
+full-size original files.
 
 ### Atomic Download Completion
 
@@ -104,22 +115,22 @@ path. If JSON tables are absent but a compatible `notebook/db.sqlite3` exists,
 BenchVault can reconstruct tree nodes, entry parts, attachment version metadata,
 and originals from SQLite.
 
-The viewer and search sidecars are derived from the backup. They are convenient
+The viewer and search files are derived from the backup. They are convenient
 local reading/search formats, not replacements for the original archive.
 
 ### Original Attachment Verification
 
 For each LabArchives entry part with attachment metadata, BenchVault tries to
-find the corresponding original payload under the extracted attachment tree. It
+find the corresponding original file under the extracted attachment tree. It
 uses attachment version metadata when available and falls back to searching
 inside the part's attachment directory.
 
-For every expected original payload, BenchVault records:
+For every expected original file, BenchVault records:
 
 - relative path from the backup root,
 - expected byte count,
 - actual byte count,
-- SHA-256 hash,
+- digital fingerprint,
 - attachment part identifier,
 - attachment name,
 - original version when known.
@@ -133,9 +144,10 @@ Each run records a per-notebook outcome. Successful notebooks and skipped
 notebooks can coexist in the same run. A skipped notebook does not hide prior
 successful copies.
 
-Common failures are classified into user-visible categories such as owner-rights,
-authorization, storage, extraction, verification, network, setup, and unknown.
-Eligible skipped notebooks can be retried from the latest run. Owner-rights
+Common failures are grouped into user-visible categories such as owner
+permission, authorization, storage, extraction, verification, network, setup,
+and unknown.
+Eligible skipped notebooks can be retried from the latest run. Owner-permission
 skips are not treated as retryable because retrying cannot make a non-owner
 account eligible for full-size backup.
 
@@ -151,50 +163,46 @@ The integrity manifest records:
 - backup creation time,
 - protected file count,
 - protected byte count,
-- SHA-256 hashes for protected files,
+- digital fingerprints for protected files,
 - relative paths for protected files,
-- a note explaining that this is tamper-evidence, not legal certification.
+- a note explaining that this is change detection, not legal certification.
 
-Protected files include the original archive, extracted payloads, render JSON,
-readable/search sidecars, original attachment manifest, and backup record.
+Protected files include the original archive, extracted original files, render
+JSON, readable/search copies, original attachment manifest, and backup record.
 BenchVault excludes `integrity_manifest.json` itself and excludes `audit/`
 exports so that creating an audit packet later does not make a sealed backup
 appear modified.
 
-BenchVault then appends the manifest hash to an ignored local integrity ledger.
+BenchVault then appends the backup fingerprint to an ignored local seal record.
 When a user opens a backup later, BenchVault verifies:
 
 - the integrity manifest still exists,
-- the current manifest hash matches the local ledger entry,
-- the local ledger chain is intact through that entry,
+- the current backup fingerprint matches the local seal record,
+- the local seal record has not been broken through that entry,
 - every protected file still exists,
-- every protected file still has the expected SHA-256 hash,
+- every protected file still has the expected digital fingerprint,
 - no unexpected protected-file additions are present.
 
 If a file is changed, missing, or unexpectedly added, the viewer blocks the
 normal reader and shows `Local copy not verified` before the user relies on the
 backup. The integrity details show the affected relative file paths.
 
-Backup metadata paths are treated as untrusted input. The viewer and attachment
-Save Original paths reject absolute paths, drive-letter paths, UNC-style paths, and
-`..` traversal before opening local files. Existing local files must also
-resolve inside the configured backup folder, so symlink targets outside the
-backup folder are rejected. Legacy records may point under `backups/`, but
-arbitrary repository files and sibling folders are not accepted as backup
-payloads.
+Backup metadata paths are treated as untrusted input. Before opening or copying
+attachments, BenchVault rejects paths that point outside the selected backup
+folder. This helps prevent malformed local backup metadata from tricking the
+viewer into opening unrelated files.
 
 ## What This Does And Does Not Guarantee
 
 BenchVault can detect later changes to protected backup files as long as the
-integrity manifest and local ledger have not both been maliciously rewritten.
-This is useful for routine accidental-change detection, local audit review, and
-evidence conversations.
+backup check record and local seal record have not both been rewritten. This is
+useful for catching accidental changes and for preparing local audit review.
 
 BenchVault cannot, by itself, prove originality against an attacker who can
-modify all local files, alter the local ledger, replace the app, or control the
-operating system. For stronger evidence, users should export the hash anchor or
-audit packet and store it outside the backup folder in an institutional records
-system, WORM storage, S3 Object Lock bucket, trusted timestamp service, or other
+modify all local files, alter the local seal record, replace the app, or control
+the operating system. For stronger evidence, users should export the hash anchor
+or audit packet and store it outside the backup folder in an institutional
+records system, write-once storage location, trusted timestamp service, or other
 append-only system.
 
 The strongest current local practice is:
@@ -202,8 +210,8 @@ The strongest current local practice is:
 1. Back up with BenchVault.
 2. Open the backup and confirm integrity is verified.
 3. Export the audit packet.
-4. Store `external_hash_anchor.txt`, or at minimum the manifest SHA-256, in an
-   external controlled record.
+4. Store `external_hash_anchor.txt`, or at minimum the backup fingerprint, in a
+   controlled record outside the backup folder.
 5. Protect the backup folder with operating-system permissions, full-disk
    encryption, institutional storage controls, and access logging where
    available.
@@ -212,21 +220,20 @@ The strongest current local practice is:
 
 BenchVault's production LabArchives access is intentionally narrow.
 
-The production client allowlists only:
+The production client permits only:
 
 - browser login URL generation,
 - user-access lookup,
 - notebook backup download.
 
-The LabArchives client rejects endpoint names with mutable prefixes such as
+The LabArchives client rejects operation names with write-like prefixes such as
 `add_`, `create_`, `delete_`, `insert_`, `move_`, `patch_`, `post_`, `put_`,
 `remove_`, `replace_`, `restore_`, `share_`, `update_`, and `upload_`.
 
-The backup endpoint also rejects unexpected parameters. This matters because
-even a read endpoint can be weakened by parameters that change preservation
-behavior.
+The backup operation also rejects unexpected options that could weaken the
+backup, such as options that omit attachments.
 
-The app never writes data back into LabArchives. In BenchVault, `Save Original`
+The app never writes data back into LabArchives. In BenchVault, `Copy Original`
 means copying a backed-up original file to a user-selected local folder. The
 destination filename is sanitized and made unique to avoid overwriting an
 existing local file.
@@ -236,8 +243,8 @@ The repository contains one write-capable script:
 - `scripts/labarchives_seed_bio_test_notebook.py`
 
 That script is only for synthetic testing notebooks. It is not part of the
-production app, is documented as dangerous, and is locked behind explicit opt-in
-environment guards. The production read-only tests are intended to catch any
+production app and is locked behind explicit opt-in environment guards. The
+production read-only tests are intended to catch any
 accidental write capability added to the app or production client.
 
 Important remaining boundary: BenchVault cannot stop a user from manually
@@ -247,14 +254,14 @@ action in a browser.
 
 ## Local Data And Secret Handling
 
-BenchVault keeps sensitive operational files out of Git. Credentials, UID files,
-user-access XML, notebook indexes, backup archives, integrity ledgers, OpenAI
-keys, source PDFs, and local backups belong in ignored local paths or platform
-secret storage.
+BenchVault keeps sensitive operational files local. Credentials, notebook access
+files, notebook indexes, backup archives, local seal records, OpenAI keys,
+source PDFs, and local backups belong in ignored local paths or platform secret
+storage.
 
 On macOS app launches, BenchVault prefers macOS Keychain for LabArchives access
-ID/access key and OpenAI API keys. Non-secret setup metadata, schedules, notebook
-indexes, and integrity ledgers remain local. Non-macOS secure stores are still
+ID/access key and OpenAI API keys. Non-secret setup details, schedules, notebook
+indexes, and integrity records remain local. Non-macOS secure stores are still
 future work.
 
 Public repository docs and code should use project-relative paths only. They
@@ -271,29 +278,28 @@ run's `audit/` folder:
 - `integrity_files.csv`,
 - `external_hash_anchor.txt`.
 
-The audit JSON and Markdown include compact archive diagnostics such as source
-layout, page counts, entry-part counts, attachment counts, thumbnail counts,
-attachment version metadata counts, and part-type counts. These diagnostics help
-support review without exposing raw SQL tables in the normal viewer.
+The audit JSON and Markdown include compact archive details such as page counts,
+attachment counts, and attachment-version counts. These details help support
+review without requiring users to inspect raw backup tables.
 
-Audit exports are sidecars. They are useful for review and for moving the
-manifest hash into an external record, but they are not themselves a legal
+Audit exports are report files. They are useful for review and for moving the
+backup fingerprint into an external record, but they are not themselves a legal
 certification.
 
 ## User-Facing Safety Signals
 
 BenchVault surfaces safety status in the UI:
 
-- Notebook Protection health strip,
-- preflight details before backup,
+- Notebook Protection status bar,
+- readiness details before backup,
 - read-only LabArchives access status,
 - latest run summary and Notebook Protection cards,
 - per-notebook skipped/success outcomes,
-- owner-rights explanations for NIH/NICHD context,
+- owner-permission explanations for NIH/NICHD context,
 - integrity status before viewing a selected backup,
 - integrity details for changed, missing, or unexpected files,
 - audit export action,
-- attachment cards showing preservation evidence and Save Original behavior.
+- attachment cards showing preservation evidence and Copy Original behavior.
 
 The goal is that a reviewer should not need to inspect raw logs to know whether
 a backup is usable.
@@ -311,13 +317,14 @@ For routine use:
 - Export an audit packet for important backups.
 - Store the external hash anchor in a system outside the writable backup folder.
 - Re-run setup when notebook ownership or access changes.
-- Treat owner-rights failures as ownership/permission issues, not app failures.
+- Treat owner-permission failures as ownership/permission issues, not app
+  failures.
 - Keep raw backup archives and credentials out of Git.
 
 For release review:
 
 - Run automated tests.
-- Run the read-only endpoint tests.
+- Run the read-only LabArchives access tests.
 - Run secret and local-path scans.
 - Verify demo screenshots use synthetic data only.
 - Verify `ref/` and any source PDFs remain ignored and untracked.
@@ -325,9 +332,11 @@ For release review:
 
 ## Current Limitations Worth Remembering
 
-- Tamper-evidence is not immutability.
-- Local integrity evidence is weaker than externally anchored evidence.
-- Windows and iPad support are scaffolded but not validated as release targets.
+- Local file-change warnings are not the same as making files impossible to
+  change.
+- Local integrity evidence is weaker than evidence stored in a separate
+  controlled system.
+- Windows and iPad work is started but not validated as release targets.
 - The macOS release is not yet signed or notarized.
 - SQLite backup parsing depends on a local `sqlite3` command and compatible
   LabArchives schema.

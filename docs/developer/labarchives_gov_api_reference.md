@@ -429,20 +429,20 @@ Keep this section practical. These are implementation notes that prevent future 
 ### Attachment Handling
 
 - Use `notebooks::notebook_backup` as the preservation source of truth. `entries::entry_attachment` downloads one current entry file; it is useful for targeted access but is not a replacement for a full notebook backup.
-- Request backups with `json=true` and omit `no_attachments=true`. Passing `no_attachments=true` produces a lighter archive but breaks BenchVault's evidence and Save Original goals because full-size original files are absent.
+- Request backups with `json=true` and omit `no_attachments=true`. Passing `no_attachments=true` produces a lighter archive but breaks BenchVault's evidence and Copy Original goals because full-size original files are absent.
 - Attachment metadata is in `extracted/notebook/entry_parts.json`. Rows may be wrapped as `{ "entry_part": { ... } }`, so parse wrapped and unwrapped shapes. Important fields are `id`, `entry_id`, `relative_position`, `entry_data`, `attach_file_name`, `attach_file_size`, and `attach_content_type`.
 - For attachment parts, `entry_data` is the caption or surrounding note, not the file contents. Render it as text near the attachment card, but never treat it as the payload.
 - Original payloads have been observed under `extracted/notebook/attachments/<entry-part-id>/<version>/original/<filename>`, usually with version `1`. Code should first try the direct path, then recursively search under the entry-part attachment directory for a matching filename inside an `original` segment. This protects the viewer if LabArchives changes the version directory or nesting.
 - Verify every non-empty `attach_file_name` before marking a backup complete: locate the original payload, compare byte count against `attach_file_size`, and write SHA-256 plus relative path into `original_files_manifest.json`.
 - Fail and discard the partial notebook run if original verification is incomplete. A backup that silently misses originals is worse than no backup because it can mislead the user about preservation quality.
 - Store attachment paths relative to the selected backup root in `render_notebook.json`, `readable/notebook.md`, `search_chunks.jsonl`, and manifests. Do not store machine-specific absolute paths in tracked docs, render sidecars, or GitHub-visible examples.
-- Save Original means copying the backed-up original file to a user-selected folder, not opening or modifying the backup in place. Sanitize path separators and control characters from attachment names, then add suffixes such as `name (1).ext` to avoid overwriting existing files.
+- Copy Original means copying the backed-up original file to a user-selected folder, not opening or modifying the backup in place. Sanitize path separators and control characters from attachment names, then add suffixes such as `name (1).ext` to avoid overwriting existing files.
 - After saving, compare the copied file size to the backup metadata and delete the copied file if the size does not match. This catches interrupted copies and path-resolution mistakes.
 - Filename edge case observed on May 14, 2026: LabArchives accepted no-extension uploads, but the full notebook backup omitted their `original/` payloads. Keep test fixtures extension-bearing unless deliberately testing that failure mode.
 
 ### Attachment Format Support
 
-Current LabArchives help says notebook attachments can be any file type and format, but only some families have direct LabArchives viewers or editors. Sources checked online on May 14, 2026:
+Current LabArchives help says notebook attachments can be any file type and format, but only some families have direct LabArchives viewers or editors. Sources checked online again on May 18, 2026:
 
 - [Attachments](https://help.labarchives.com/hc/en-us/articles/11731752815508-Attachments): arbitrary attachments; direct view for text files, PDFs, Microsoft Office documents, and common images such as PNG, JPG, and GIF; Office view/edit depends on Microsoft Office for the Web and size limits.
 - [Image Annotator](https://help.labarchives.com/hc/en-us/articles/11731813005076-Image-Annotator): annotates browser-supported image formats such as JPG, PNG, and GIF; TIFF is specifically not browser-native.
@@ -453,9 +453,9 @@ Current LabArchives help says notebook attachments can be any file type and form
 Viewer implementation rules:
 
 - Preserve and restore every original payload regardless of extension. LabArchives' broad "any file type" rule means unknown instrument formats must be first-class preservation objects, not errors.
-- Inline-preview only formats that Flutter can render safely without executing active content: common raster images, text/tabular/structured files, sequence text, text-based chemical files, and Jupyter summaries parsed from the `.ipynb` JSON.
+- Preview every LabArchives-direct-view family in BenchVault using the safest available local representation: common raster images and text inline; Jupyter as a parsed cell summary; PDFs, Office files, TIFFs, media, and other system-renderable files through preserved/generated thumbnails plus structured summaries; SnapGene/Geneious/Sanger and binary chemical formats through local file-family summaries until dedicated renderers are added.
 - Treat HTML and SVG attachments as source text in the read-only viewer. Do not run scripts, remote resources, or embedded active content from a backup.
-- Recognize PDF, Office, TIFF, SnapGene/Geneious/Sanger trace, binary chemical drawings, media, archives, and unknown formats with clear metadata and restore affordances. These remain sealed originals and should be opened in an appropriate local tool if visual inspection is needed.
+- Go beyond LabArchives where safe: archives should show a local package/file-list summary; WAV/MP4-family media should show detected container details; TIFF should show dimensions when readable; PDF should show version/page-count/title when readable; Office Open XML should show package structure counts.
 - Keep format classification in `lib/src/attachment_format_support.dart` so future renderer improvements do not spread extension rules across UI code.
 
 ### Backup And Viewer Data Flow
@@ -505,14 +505,24 @@ Append notes here as coding work reveals practical behavior.
 - Readable/search sidecar convention: each successful backup run also contains `readable/notebook.md` and `readable/search_chunks.jsonl`. These are derived from `render_notebook.json`, use backup-folder-relative attachment paths, and are regenerated for older backups on first search if missing.
 - Integrity seal convention: after the archive, extracted files, render JSON, readable sidecars, original manifest, and backup record are written, create `integrity_manifest.json` with SHA-256 hashes for every protected backup-run file except the integrity manifest itself. Append the manifest hash to ignored `local_credentials/integrity_ledger.jsonl` as a local hash-chain ledger. The viewer verifies both the file hashes and the local seal before displaying the backup status; this is tamper-evidence, not a standalone legal certification.
 - NIH visual convention: use an NIH/HHS-aligned blue-first palette for the app and public assets. Primary blue `#005ea2`, dark blue `#162e51`, light blue `#e5faff`, gold accent `#face00`, and cool neutral surfaces keep the app close to the NIH/HHS web environment while preserving semantic status colors.
+- Setup wizard convention: first-launch setup should stay a short `Authorize`,
+  `Store`, `Search`, `Review` flow. Keep the read-only/owner-only warning
+  visible, show the actual input card before the trust rail on narrow screens,
+  and treat OpenAI search as opt-in. Leaving OpenAI off during LabArchives setup
+  should not silently remove an existing OpenAI search key; use search settings
+  for explicit key removal.
+- Quickstart PDF builder note: `tool/build_quickstart_pdf.py` requires
+  ReportLab. System Python may not have it, so use the bundled workspace Python
+  runtime or an ignored local documentation virtual environment; do not record
+  machine-specific interpreter paths in tracked docs.
 - OpenAI search credential convention: on macOS app launches, store `OPENAI_API_KEY` in Keychain and keep only non-secret model metadata in ignored `local_credentials/openai.env`; fallback/test paths may store both values in the ignored file. The app defaults the model to `gpt-5.5` and sends only the locally selected notebook excerpts needed for a natural-language answer.
 - Search filter convention: keep search filters local and deterministic before
   OpenAI context selection. `All`, `Text`, `Files`, `Comments`, exact phrase,
   and verified-only filters narrow the local chunk corpus first; OpenAI only sees
   the filtered top-ranked excerpts.
 - Full-size original-content rule: never pass `no_attachments=true` to `notebooks::notebook_backup`. For every attachment in `entry_parts.json`, verify `notebook/attachments/<entry-part-id>/<version>/original/<filename>` exists and matches `attach_file_size`; write `original_files_manifest.json` with relative paths, sizes, and SHA-256 hashes.
-- Viewer Save Original rule: render sidecars include each attachment original's backup-relative path when the original file is present. The read-only viewer copies attachments to a user-selected folder without overwriting existing files; legacy render files fall back to `extracted/notebook/attachments/<entry-part-id>/.../original/<filename>`.
-- Viewer attachment format rule: LabArchives allows arbitrary notebook attachments, with direct/cloud viewers for text, PDF, Office, common browser images, Jupyter `.ipynb`, and SnapGene/sequence families. BenchVault should preserve every original file, inline-preview safe local formats, treat HTML/SVG as source text, and classify Office/PDF/SnapGene/TIFF/chemical/media/archive/custom files with Save Original affordances until dedicated renderers are added.
+- Viewer Copy Original rule: render sidecars include each attachment original's backup-relative path when the original file is present. The read-only viewer copies attachments to a user-selected folder without overwriting existing files; legacy render files fall back to `extracted/notebook/attachments/<entry-part-id>/.../original/<filename>`.
+- Viewer attachment format rule: LabArchives allows arbitrary notebook attachments, with direct/cloud viewers for text, PDF, Office, common browser images, Jupyter `.ipynb`, and SnapGene/sequence families. BenchVault should preserve every original file; preview LabArchives-viewable families with inline content, thumbnails, or local summaries; treat HTML/SVG as source text; and provide more-than-LabArchives summaries for Office packages, PDFs, TIFFs, Sanger traces, molecular/chemical binaries, media, archives, and custom files.
 - Viewer comment/link rule: parse `comments.json` by `entry_part_id` and render comments beneath their entry part. Convert HTML anchors to readable `label (URL)` text before stripping remaining HTML so link targets are not silently lost in the read-only view.
 - Viewer navigation convention: derive breadcrumbs and page outlines from
   `tree_nodes.json` parent IDs and `entry_parts.json` relative positions. Treat

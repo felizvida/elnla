@@ -25,6 +25,8 @@ const _nihMist = Color(0xffeef6f8);
 const _nihBorder = Color(0xffd5dee3);
 const _nihSuccess = Color(0xff0f6460);
 const _nihWarning = Color(0xff8a5a00);
+const _openAiDisclosureCopy =
+    'When enabled, BenchVault sends selected backed-up excerpts to OpenAI to answer questions with citations. Verify answers in the cited backup records.';
 
 void main() {
   runApp(const BenchVaultApp());
@@ -68,7 +70,7 @@ class BenchVaultApp extends StatelessWidget {
           foregroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 64,
+          toolbarHeight: 56,
           titleSpacing: 16,
         ),
         filledButtonTheme: FilledButtonThemeData(
@@ -78,7 +80,7 @@ class BenchVaultApp extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
@@ -173,6 +175,160 @@ TextTheme _zeroLetterSpacing(TextTheme textTheme) {
   );
 }
 
+class BenchVaultMark extends StatelessWidget {
+  const BenchVaultMark({
+    super.key,
+    this.size = 36,
+    this.backgroundColor = _nihBlueDark,
+    this.foregroundColor = Colors.white,
+    this.accentColor = _nihCoolAccent,
+    this.borderColor,
+  });
+
+  final double size;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final Color accentColor;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: _BenchVaultMarkPainter(
+          backgroundColor: backgroundColor,
+          foregroundColor: foregroundColor,
+          accentColor: accentColor,
+          borderColor: borderColor,
+        ),
+      ),
+    );
+  }
+}
+
+class _BenchVaultMarkPainter extends CustomPainter {
+  const _BenchVaultMarkPainter({
+    required this.backgroundColor,
+    required this.foregroundColor,
+    required this.accentColor,
+    required this.borderColor,
+  });
+
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final Color accentColor;
+  final Color? borderColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shortest = size.shortestSide;
+    final rect = Offset.zero & size;
+    final radius = Radius.circular(shortest * 0.22);
+    final backgroundPaint = Paint()
+      ..color = backgroundColor
+      ..style = PaintingStyle.fill;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(shortest * 0.02), radius),
+      backgroundPaint,
+    );
+    final border = borderColor;
+    if (border != null) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect.deflate(shortest * 0.02), radius),
+        Paint()
+          ..color = border
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = shortest * 0.035,
+      );
+    }
+
+    final linePaint = Paint()
+      ..color = foregroundColor
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = shortest * 0.07
+      ..style = PaintingStyle.stroke;
+    final accentFill = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.fill;
+    final checkPaint = Paint()
+      ..color = backgroundColor
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = shortest * 0.055
+      ..style = PaintingStyle.stroke;
+
+    final notebookRect = Rect.fromLTWH(
+      shortest * 0.24,
+      shortest * 0.20,
+      shortest * 0.46,
+      shortest * 0.58,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(notebookRect, Radius.circular(shortest * 0.06)),
+      linePaint,
+    );
+    canvas.drawLine(
+      Offset(shortest * 0.34, shortest * 0.34),
+      Offset(shortest * 0.62, shortest * 0.34),
+      linePaint,
+    );
+    canvas.drawLine(
+      Offset(shortest * 0.34, shortest * 0.46),
+      Offset(shortest * 0.62, shortest * 0.46),
+      linePaint,
+    );
+    canvas.drawLine(
+      Offset(shortest * 0.34, shortest * 0.58),
+      Offset(shortest * 0.52, shortest * 0.58),
+      linePaint,
+    );
+
+    final shield = Path()
+      ..moveTo(shortest * 0.67, shortest * 0.56)
+      ..quadraticBezierTo(
+        shortest * 0.75,
+        shortest * 0.60,
+        shortest * 0.84,
+        shortest * 0.56,
+      )
+      ..lineTo(shortest * 0.84, shortest * 0.70)
+      ..quadraticBezierTo(
+        shortest * 0.84,
+        shortest * 0.83,
+        shortest * 0.755,
+        shortest * 0.90,
+      )
+      ..quadraticBezierTo(
+        shortest * 0.67,
+        shortest * 0.83,
+        shortest * 0.67,
+        shortest * 0.70,
+      )
+      ..close();
+    canvas.drawPath(shield, accentFill);
+    canvas.drawLine(
+      Offset(shortest * 0.715, shortest * 0.72),
+      Offset(shortest * 0.75, shortest * 0.76),
+      checkPaint,
+    );
+    canvas.drawLine(
+      Offset(shortest * 0.75, shortest * 0.76),
+      Offset(shortest * 0.815, shortest * 0.66),
+      checkPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _BenchVaultMarkPainter oldDelegate) {
+    return backgroundColor != oldDelegate.backgroundColor ||
+        foregroundColor != oldDelegate.foregroundColor ||
+        accentColor != oldDelegate.accentColor ||
+        borderColor != oldDelegate.borderColor;
+  }
+}
+
 class _AppTitle extends StatelessWidget {
   const _AppTitle();
 
@@ -181,15 +337,12 @@ class _AppTitle extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Row(
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-          ),
-          child: const Icon(Icons.inventory_2_outlined, size: 21),
+        BenchVaultMark(
+          size: 36,
+          backgroundColor: Colors.white.withValues(alpha: 0.12),
+          foregroundColor: Colors.white,
+          accentColor: _nihCoolAccent,
+          borderColor: Colors.white.withValues(alpha: 0.16),
         ),
         const SizedBox(width: 10),
         Flexible(
@@ -257,16 +410,16 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
   bool _setupBusy = false;
   bool _restoreBusy = false;
   bool _searchBusy = false;
-  bool _integrityBusy = false;
   bool _preflightBusy = false;
   bool _auditBusy = false;
+  bool _openedDemoSchedule = false;
 
   @override
   void initState() {
     super.initState();
     _service = BackupService();
     _backupRootPath = _service.defaultBackupRootPath;
-    _loader = _demoMode ? _loadDemo() : _refresh();
+    _loader = _demoMode ? _loadDemo() : _refresh(propagateErrors: true);
   }
 
   @override
@@ -276,7 +429,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     super.dispose();
   }
 
-  Future<void> _refresh() async {
+  Future<void> _refresh({bool propagateErrors = false}) async {
     if (_demoMode) {
       await _loadDemo();
       return;
@@ -311,7 +464,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       if (_selectedBackup != null) {
         await _selectBackup(_selectedBackup!);
       }
-    } catch (error) {
+    } catch (error, stackTrace) {
       setState(() {
         _status = 'Setup needed: $error';
         _openAiSearchReady = false;
@@ -324,6 +477,9 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
         _preflightReport = null;
         _latestRun = null;
       });
+      if (propagateErrors) {
+        Error.throwWithStackTrace(error, stackTrace);
+      }
     }
   }
 
@@ -475,6 +631,14 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       _status = 'Demo mode: full-size original backup verified.';
       _rescheduleAutomaticBackup();
     });
+    if (_demoScheduleMode && !_openedDemoSchedule) {
+      _openedDemoSchedule = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_showScheduleDialog());
+        }
+      });
+    }
   }
 
   Future<BackupPreflightReport?> _refreshPreflight() async {
@@ -502,7 +666,6 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
 
   Future<void> _selectBackup(BackupRecord backup) async {
     setState(() {
-      _integrityBusy = true;
       _integrityCheck = null;
     });
     final integrityCheck = await _service.verifyBackupIntegrity(backup);
@@ -522,7 +685,6 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       _selectedNode = notebook?.firstPage;
       _selectedSearchHit = null;
       _integrityCheck = integrityCheck;
-      _integrityBusy = false;
       _allowUnverifiedCopy = false;
       if (loadError != null) {
         _status = 'Viewer could not load backup: $loadError';
@@ -882,8 +1044,9 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       }
       setState(() {
         _log.clear();
-        _status =
-            '${automatic ? 'Auto backup while app is open' : 'Backing up'} ${_notebooks.length} eligible notebook${_notebooks.length == 1 ? '' : 's'}...';
+        _status = automatic
+            ? 'Auto backup while app is open: checking backup rights and backing up visible notebooks...'
+            : 'Checking backup rights and backing up visible notebooks...';
       });
       final records = await _service.backupAllNotebooks(
         onProgress: (message) {
@@ -1031,10 +1194,10 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       if (!mounted) {
         return;
       }
-      setState(() => _status = 'Save original failed: $error');
+      setState(() => _status = 'Copy original failed: $error');
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Save original failed: $error')));
+      ).showSnackBar(SnackBar(content: Text('Copy original failed: $error')));
     } finally {
       if (mounted) {
         setState(() => _restoreBusy = false);
@@ -1198,6 +1361,11 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     return FutureBuilder<void>(
       future: _loader,
       builder: (context, snapshot) {
+        final loadingInitial =
+            snapshot.connectionState == ConnectionState.waiting &&
+            _setupStatus == null &&
+            _notebooks.isEmpty &&
+            _backups.isEmpty;
         return Scaffold(
           appBar: AppBar(
             title: const _AppTitle(),
@@ -1256,142 +1424,287 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                       },
                 icon: const Icon(Icons.refresh),
               ),
-              FilledButton.icon(
-                onPressed: _busy || _setupBusy || _notebooks.isEmpty
-                    ? null
-                    : () => _runBackup(),
-                icon: _busy
-                    ? const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.archive_outlined),
-                label: const Text('Back Up Eligible Notebooks'),
+              Tooltip(
+                message: 'Check backup rights and back up visible notebooks',
+                child: FilledButton.icon(
+                  onPressed: _busy || _setupBusy || _notebooks.isEmpty
+                      ? null
+                      : () => _runBackup(),
+                  icon: _busy
+                      ? const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.archive_outlined),
+                  label: const Text('Check & Back Up Notebooks'),
+                ),
               ),
               const SizedBox(width: 12),
             ],
           ),
-          body: Column(
-            children: [
-              _BackupHealthStrip(
-                status: _status,
-                detail: _scheduleDetail,
-                setupReady: _setupStatus?.isReady ?? false,
-                preflight: _preflightReport,
-                integrity: _integrityCheck,
-                latestRun: _latestRun,
-                selectedBackup: _selectedBackup,
-                busy:
-                    _busy ||
-                    _setupBusy ||
-                    _restoreBusy ||
-                    _searchBusy ||
-                    _integrityBusy,
-                preflightBusy: _preflightBusy,
-                auditBusy: _auditBusy,
-                onDetails: _showBackupHealthDetails,
-                onRefresh: () => unawaited(_refreshPreflight()),
-                onExportAudit: _selectedBackup == null
-                    ? null
-                    : _exportAuditSummary,
-                onBackup: _busy || _setupBusy || _notebooks.isEmpty
-                    ? null
-                    : () => _runBackup(),
-              ),
-              if ((_setupStatus?.isReady ?? false) &&
-                  (_searchPanelOpen || _searchResult != null || _searchBusy))
-                _SearchPanel(
-                  controller: _searchController,
-                  result: _searchResult,
-                  busy: _searchBusy,
-                  openAiReady: _openAiSearchReady,
-                  scope: _searchScope,
-                  exactPhrase: _searchExactPhrase,
-                  verifiedOnly: _searchVerifiedOnly,
-                  onScopeChanged: (scope) =>
-                      setState(() => _searchScope = scope),
-                  onExactPhraseChanged: (value) =>
-                      setState(() => _searchExactPhrase = value),
-                  onVerifiedOnlyChanged: (value) =>
-                      setState(() => _searchVerifiedOnly = value),
-                  onSearch: _runSearch,
-                  onSettings: _showSearchSettingsDialog,
-                  onSelectHit: _selectSearchHit,
-                ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (!(_setupStatus?.isReady ?? false)) {
-                      return _CredentialSetupPanel(
-                        busy: _setupBusy,
-                        initialBackupRootPath: _backupRootPath,
-                        onConnectBrowser: _connectWithBrowser,
-                        onConnectAuthCode: _connectWithAuthCode,
+          body: snapshot.hasError
+              ? _InitialLoadErrorPanel(
+                  error: snapshot.error!,
+                  onRetry: () {
+                    setState(() {
+                      _loader = _demoMode
+                          ? _loadDemo()
+                          : _refresh(propagateErrors: true);
+                    });
+                  },
+                  onOpenSetup: () {
+                    setState(() {
+                      _loader = Future<void>.value();
+                      _setupStatus = const LocalSetupStatus(
+                        hasCredentials: false,
+                        hasUserAccess: false,
+                        hasNotebookIndex: false,
+                        notebookCount: 0,
                       );
-                    }
-                    if (constraints.maxWidth < 840) {
-                      return _NarrowLayout(
-                        service: _service,
-                        notebooks: _notebooks,
-                        backups: _backups,
-                        latestRun: _latestRun,
-                        selectedBackup: _selectedBackup,
-                        notebook: _selectedNotebook,
-                        selectedNode: _selectedNode,
-                        selectedSearchHit: _selectedSearchHit,
-                        integrityCheck: _integrityCheck,
-                        allowUnverifiedCopy: _allowUnverifiedCopy,
-                        log: _log,
-                        onSelectBackup: _selectBackup,
-                        onSelectNode: (node) =>
-                            setState(() => _selectedNode = node),
-                        onDownloadAttachment: _downloadAttachment,
-                        onReviewIntegrity: () {
-                          final check = _integrityCheck;
-                          if (check != null) {
-                            unawaited(_showIntegrityWarning(check));
-                          }
-                        },
-                        onOpenUnverifiedCopy: _openUnverifiedCopy,
-                        onRetryRunFailures: _busy || _setupBusy
-                            ? null
-                            : _retryLatestRunFailures,
-                      );
-                    }
-                    return _WideLayout(
-                      service: _service,
-                      notebooks: _notebooks,
-                      backups: _backups,
+                      _status =
+                          'Setup needed: connect LabArchives credentials.';
+                    });
+                  },
+                )
+              : loadingInitial
+              ? _InitialLoadingState(status: _status)
+              : Column(
+                  children: [
+                    _BackupHealthStrip(
+                      status: _status,
+                      detail: _scheduleDetail,
+                      setupReady: _setupStatus?.isReady ?? false,
+                      preflight: _preflightReport,
+                      integrity: _integrityCheck,
                       latestRun: _latestRun,
                       selectedBackup: _selectedBackup,
-                      notebook: _selectedNotebook,
-                      selectedNode: _selectedNode,
-                      selectedSearchHit: _selectedSearchHit,
-                      integrityCheck: _integrityCheck,
-                      allowUnverifiedCopy: _allowUnverifiedCopy,
-                      log: _log,
-                      onSelectBackup: _selectBackup,
-                      onSelectNode: (node) =>
-                          setState(() => _selectedNode = node),
-                      onDownloadAttachment: _downloadAttachment,
-                      onReviewIntegrity: () {
-                        final check = _integrityCheck;
-                        if (check != null) {
-                          unawaited(_showIntegrityWarning(check));
-                        }
-                      },
-                      onOpenUnverifiedCopy: _openUnverifiedCopy,
-                      onRetryRunFailures: _busy || _setupBusy
+                      busy: _busy || _setupBusy,
+                      preflightBusy: _preflightBusy,
+                      auditBusy: _auditBusy,
+                      onDetails: _showBackupHealthDetails,
+                      onRefresh: () => unawaited(_refreshPreflight()),
+                      onExportAudit: _selectedBackup == null
                           ? null
-                          : _retryLatestRunFailures,
-                    );
-                  },
+                          : _exportAuditSummary,
+                    ),
+                    if ((_setupStatus?.isReady ?? false) &&
+                        (_searchPanelOpen ||
+                            _searchResult != null ||
+                            _searchBusy))
+                      _SearchPanel(
+                        controller: _searchController,
+                        result: _searchResult,
+                        busy: _searchBusy,
+                        openAiReady: _openAiSearchReady,
+                        scope: _searchScope,
+                        exactPhrase: _searchExactPhrase,
+                        verifiedOnly: _searchVerifiedOnly,
+                        onScopeChanged: (scope) =>
+                            setState(() => _searchScope = scope),
+                        onExactPhraseChanged: (value) =>
+                            setState(() => _searchExactPhrase = value),
+                        onVerifiedOnlyChanged: (value) =>
+                            setState(() => _searchVerifiedOnly = value),
+                        onSearch: _runSearch,
+                        onSettings: _showSearchSettingsDialog,
+                        onSelectHit: _selectSearchHit,
+                      ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          if (!(_setupStatus?.isReady ?? false)) {
+                            return _CredentialSetupPanel(
+                              busy: _setupBusy,
+                              initialBackupRootPath: _backupRootPath,
+                              onConnectBrowser: _connectWithBrowser,
+                              onConnectAuthCode: _connectWithAuthCode,
+                            );
+                          }
+                          if (constraints.maxWidth < 840) {
+                            return _NarrowLayout(
+                              service: _service,
+                              notebooks: _notebooks,
+                              backups: _backups,
+                              latestRun: _latestRun,
+                              selectedBackup: _selectedBackup,
+                              notebook: _selectedNotebook,
+                              selectedNode: _selectedNode,
+                              selectedSearchHit: _selectedSearchHit,
+                              integrityCheck: _integrityCheck,
+                              allowUnverifiedCopy: _allowUnverifiedCopy,
+                              log: _log,
+                              onSelectBackup: _selectBackup,
+                              onSelectNode: (node) =>
+                                  setState(() => _selectedNode = node),
+                              onDownloadAttachment: _downloadAttachment,
+                              onReviewIntegrity: () {
+                                final check = _integrityCheck;
+                                if (check != null) {
+                                  unawaited(_showIntegrityWarning(check));
+                                }
+                              },
+                              onOpenUnverifiedCopy: _openUnverifiedCopy,
+                              onRetryRunFailures: _busy || _setupBusy
+                                  ? null
+                                  : _retryLatestRunFailures,
+                            );
+                          }
+                          return _WideLayout(
+                            service: _service,
+                            notebooks: _notebooks,
+                            backups: _backups,
+                            latestRun: _latestRun,
+                            selectedBackup: _selectedBackup,
+                            notebook: _selectedNotebook,
+                            selectedNode: _selectedNode,
+                            selectedSearchHit: _selectedSearchHit,
+                            integrityCheck: _integrityCheck,
+                            allowUnverifiedCopy: _allowUnverifiedCopy,
+                            log: _log,
+                            onSelectBackup: _selectBackup,
+                            onSelectNode: (node) =>
+                                setState(() => _selectedNode = node),
+                            onDownloadAttachment: _downloadAttachment,
+                            onReviewIntegrity: () {
+                              final check = _integrityCheck;
+                              if (check != null) {
+                                unawaited(_showIntegrityWarning(check));
+                              }
+                            },
+                            onOpenUnverifiedCopy: _openUnverifiedCopy,
+                            onRetryRunFailures: _busy || _setupBusy
+                                ? null
+                                : _retryLatestRunFailures,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
         );
       },
+    );
+  }
+}
+
+class _InitialLoadingState extends StatelessWidget {
+  const _InitialLoadingState({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.2),
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    status,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InitialLoadErrorPanel extends StatelessWidget {
+  const _InitialLoadErrorPanel({
+    required this.error,
+    required this.onRetry,
+    required this.onOpenSetup,
+  });
+
+  final Object error;
+  final VoidCallback onRetry;
+  final VoidCallback onOpenSetup;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: colors.error.withValues(alpha: 0.35)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.error_outline, color: colors.error),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'BenchVault could not load local context',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(color: colors.error),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '$error',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: onRetry,
+                      icon: const Icon(Icons.refresh_outlined),
+                      label: const Text('Retry'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: onOpenSetup,
+                      icon: const Icon(Icons.manage_accounts_outlined),
+                      label: const Text('LabArchives Setup'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1400,6 +1713,17 @@ bool get _demoMode => Platform.environment['BENCHVAULT_DEMO_MODE'] == '1';
 
 bool get _demoSearchMode =>
     Platform.environment['BENCHVAULT_DEMO_SEARCH'] == '1';
+
+bool get _demoScheduleMode =>
+    Platform.environment['BENCHVAULT_DEMO_SCHEDULE'] == '1';
+
+int get _demoInitialTabIndex {
+  return switch (Platform.environment['BENCHVAULT_DEMO_TAB']) {
+    'pages' => 1,
+    'viewer' => 2,
+    _ => 0,
+  };
+}
 
 NotebookSearchResult _demoOpenAiSearchResult() {
   const query =
@@ -1576,7 +1900,6 @@ class _BackupHealthStrip extends StatelessWidget {
     required this.onDetails,
     required this.onRefresh,
     required this.onExportAudit,
-    required this.onBackup,
   });
 
   final String status;
@@ -1592,7 +1915,6 @@ class _BackupHealthStrip extends StatelessWidget {
   final VoidCallback onDetails;
   final VoidCallback onRefresh;
   final VoidCallback? onExportAudit;
-  final VoidCallback? onBackup;
 
   @override
   Widget build(BuildContext context) {
@@ -1600,11 +1922,13 @@ class _BackupHealthStrip extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final blockers = preflight?.blockingChecks.toList() ?? const [];
     final warnings = preflight?.warningChecks.toList() ?? const [];
-    final ownerWarning =
-        latestRun?.outcomes.any(
-          (outcome) => outcome.category == BackupFailureCategory.notOwner,
-        ) ??
-        false;
+    final failedOutcomes = latestRun?.failedOutcomes ?? const [];
+    final ownerSkipCount = failedOutcomes
+        .where((outcome) => outcome.category == BackupFailureCategory.notOwner)
+        .length;
+    final retryableCount = failedOutcomes
+        .where((outcome) => outcome.category != BackupFailureCategory.notOwner)
+        .length;
 
     late final IconData icon;
     late final String title;
@@ -1616,7 +1940,7 @@ class _BackupHealthStrip extends StatelessWidget {
       icon = Icons.manage_accounts_outlined;
       title = 'Setup needed';
       message =
-          'Connect a LabArchives GOV owner account to back up eligible notebooks.';
+          'Connect a LabArchives GOV owner account to list visible notebooks.';
       tone = _nihWarning;
       strong = true;
     } else if (integrity?.needsWarning == true) {
@@ -1632,10 +1956,18 @@ class _BackupHealthStrip extends StatelessWidget {
       message = '${first.title}: ${first.nextAction ?? first.detail}';
       tone = colors.error;
       strong = true;
-    } else if (ownerWarning) {
-      icon = Icons.admin_panel_settings_outlined;
-      title = 'Some visible notebooks are not backup-eligible';
-      message = 'Full-size backup is owner-only at NIH/NICHD.';
+    } else if (failedOutcomes.isNotEmpty) {
+      icon = retryableCount > 0
+          ? Icons.report_problem_outlined
+          : Icons.admin_panel_settings_outlined;
+      title = retryableCount > 0
+          ? 'Latest backup run has exceptions'
+          : 'Some visible notebooks need PI/owner action';
+      message = _latestRunExceptionMessage(
+        latestRun,
+        ownerSkipCount: ownerSkipCount,
+        retryableCount: retryableCount,
+      );
       tone = _nihWarning;
       strong = true;
     } else if (integrity?.isVerified == true) {
@@ -1734,11 +2066,6 @@ class _BackupHealthStrip extends StatelessWidget {
                           : const Icon(Icons.ios_share_outlined),
                       label: const Text('Export Audit'),
                     ),
-                    FilledButton.icon(
-                      onPressed: onBackup,
-                      icon: const Icon(Icons.archive_outlined),
-                      label: const Text('Back Up Eligible Notebooks'),
-                    ),
                   ],
                 );
                 final main = Row(
@@ -1785,8 +2112,24 @@ class _BackupHealthStrip extends StatelessWidget {
         );
       }
     }
-    pieces.add('Integrity sealed');
+    pieces.add('Tamper-evidence active');
     return pieces.join(' · ');
+  }
+
+  String _latestRunExceptionMessage(
+    BackupRunManifest? run, {
+    required int ownerSkipCount,
+    required int retryableCount,
+  }) {
+    final successCount = run?.successCount ?? 0;
+    final pieces = <String>[
+      '$successCount backed up',
+      if (ownerSkipCount > 0)
+        '$ownerSkipCount need${ownerSkipCount == 1 ? 's' : ''} PI/owner',
+      if (retryableCount > 0)
+        '$retryableCount retryable issue${retryableCount == 1 ? '' : 's'}',
+    ];
+    return '${pieces.join(', ')}. Verified selected copies remain local tamper-evidence, not legal certification.';
   }
 }
 
@@ -1849,19 +2192,32 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final foreground = _strongTone(color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: foreground.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.30)),
+        border: Border.all(color: foreground.withValues(alpha: 0.28)),
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: foreground),
       ),
     );
   }
+}
+
+Color _strongTone(Color color) {
+  if (color == _nihCoolAccent) {
+    return _nihSuccess;
+  }
+  if (color == _nihGold) {
+    return _nihWarning;
+  }
+  return color;
 }
 
 Color _preflightColor(BuildContext context, PreflightStatus status) {
@@ -1932,6 +2288,15 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
   late final TextEditingController _backupRoot;
   bool _showKey = false;
   bool _showOpenAiKey = false;
+  bool _showAuthCode = false;
+  bool _openAiEnabled = false;
+  int _stepIndex = 0;
+  String? _emailError;
+  String? _accessIdError;
+  String? _accessKeyError;
+  String? _backupRootError;
+  String? _openAiKeyError;
+  String? _authCodeError;
 
   @override
   void initState() {
@@ -1954,7 +2319,10 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
   Future<void> _chooseBackupFolder() async {
     final selected = await _chooseDirectoryPath(_backupRoot.text);
     if (selected != null && mounted) {
-      setState(() => _backupRoot.text = selected);
+      setState(() {
+        _backupRoot.text = selected;
+        _backupRootError = null;
+      });
     }
   }
 
@@ -1965,181 +2333,972 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
       accessKey: _accessKey.text,
       backupRootPath: _backupRoot.text,
       authCode: _authCode.text,
-      openAiApiKey: _openAiKey.text,
+      openAiApiKey: _openAiEnabled ? _openAiKey.text : null,
       openAiModel: _openAiModel.text,
     );
   }
 
+  bool _validateStep(int step, {bool requireAuthCode = false}) {
+    var valid = true;
+    setState(() {
+      if (step == 0) {
+        _emailError = _email.text.trim().isEmpty
+            ? 'Enter the LabArchives GOV email.'
+            : null;
+        _accessIdError = _accessId.text.trim().isEmpty
+            ? 'Enter the access ID.'
+            : null;
+        _accessKeyError = _accessKey.text.trim().isEmpty
+            ? 'Enter the access key.'
+            : null;
+        valid =
+            _emailError == null &&
+            _accessIdError == null &&
+            _accessKeyError == null;
+      }
+      if (step == 1) {
+        _backupRootError = _backupRoot.text.trim().isEmpty
+            ? 'Choose a backup folder.'
+            : null;
+        valid = _backupRootError == null;
+      }
+      if (step == 2) {
+        _openAiKeyError = _openAiEnabled && _openAiKey.text.trim().isEmpty
+            ? 'Enter an OpenAI API key or turn off OpenAI search.'
+            : null;
+        valid = _openAiKeyError == null;
+      }
+      if (step == 3) {
+        _authCodeError = requireAuthCode && _authCode.text.trim().isEmpty
+            ? 'Paste the LabArchives auth code.'
+            : null;
+        valid = _authCodeError == null;
+      }
+    });
+    return valid;
+  }
+
+  bool _validateAll({bool requireAuthCode = false}) {
+    for (var step = 0; step < _setupSteps.length; step++) {
+      if (!_validateStep(step, requireAuthCode: requireAuthCode)) {
+        setState(() => _stepIndex = step);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void _goNext() {
+    if (!_validateStep(_stepIndex)) {
+      return;
+    }
+    setState(() => _stepIndex = (_stepIndex + 1).clamp(0, 3));
+  }
+
+  void _connectWithBrowser() {
+    if (_validateAll()) {
+      widget.onConnectBrowser(_input());
+    }
+  }
+
+  void _connectWithAuthCode() {
+    if (_validateAll(requireAuthCode: true)) {
+      widget.onConnectAuthCode(_input());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 620;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ColoredBox(
+      color: _nihSurface,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final narrow = constraints.maxWidth < 920;
+          final content = ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1040),
+            child: narrow
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _SetupWizardCard(
+                        stepIndex: _stepIndex,
+                        busy: widget.busy,
+                        onBack: _stepIndex == 0
+                            ? null
+                            : () => setState(() => _stepIndex -= 1),
+                        onNext: _stepIndex == 3 ? null : _goNext,
+                        onConnectBrowser: _stepIndex == 3
+                            ? (_showAuthCode
+                                  ? _connectWithAuthCode
+                                  : _connectWithBrowser)
+                            : null,
+                        onConnectAuthCode: _stepIndex == 3 && !_showAuthCode
+                            ? () => setState(() => _showAuthCode = true)
+                            : null,
+                        child: _currentStep(context),
+                      ),
+                      const SizedBox(height: 14),
+                      const _SetupTrustRail(),
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(width: 322, child: _SetupTrustRail()),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _SetupWizardCard(
+                          stepIndex: _stepIndex,
+                          busy: widget.busy,
+                          onBack: _stepIndex == 0
+                              ? null
+                              : () => setState(() => _stepIndex -= 1),
+                          onNext: _stepIndex == 3 ? null : _goNext,
+                          onConnectBrowser: _stepIndex == 3
+                              ? (_showAuthCode
+                                    ? _connectWithAuthCode
+                                    : _connectWithBrowser)
+                              : null,
+                          onConnectAuthCode: _stepIndex == 3 && !_showAuthCode
+                              ? () => setState(() => _showAuthCode = true)
+                              : null,
+                          child: _currentStep(context),
+                        ),
+                      ),
+                    ],
+                  ),
+          );
+          return SingleChildScrollView(
+            padding: EdgeInsets.all(narrow ? 16 : 24),
+            child: Center(child: content),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _currentStep(BuildContext context) {
+    return switch (_stepIndex) {
+      0 => _authorizationStep(),
+      1 => _storageStep(),
+      2 => _searchStep(),
+      _ => _reviewStep(),
+    };
+  }
+
+  Widget _authorizationStep() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SetupStepTitle(
+          icon: Icons.lock_person_outlined,
+          title: 'Authorize read-only backup access',
+          detail:
+              'Use a LabArchives GOV owner account. BenchVault only calls login, user-access lookup, and full-size notebook-backup endpoints.',
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _email,
+          enabled: !widget.busy,
+          autofillHints: const [AutofillHints.email],
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => setState(() => _emailError = null),
+          decoration: InputDecoration(
+            labelText: 'LabArchives GOV email',
+            prefixIcon: const Icon(Icons.alternate_email),
+            errorText: _emailError,
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _accessId,
+          enabled: !widget.busy,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => setState(() => _accessIdError = null),
+          decoration: InputDecoration(
+            labelText: 'Access ID',
+            prefixIcon: const Icon(Icons.badge_outlined),
+            helperText: 'Stored locally and never committed to GitHub.',
+            errorText: _accessIdError,
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _accessKey,
+          enabled: !widget.busy,
+          obscureText: !_showKey,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => setState(() => _accessKeyError = null),
+          decoration: InputDecoration(
+            labelText: 'Access key',
+            prefixIcon: const Icon(Icons.key_outlined),
+            helperText: 'Stored in Keychain on macOS when available.',
+            errorText: _accessKeyError,
+            suffixIcon: IconButton(
+              tooltip: _showKey ? 'Hide access key' : 'Show access key',
+              onPressed: widget.busy
+                  ? null
+                  : () => setState(() => _showKey = !_showKey),
+              icon: Icon(
+                _showKey
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _storageStep() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SetupStepTitle(
+          icon: Icons.folder_special_outlined,
+          title: 'Choose where protected copies live',
+          detail:
+              'Pick a folder you can protect with local machine, disk, or institutional storage controls.',
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _backupRoot,
+          enabled: !widget.busy,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => setState(() => _backupRootError = null),
+          decoration: InputDecoration(
+            labelText: 'Backup folder',
+            prefixIcon: const Icon(Icons.folder_outlined),
+            helperText:
+                'BenchVault will create organized notebook folders inside this location.',
+            errorText: _backupRootError,
+            suffixIcon: IconButton(
+              tooltip: 'Choose backup folder',
+              onPressed: widget.busy ? null : _chooseBackupFolder,
+              icon: const Icon(Icons.drive_folder_upload_outlined),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SetupPathPreview(rootLabel: _backupRoot.text.trim()),
+      ],
+    );
+  }
+
+  Widget _searchStep() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SetupStepTitle(
+          icon: Icons.manage_search_outlined,
+          title: 'Set up notebook search',
+          detail: 'Local search works offline. OpenAI search is optional.',
+        ),
+        const SizedBox(height: 12),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Enable OpenAI natural-language search'),
+          subtitle: const Text(
+            'You can leave this off and still use local search.',
+          ),
+          value: _openAiEnabled,
+          onChanged: widget.busy
+              ? null
+              : (value) => setState(() {
+                  _openAiEnabled = value;
+                  if (!value) {
+                    _openAiKeyError = null;
+                  }
+                }),
+        ),
+        const _OpenAiDisclosureNote(),
+        if (_openAiEnabled) ...[
+          const SizedBox(height: 12),
+          TextField(
+            controller: _openAiKey,
+            enabled: !widget.busy,
+            obscureText: !_showOpenAiKey,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() => _openAiKeyError = null),
+            decoration: InputDecoration(
+              labelText: 'OpenAI API key',
+              prefixIcon: const Icon(Icons.psychology_alt_outlined),
+              helperText: 'Stored locally; never pushed to GitHub.',
+              errorText: _openAiKeyError,
+              suffixIcon: IconButton(
+                tooltip: _showOpenAiKey ? 'Hide OpenAI key' : 'Show OpenAI key',
+                onPressed: widget.busy
+                    ? null
+                    : () => setState(() => _showOpenAiKey = !_showOpenAiKey),
+                icon: Icon(
+                  _showOpenAiKey
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _openAiModel,
+            enabled: !widget.busy,
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(
+              labelText: 'OpenAI model',
+              prefixIcon: Icon(Icons.auto_awesome_outlined),
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
+        const _SetupFinishNote(),
+      ],
+    );
+  }
+
+  Widget _reviewStep() {
+    final email = _email.text.trim();
+    final accessId = _accessId.text.trim();
+    final backupRoot = _backupRoot.text.trim();
+    final openAiModel = _openAiModel.text.trim().isEmpty
+        ? OpenAiSearchSettings.defaultModel
+        : _openAiModel.text.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SetupStepTitle(
+          icon: Icons.fact_check_outlined,
+          title: 'Review setup',
+          detail:
+              'BenchVault will list visible notebooks now. Backup rights are confirmed per notebook during backup.',
+        ),
+        const SizedBox(height: 16),
+        _SetupReviewItem(
+          icon: Icons.alternate_email,
+          title: 'Account',
+          value: email.isEmpty ? 'Not provided' : email,
+          detail: accessId.isEmpty
+              ? 'Access ID not provided yet.'
+              : 'Access ID ${_maskValue(accessId)}; access key provided.',
+        ),
+        _SetupReviewItem(
+          icon: Icons.folder_outlined,
+          title: 'Backup folder',
+          value: backupRoot.isEmpty ? 'Not selected' : backupRoot,
+          detail: 'Archives, manifests, search indexes, and audits stay here.',
+        ),
+        _SetupReviewItem(
+          icon: Icons.manage_search_outlined,
+          title: 'OpenAI search',
+          value: _openAiEnabled ? 'Enabled' : 'Disabled',
+          detail: _openAiEnabled
+              ? 'Model: $openAiModel'
+              : 'Local search remains available offline.',
+        ),
+        _SetupReviewItem(
+          icon: Icons.lock_outline,
+          title: 'LabArchives access',
+          value: 'Read-only GOV access',
+          detail:
+              'Uses login, user-access lookup, and full-size notebook-backup endpoints.',
+        ),
+        const _SetupReviewItem(
+          icon: Icons.admin_panel_settings_outlined,
+          title: 'Backup rights',
+          value: 'Checked during backup',
+          detail:
+              'Visible notebooks may be skipped unless this account owns them and can download the full-size archive.',
+        ),
+        const SizedBox(height: 8),
+        const _OpenAiDisclosureNote(),
+        if (_showAuthCode) ...[
+          const SizedBox(height: 12),
+          TextField(
+            controller: _authCode,
+            enabled: !widget.busy,
+            textInputAction: TextInputAction.done,
+            onChanged: (_) => setState(() => _authCodeError = null),
+            decoration: InputDecoration(
+              labelText: 'LabArchives auth code',
+              hintText: 'Paste the code from the manual browser flow',
+              prefixIcon: const Icon(Icons.pin_outlined),
+              errorText: _authCodeError,
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
+        const _SetupFinishNote(),
+      ],
+    );
+  }
+
+  String _maskValue(String value) {
+    final clean = value.trim();
+    if (clean.length <= 4) {
+      return 'provided';
+    }
+    return '${clean.substring(0, 2)}...${clean.substring(clean.length - 2)}';
+  }
+}
+
+class _SetupStepMeta {
+  const _SetupStepMeta({
+    required this.icon,
+    required this.label,
+    required this.detail,
+  });
+
+  final IconData icon;
+  final String label;
+  final String detail;
+}
+
+const _setupSteps = [
+  _SetupStepMeta(
+    icon: Icons.lock_person_outlined,
+    label: 'Authorize',
+    detail: 'Read-only LabArchives GOV access',
+  ),
+  _SetupStepMeta(
+    icon: Icons.folder_special_outlined,
+    label: 'Store',
+    detail: 'Protected local backup folder',
+  ),
+  _SetupStepMeta(
+    icon: Icons.manage_search_outlined,
+    label: 'Search',
+    detail: 'Local search, optional OpenAI',
+  ),
+  _SetupStepMeta(
+    icon: Icons.fact_check_outlined,
+    label: 'Review',
+    detail: 'Review account and backup caveats',
+  ),
+];
+
+class _SetupTrustRail extends StatelessWidget {
+  const _SetupTrustRail();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: _nihBlueDark,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BenchVaultMark(
+              size: 44,
+              backgroundColor: Colors.white.withValues(alpha: 0.12),
+              foregroundColor: Colors.white,
+              accentColor: _nihCoolAccent,
+              borderColor: Colors.white.withValues(alpha: 0.20),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Protect LabArchives GOV notebooks',
+              style: textTheme.headlineSmall?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'First launch gathers only what BenchVault needs to list visible notebooks, check backup rights during backup, and read local copies offline.',
+              style: textTheme.bodyMedium?.copyWith(
+                color: Colors.white.withValues(alpha: 0.82),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const _SetupTrustItem(
+              icon: Icons.lock_outline,
+              title: 'Read-only LabArchives access',
+              detail: 'No add, update, delete, upload, or write-back calls.',
+            ),
+            const _SetupTrustItem(
+              icon: Icons.admin_panel_settings_outlined,
+              title: 'Owner-only backups',
+              detail:
+                  'At NIH/NICHD, full-size backup is for lab chiefs/PIs who own the notebook.',
+            ),
+            const _SetupTrustItem(
+              icon: Icons.key_outlined,
+              title: 'Credentials stay local',
+              detail: 'Keys are saved locally and never pushed to GitHub.',
+            ),
+            const _SetupTrustItem(
+              icon: Icons.folder_outlined,
+              title: 'Copies stay where you choose',
+              detail:
+                  'Archives, manifests, search indexes, and audits are local.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SetupTrustItem extends StatelessWidget {
+  const _SetupTrustItem({
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: _nihCoolAccent.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: Colors.white, size: 17),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.labelLarge?.copyWith(color: Colors.white),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.74),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SetupWizardCard extends StatelessWidget {
+  const _SetupWizardCard({
+    required this.stepIndex,
+    required this.busy,
+    required this.child,
+    required this.onBack,
+    required this.onNext,
+    required this.onConnectBrowser,
+    required this.onConnectAuthCode,
+  });
+
+  final int stepIndex;
+  final bool busy;
+  final Widget child;
+  final VoidCallback? onBack;
+  final VoidCallback? onNext;
+  final VoidCallback? onConnectBrowser;
+  final VoidCallback? onConnectAuthCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final finalStep = stepIndex == _setupSteps.length - 1;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (busy) const LinearProgressIndicator(minHeight: 2),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SetupStepIndicator(current: stepIndex),
+                const SizedBox(height: 20),
+                child,
+                const SizedBox(height: 22),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    if (onBack != null)
+                      TextButton.icon(
+                        onPressed: busy ? null : onBack,
+                        icon: const Icon(Icons.arrow_back),
+                        label: const Text('Back'),
+                      ),
+                    if (finalStep && onConnectAuthCode != null)
+                      OutlinedButton.icon(
+                        onPressed: busy ? null : onConnectAuthCode,
+                        icon: const Icon(Icons.password_outlined),
+                        label: const Text('Use Auth Code Instead'),
+                      ),
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : finalStep
+                          ? onConnectBrowser
+                          : onNext,
+                      icon: busy
+                          ? const SizedBox.square(
+                              dimension: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(
+                              finalStep
+                                  ? Icons.login_outlined
+                                  : Icons.arrow_forward,
+                            ),
+                      label: Text(
+                        finalStep
+                            ? onConnectAuthCode == null
+                                  ? 'Connect with Auth Code'
+                                  : 'Connect and Check Notebook Access'
+                            : 'Next',
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SetupStepIndicator extends StatelessWidget {
+  const _SetupStepIndicator({required this.current});
+
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (var index = 0; index < _setupSteps.length; index++)
+          _SetupStepChip(
+            step: _setupSteps[index],
+            index: index,
+            selected: index == current,
+            complete: index < current,
+            color: index == current || index < current
+                ? colors.primary
+                : colors.onSurfaceVariant,
+          ),
+      ],
+    );
+  }
+}
+
+class _SetupStepChip extends StatelessWidget {
+  const _SetupStepChip({
+    required this.step,
+    required this.index,
+    required this.selected,
+    required this.complete,
+    required this.color,
+  });
+
+  final _SetupStepMeta step;
+  final int index;
+  final bool selected;
+  final bool complete;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: step.detail,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: selected ? 0.12 : 0.07),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color.withValues(alpha: 0.25)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.lock_person_outlined,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'LabArchives Setup',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                ],
+              Icon(
+                complete ? Icons.check_circle_outline : step.icon,
+                size: 17,
+                color: color,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(width: 7),
               Text(
-                'Production access is read-only. BenchVault uses these credentials for LabArchives authorization and notebook backup downloads only; it does not write entries, attachments, comments, or copied files back to LabArchives.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 18),
-              TextField(
-                controller: _email,
-                enabled: !widget.busy,
-                autofillHints: const [AutofillHints.email],
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.alternate_email),
+                '${index + 1}. ${step.label}',
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: color,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _accessId,
-                enabled: !widget.busy,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'Access ID',
-                  prefixIcon: Icon(Icons.badge_outlined),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _accessKey,
-                enabled: !widget.busy,
-                obscureText: !_showKey,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
-                  labelText: 'Access key',
-                  prefixIcon: const Icon(Icons.key_outlined),
-                  suffixIcon: IconButton(
-                    tooltip: _showKey ? 'Hide access key' : 'Show access key',
-                    onPressed: widget.busy
-                        ? null
-                        : () => setState(() => _showKey = !_showKey),
-                    icon: Icon(
-                      _showKey
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _authCode,
-                enabled: !widget.busy,
-                textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'Auth code',
-                  prefixIcon: Icon(Icons.pin_outlined),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _backupRoot,
-                enabled: !widget.busy,
-                textInputAction: TextInputAction.done,
-                decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
-                  labelText: 'Backup folder',
-                  prefixIcon: const Icon(Icons.folder_outlined),
-                  suffixIcon: IconButton(
-                    tooltip: 'Choose backup folder',
-                    onPressed: widget.busy ? null : _chooseBackupFolder,
-                    icon: const Icon(Icons.drive_folder_upload_outlined),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _openAiKey,
-                enabled: !widget.busy,
-                obscureText: !_showOpenAiKey,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
-                  labelText: 'OpenAI API key',
-                  prefixIcon: const Icon(Icons.psychology_alt_outlined),
-                  suffixIcon: IconButton(
-                    tooltip: _showOpenAiKey
-                        ? 'Hide OpenAI key'
-                        : 'Show OpenAI key',
-                    onPressed: widget.busy
-                        ? null
-                        : () =>
-                              setState(() => _showOpenAiKey = !_showOpenAiKey),
-                    icon: Icon(
-                      _showOpenAiKey
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _openAiModel,
-                enabled: !widget.busy,
-                textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'OpenAI model',
-                  prefixIcon: Icon(Icons.auto_awesome_outlined),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                alignment: narrow ? WrapAlignment.center : WrapAlignment.end,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: widget.busy
-                        ? null
-                        : () => widget.onConnectAuthCode(_input()),
-                    icon: const Icon(Icons.password_outlined),
-                    label: const Text('Use Auth Code'),
-                  ),
-                  FilledButton.icon(
-                    onPressed: widget.busy
-                        ? null
-                        : () => widget.onConnectBrowser(_input()),
-                    icon: widget.busy
-                        ? const SizedBox.square(
-                            dimension: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.login_outlined),
-                    label: const Text('Connect'),
-                  ),
-                ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SetupStepTitle extends StatelessWidget {
+  const _SetupStepTitle({
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: colors.primaryContainer.withValues(alpha: 0.60),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: colors.primary),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: _nihBlueDark,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                detail,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SetupPathPreview extends StatelessWidget {
+  const _SetupPathPreview({required this.rootLabel});
+
+  final String rootLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final cleanRoot = rootLabel.isEmpty ? 'BenchVault_Backups' : rootLabel;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: _nihMist.withValues(alpha: 0.58),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.account_tree_outlined, color: colors.primary),
+                const SizedBox(width: 8),
+                Text(
+                  'Folder structure preview',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SelectableText(
+              '$cleanRoot/\n'
+              '  notebooks/\n'
+              '    notebook_name/\n'
+              '      yyyy/mm/dd/backup_id/\n'
+              '        notebook.7z\n'
+              '        render_notebook.json\n'
+              '        readable/notebook.md\n'
+              '        audit/',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontFamily: 'Menlo',
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SetupReviewItem extends StatelessWidget {
+  const _SetupReviewItem({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.detail,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHighest.withValues(alpha: 0.42),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: colors.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: colors.primary, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: textTheme.labelLarge),
+                    const SizedBox(height: 2),
+                    Text(
+                      value,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      detail,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OpenAiDisclosureNote extends StatelessWidget {
+  const _OpenAiDisclosureNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.primaryContainer.withValues(alpha: 0.42),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.20)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, color: colors.primary, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _openAiDisclosureCopy,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SetupFinishNote extends StatelessWidget {
+  const _SetupFinishNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: _nihGoldLight.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: _nihGold.withValues(alpha: 0.45)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, color: colors.onSecondaryContainer),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'After connection, BenchVault will fetch your user access list, show which notebooks are visible, and back up only notebooks your account is eligible to download at full size.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -2201,6 +3360,7 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Run auto backup while app is open'),
+              subtitle: const Text('Repeats only while BenchVault is open.'),
               value: _enabled,
               onChanged: (value) => setState(() => _enabled = value),
             ),
@@ -2600,7 +3760,7 @@ class _SearchPanel extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       searchResult.usedOpenAi
-                          ? 'OpenAI answer'
+                          ? 'AI-assisted answer with citations'
                           : isFallback
                           ? 'Local search fallback'
                           : 'Local search results',
@@ -2634,6 +3794,15 @@ class _SearchPanel extends StatelessWidget {
                   const SizedBox(height: 5),
                 ],
                 SelectableText(searchResult.answer),
+                if (searchResult.usedOpenAi) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    'Verify AI-assisted answers in the cited backup records before relying on them.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
                 if (searchResult.hits.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Wrap(
@@ -2696,7 +3865,7 @@ class _SearchModeBadge extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              openAiReady ? 'OpenAI search enabled' : 'Local search',
+              openAiReady ? 'OpenAI: sends selected excerpts' : 'Local search',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: color,
                 fontWeight: FontWeight.w700,
@@ -2868,6 +4037,7 @@ class _NarrowLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
+      initialIndex: _demoMode ? _demoInitialTabIndex : 0,
       child: Column(
         children: [
           const TabBar(
@@ -2957,7 +4127,7 @@ class _BackupList extends StatelessWidget {
               ? const _EmptyState(
                   icon: Icons.archive_outlined,
                   text:
-                      'No protected notebook backups yet. Use Back Up Eligible Notebooks to create local read-only copies.',
+                      'No protected notebook backups yet. Use Check & Back Up Notebooks to create local read-only copies.',
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
@@ -3130,7 +4300,10 @@ class _NotebookBackupStatusCard extends StatelessWidget {
                       color: _nihWarning,
                     ),
                   if (status.latestRecord?.integrityManifestPath != null)
-                    _StatusPill(label: 'Integrity sealed', color: _nihSuccess),
+                    _StatusPill(
+                      label: 'Tamper-evidence active',
+                      color: _nihSuccess,
+                    ),
                 ],
               ),
             ],
@@ -3952,15 +5125,15 @@ class _UnverifiedBackupPanel extends StatelessWidget {
                   spacing: 10,
                   runSpacing: 10,
                   children: [
-                    OutlinedButton.icon(
+                    FilledButton.icon(
                       onPressed: onReviewDetails,
                       icon: const Icon(Icons.fact_check_outlined),
                       label: const Text('Review Details'),
                     ),
-                    FilledButton.icon(
+                    OutlinedButton.icon(
                       onPressed: onOpenUnverifiedCopy,
                       icon: const Icon(Icons.visibility_outlined),
-                      label: const Text('Open Unverified Copy'),
+                      label: const Text('Open for Triage Only'),
                     ),
                   ],
                 ),
@@ -4292,8 +5465,12 @@ class _EntryPartView extends StatelessWidget {
                     const SizedBox(width: 8),
                   ],
                   IconButton.filledTonal(
-                    tooltip: 'Save original attachment to a local folder',
-                    onPressed: () => onDownloadAttachment(part),
+                    tooltip: hasOriginal
+                        ? 'Copy original attachment to a local folder'
+                        : 'Original attachment was not found in this backup',
+                    onPressed: hasOriginal
+                        ? () => onDownloadAttachment(part)
+                        : null,
                     icon: const Icon(Icons.download_outlined),
                   ),
                 ],
@@ -4327,9 +5504,15 @@ class _EntryPartView extends StatelessWidget {
                         : Icons.open_in_new_outlined,
                     label: support.labArchivesDirectView
                         ? 'LabArchives-viewable format'
-                        : 'External viewer format',
+                        : 'Copy for local app',
                     color: Theme.of(context).colorScheme.primary,
                   ),
+                  if (support.hasInlinePreview)
+                    _AttachmentEvidenceChip(
+                      icon: Icons.preview_outlined,
+                      label: 'BenchVault preview available',
+                      color: _nihCoolAccent,
+                    ),
                   if (part.attachmentThumbnailPath != null &&
                       part.attachmentThumbnailPath!.isNotEmpty)
                     _AttachmentEvidenceChip(
@@ -4421,7 +5604,9 @@ class _EntryPartView extends StatelessWidget {
       AttachmentPreviewMode.inlineImage => Icons.image_outlined,
       AttachmentPreviewMode.inlineText => Icons.description_outlined,
       AttachmentPreviewMode.jupyterSummary => Icons.data_object_outlined,
-      AttachmentPreviewMode.externalViewer => Icons.open_in_new_outlined,
+      AttachmentPreviewMode.generatedPreview => Icons.preview_outlined,
+      AttachmentPreviewMode.structuredSummary => Icons.fact_check_outlined,
+      AttachmentPreviewMode.archiveSummary => Icons.inventory_2_outlined,
       AttachmentPreviewMode.downloadOnly => Icons.attach_file,
     };
   }
@@ -4571,7 +5756,9 @@ IconData _attachmentOutlineIcon(AttachmentFormatSupport support) {
     AttachmentPreviewMode.inlineImage => Icons.image_outlined,
     AttachmentPreviewMode.inlineText => Icons.description_outlined,
     AttachmentPreviewMode.jupyterSummary => Icons.data_object_outlined,
-    AttachmentPreviewMode.externalViewer => Icons.open_in_new_outlined,
+    AttachmentPreviewMode.generatedPreview => Icons.preview_outlined,
+    AttachmentPreviewMode.structuredSummary => Icons.fact_check_outlined,
+    AttachmentPreviewMode.archiveSummary => Icons.inventory_2_outlined,
     AttachmentPreviewMode.downloadOnly => Icons.attach_file,
   };
 }
@@ -4589,23 +5776,24 @@ class _AttachmentEvidenceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final foreground = _strongTone(color);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
+        color: foreground.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.24)),
+        border: Border.all(color: foreground.withValues(alpha: 0.24)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 15, color: color),
+            Icon(icon, size: 15, color: foreground),
             const SizedBox(width: 5),
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: color,
+                color: foreground,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -4709,6 +5897,18 @@ class _AttachmentPreview extends StatelessWidget {
             record: record,
             part: part,
           ),
+          AttachmentPreviewMode.generatedPreview =>
+            _InlineGeneratedAttachmentPreview(
+              service: service,
+              record: record,
+              part: part,
+            ),
+          AttachmentPreviewMode.structuredSummary ||
+          AttachmentPreviewMode.archiveSummary => _InlineStructuredPreview(
+            service: service,
+            record: record,
+            part: part,
+          ),
           _ => _AttachmentPreviewHint(support: support),
         };
       },
@@ -4742,6 +5942,89 @@ class _InlineImagePreview extends StatelessWidget {
               message: 'This image format could not be previewed inline.',
             ),
       ),
+    );
+  }
+}
+
+class _InlineGeneratedAttachmentPreview extends StatelessWidget {
+  const _InlineGeneratedAttachmentPreview({
+    required this.service,
+    required this.record,
+    required this.part,
+  });
+
+  final BackupService service;
+  final BackupRecord record;
+  final RenderPart part;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<File?>(
+      future: service.resolveGeneratedAttachmentPreviewFile(
+        record: record,
+        part: part,
+      ),
+      builder: (context, snapshot) {
+        final previewFile = snapshot.data;
+        final showProgress =
+            snapshot.connectionState != ConnectionState.done &&
+            Platform.isMacOS;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showProgress)
+              const Padding(
+                padding: EdgeInsets.only(top: 10),
+                child: LinearProgressIndicator(),
+              ),
+            if (previewFile != null && previewFile.existsSync())
+              _InlineImagePreview(file: previewFile),
+            _InlineStructuredPreview(
+              service: service,
+              record: record,
+              part: part,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _InlineStructuredPreview extends StatelessWidget {
+  const _InlineStructuredPreview({
+    required this.service,
+    required this.record,
+    required this.part,
+  });
+
+  final BackupService service;
+  final BackupRecord record;
+  final RenderPart part;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: service.loadAttachmentStructuredPreview(
+        record: record,
+        part: part,
+      ),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: LinearProgressIndicator(),
+          );
+        }
+        final text = snapshot.data?.trim();
+        if (text == null || text.isEmpty) {
+          return const _AttachmentPreviewMessage(
+            message:
+                'No local preview summary is available for this attachment.',
+          );
+        }
+        return _AttachmentTextBox(text: text);
+      },
     );
   }
 }

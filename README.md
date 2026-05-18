@@ -11,8 +11,23 @@ backed-up notebooks without writing anything back to LabArchives.
 
 At NIH and NICHD, lab notebook owners are lab chiefs/PIs. LabArchives full-size
 notebook backup is owner-only: users who can view a notebook are not necessarily
-allowed to download its full-size backup archive. BenchVault makes that rule visible
-in the app and in the documentation so backup failures are easier to understand.
+allowed to download its full backup archive. BenchVault shows that clearly so a
+skipped notebook points to the right next step: the notebook owner should run
+the backup.
+
+## For Notebook Owners
+
+Use BenchVault when you need a local, read-only preservation copy of LabArchives
+GOV notebooks you own. The app helps you:
+
+- Choose where backups should be stored.
+- Back up eligible notebooks.
+- See which notebooks were backed up, skipped, or need owner action.
+- Confirm expected original attachment files were preserved.
+- Read and search backed-up notebooks offline.
+- Get a warning if a protected local backup file changes later.
+
+Start with the [Quickstart PDF](docs/user/BenchVault_Quickstart.pdf).
 
 ## Screenshots
 
@@ -22,27 +37,25 @@ in the app and in the documentation so backup failures are easier to understand.
 
 ![BenchVault automatic backup schedule](docs/assets/screenshots/benchvault-schedule.png)
 
-## What It Does
+## Technical Capabilities
 
 - Prompts for LabArchives GOV credentials on first launch.
 - Lets the user choose the local folder for routine backup copies.
-- Runs a Backup Center preflight for local credentials, notebook list, backup
-  folder writability, disk space, archive extraction, read-only API guardrails,
-  search configuration, and schedule state.
-- Records structured per-notebook run outcomes with classified skip reasons and
-  local run logs, then surfaces persistent notebook status cards in the backup
-  pane.
+- Checks credentials, notebook access, backup folder access, storage space,
+  archive extraction, read-only LabArchives access, search settings, and
+  schedule state before backup starts.
+- Shows the result for each notebook: backed up, skipped, or needs review.
 - Backs up every notebook the authenticated user owns and can back up through
   the LabArchives API.
-- Uses a production read-only LabArchives allowlist for login, user-access
-  lookup, and notebook backup download only; it does not add, update, delete,
-  upload, or write content back to LabArchives.
+- Uses LabArchives only for sign-in, notebook access lookup, and notebook backup
+  download; it does not add, update, delete, upload, or write content back to
+  LabArchives.
 - Keeps the original LabArchives `.7z` archive for preservation.
 - Extracts and indexes notebook pages for local read-only viewing.
 - Shows page breadcrumbs, page counts, comment counts, attachment counts, and a
   compact page outline in the offline reader.
-- Writes a separate readable Markdown copy plus JSONL search chunks for every
-  successful backup.
+- Writes a separate easy-to-read copy and search data for every successful
+  backup.
 - Provides notebook search with local search fallback and OpenAI-powered
   natural-language answers when the user saves an OpenAI API key locally,
   including filters for text, attachments, comments, exact phrase, and verified
@@ -51,30 +64,33 @@ in the app and in the documentation so backup failures are easier to understand.
   images, text/tabular files, PDFs, Office documents, Jupyter notebooks,
   SnapGene/sequence files, chemical structure files, media, archives, and
   unknown custom formats.
+- Previews every LabArchives-viewable attachment family with inline content,
+  a local thumbnail, or a local summary, and adds summaries for additional
+  research formats such as archives, Sanger traces, TIFFs, media, and
+  instrument-style files.
 - Shows attachment preservation evidence in the viewer, including original file
-  preservation, LabArchives-viewable status, byte size, and a Save Original
-  action.
+  preservation, LabArchives-viewable status, BenchVault preview status, byte
+  size, and a Copy Original action.
 - Verifies reported original attachment files by byte size before marking a
   notebook backup successful.
 - Retries eligible skipped notebooks from the latest run while leaving
-  owner-rights skips as clear PI/owner guidance.
-- Seals each successful backup with a SHA-256 integrity manifest and warns in
-  the viewer if any protected file changes later.
-- Exports local audit summaries for backup runs as Markdown, JSON, and CSV
-  sidecars without exposing credentials, including compact archive diagnostics
-  for support review.
-- Stores credentials, user access XML, notebook IDs, schedules, and backups in
-  local ignored paths or in the user-selected backup folder.
+  owner-permission skips as clear owner guidance.
+- Records digital fingerprints for each successful backup and warns in the
+  viewer if any protected backup file changes later.
+- Exports local audit summaries for backup runs as Markdown, JSON, CSV, and a
+  short external hash record without exposing credentials.
+- Stores credentials, notebook access records, notebook IDs, schedules, and
+  backups locally or in the user-selected backup folder.
 - Supports manual backup plus daily or weekly scheduled backup while the app is
   open.
 
 ## Platform Strategy
 
 - macOS is the first target and primary development environment.
-- Windows support is scaffolded through Flutter and now has GitHub Actions build
+- Windows support is started through Flutter and now has GitHub Actions build
   and prerelease packaging validation.
-- iPad support is scaffolded through Flutter iOS and now has GitHub Actions
-  no-codesign build validation for Apple signing review.
+- iPad support is started through Flutter iOS and now has GitHub Actions
+  unsigned build validation for Apple signing review.
 - Shared LabArchives, backup, parsing, and verification logic stays in Dart so
   platform-specific code remains small.
 - Visual styling uses an NIH/HHS-aligned palette: federal blue as the primary
@@ -87,7 +103,7 @@ Current status:
 | --- | --- |
 | macOS | Native Flutter `.app` builds, runs, and is packaged by the tag release workflow. |
 | Windows | CI builds and packages a prerelease zip on `windows-latest`; real workstation validation and installer signing are still pending. |
-| iPad | CI builds an unsigned no-codesign iPadOS validation app; real device/TestFlight release still requires Apple signing and entitlement review. |
+| iPad | CI builds an unsigned iPadOS validation app; real device/TestFlight release still requires Apple signing and entitlement review. |
 
 ## Repository Layout
 
@@ -123,14 +139,14 @@ tool/
 - [Release notes](docs/releases)
 - [Documentation index](docs/README.md)
 
-The original LabArchives API source PDF is intentionally local-only under
+The original LabArchives API source PDF is intentionally kept local under
 `local_docs/` and is ignored by Git. The compact developer reference is the
 tracked substitute used during implementation.
 
 ## Current Limitations
 
 BenchVault is macOS-first and focused on LabArchives GOV backup/offline viewing.
-It is not a LabArchives editor, legal certification system, immutable storage
+It is not a LabArchives editor, legal certification system, write-once storage
 system, or background service. Auto backups currently run only while the
 app is open, readable views simplify some LabArchives formatting, and Windows
 and iPad support still need real-device/platform validation beyond CI builds. See the
@@ -168,16 +184,16 @@ python3 scripts/labarchives_auth_flow.py --email your.email@example.gov --open-b
 dart run tool/backup_once.dart
 python3 tool/build_quickstart_pdf.py
 scripts/release_smoke_check.sh
-scripts/package_macos_release.sh 1.0.7
-pwsh scripts/package_windows_release.ps1 1.0.7
-scripts/package_ipados_validation.sh 1.0.7
+scripts/package_macos_release.sh 1.0.9
+pwsh scripts/package_windows_release.ps1 1.0.9
+scripts/package_ipados_validation.sh 1.0.9
 ```
 
 Release automation:
 
 - `.github/workflows/ci.yml` runs tests, analyzer, safety scans, seeder dry-run,
-  macOS build, Windows build, and iPadOS no-codesign build validation on push
-  and pull request.
+  macOS build, Windows build, and unsigned iPadOS build validation on push and
+  pull request.
 - `.github/workflows/release.yml` runs on `v*` tags, creates or updates the
   GitHub prerelease, then uploads macOS, Windows, and unsigned iPadOS validation
   assets with platform-specific checksum files.

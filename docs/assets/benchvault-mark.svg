@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">BenchVault mark</title>
+  <desc id="desc">A navy rounded-square mark with a white notebook archive and teal shield check.</desc>
+  <rect width="512" height="512" rx="96" fill="#162e51"/>
+  <rect x="126" y="104" width="232" height="288" rx="30" fill="#ffffff"/>
+  <rect x="154" y="132" width="176" height="232" rx="16" fill="#162e51"/>
+  <rect x="176" y="156" width="134" height="24" rx="12" fill="#ffffff"/>
+  <rect x="176" y="215" width="134" height="22" rx="11" fill="#e5faff"/>
+  <rect x="176" y="273" width="90" height="22" rx="11" fill="#e5faff"/>
+  <path d="M352 286C386 298 414 298 448 286V342C448 389 414 422 400 432C386 422 352 389 352 342V286Z" fill="#1dc2ae"/>
+  <path d="M378 352L394 368L424 330" fill="none" stroke="#162e51" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

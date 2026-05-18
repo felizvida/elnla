@@ -1,6 +1,6 @@
 # BenchVault Strategic Implementation Plan
 
-Last reviewed: May 15, 2026.
+Last reviewed: May 18, 2026.
 
 BenchVault should become the best place to protect, verify, search, and read
 LabArchives GOV notebook backups offline. It should not try to become a second
@@ -27,12 +27,13 @@ LabArchives interface for the backup-and-review job.
   or write content back to LabArchives.
 - Explain before failing: every skip, warning, and failure should name the
   likely cause and the next useful action.
-- Progressive disclosure: show a simple status first, then detailed manifests,
-  hashes, paths, and logs when needed.
-- Local-first: backup, browse, local search, integrity checks, and Save
+- Progressive disclosure: show a simple status first, then detailed backup
+  records, fingerprints, paths, and logs when needed.
+- Local-first: backup, browse, local search, integrity checks, and Copy
   Original should work without OpenAI or continuous network access after backup.
 - Sensitive by default: never expose local absolute paths, notebook IDs,
-  credentials, access XML, source PDFs, or raw backup archives in public assets.
+  credentials, notebook access files, source PDFs, or raw backup archives in
+  public assets.
 - NIH-appropriate tone: restrained visual design, clear status language, no
   consumer-app drama, and no jargon where plain language works.
 
@@ -44,18 +45,18 @@ Goal: make backup status obvious before, during, and after a run.
 
 Deliverables:
 
-- Preflight checklist for credentials, UID, notebook list age, backup folder
-  write access, available disk space, archive extractor availability, OpenAI
-  optional status, and read-only API allowlist status.
+- Readiness checklist for credentials, notebook list age, backup folder write
+  access, available disk space, archive extractor availability, optional OpenAI
+  status, and read-only LabArchives access status.
 - Per-notebook backup cards with owner/backup eligibility status when known,
   last successful backup, last failure, protected bytes, attachment count, and
   integrity state.
 - Backup run timeline with phases: authenticate, download, extract, parse,
   verify originals, write readable copy, seal integrity, finish.
-- Failure classifier for common cases: not owner, API credentials missing,
+- Failure messages for common cases: not owner, API credentials missing,
   authorization expired, extractor missing, disk full, attachment verification
   failed, network interrupted, unknown API error.
-- A single primary action: `Back Up Eligible Notebooks`.
+- A single primary action: `Check & Back Up Notebooks`.
 
 Definition of done:
 
@@ -77,8 +78,8 @@ Deliverables:
 - Polished rendering for headings, rich text, plain text, comments, simple
   tables, and links converted to readable text with URLs.
 - Attachment cards showing file family, original filename, size, checksum
-  status, Save Original action, preview status, and recommended external viewer when
-  inline preview is not safe or practical.
+  status, Copy Original action, preview status, and recommended external viewer
+  when full visual inspection needs the native application.
 - Integrity banner that stays visible and changes tone for verified, changed,
   legacy, missing seal, or active verification states.
 - Keyboard navigation and accessible labels for common review actions.
@@ -121,13 +122,12 @@ Goal: make originality checks understandable and exportable.
 
 Deliverables:
 
-- Integrity detail view with archive hash, manifest hash, ledger status,
+- Integrity detail view with archive fingerprint, seal fingerprint, local seal status,
   protected file count, protected bytes, checked time, changed files, missing
   files, and added files.
-- Exportable audit summary for a backup run in PDF and machine-readable JSON or
-  CSV.
+- Exportable audit summary for a backup run in PDF, JSON, or CSV.
 - Optional external hash export that users can place in institutional records,
-  WORM storage, or another append-only system.
+  write-once storage, or another append-only system.
 - Clear distinction among original archive, derived render JSON, readable
   Markdown, search chunks, original attachment manifest, and integrity manifest.
 - Future path for trusted timestamp authority or institutional notarization.
@@ -136,7 +136,8 @@ Definition of done:
 
 - A changed byte produces a prominent warning and an exact changed-file list.
 - A reviewer can export a compact report without exposing credentials.
-- Documentation explains tamper-evidence versus true immutability.
+- Documentation explains file-change warnings without overstating them as legal
+  proof.
 
 ### 5. Setup, Secrets, And Trust
 
@@ -144,8 +145,9 @@ Goal: make first launch safe and unsurprising.
 
 Deliverables:
 
-- Guided setup wizard: credentials, authorization, backup folder, owner-rights
-  explanation, schedule, optional OpenAI key, preflight, ready state.
+- Guided setup wizard: credentials, authorization, backup folder,
+  owner-permission explanation, schedule, optional OpenAI key, readiness check,
+  ready state.
 - Credential validation that does not require writing to any notebook.
 - Platform-native secret storage plan: macOS Keychain first, then Windows
   Credential Manager and iPad Keychain.
@@ -175,7 +177,7 @@ Deliverables:
 - iPad feasibility pass for archive extraction, Files integration, background
   scheduling limits, secure storage, and offline viewer performance.
 - Release checklist covering screenshots, docs, smoke tests, secret scans,
-  read-only endpoint tests, and demo-mode screenshots.
+  read-only LabArchives access tests, and demo-mode screenshots.
 
 Definition of done:
 
@@ -206,11 +208,11 @@ Definition of done:
 
 ### Phase 0: Safety Baseline
 
-Status: implemented for the current repo. Production read-only endpoint
-allowlists, seeder opt-ins, local-only credential rules, limitations docs, and
-regression tests are in place.
+Status: implemented for the current repo. Production read-only access rules,
+seeder opt-ins, local credential rules, limitations docs, and regression tests
+are in place.
 
-- Enforce production read-only LabArchives endpoint allowlist.
+- Enforce production read-only LabArchives operation rules.
 - Gate synthetic test-notebook writer behind explicit opt-ins.
 - Keep credentials, source PDFs, notebook IDs, and raw backups out of Git.
 - Document implementation limitations.
@@ -218,7 +220,7 @@ regression tests are in place.
 
 Exit criteria:
 
-- Tests fail if production LabArchives code introduces write endpoints.
+- Tests fail if production LabArchives code introduces write operations.
 - Public docs explain read-only behavior and current limitations.
 
 ### Phase 1: Backup Center Upgrade
@@ -226,20 +228,18 @@ Exit criteria:
 Target outcome: a user can understand backup readiness and failures without
 opening logs.
 
-Status: started. The first Backup Center preflight band now checks local
-credentials, notebook list, backup folder writability, disk space, archive
-extractor availability, read-only API guardrails, OpenAI search configuration,
-and schedule state before backup starts. Backup runs also preserve structured
-per-notebook outcomes, classified skip reasons, successful backup records, and
-run logs in local run manifests. The backup pane now surfaces the latest run
-summary, compact per-notebook outcome rows, and a detail dialog with suggested
-next actions and run logs. It also shows persistent notebook status cards that
-combine latest outcome, prior local copies, and original-attachment verification
-state. Run manifests now include queue position and per-notebook timing so a
-future cancellation UI can be added without changing the manifest shape. The
-latest-run summary can now retry eligible skipped notebooks, while owner-rights
-failures remain informational because a retry cannot make a non-owner account
-eligible for full-size backup.
+Status: started. The Backup Center now checks local credentials, notebook list,
+backup folder access, disk space, archive extraction, read-only LabArchives
+access, OpenAI search configuration, and schedule state before backup starts.
+Backup runs also preserve per-notebook outcomes, skip reasons, successful backup
+records, and run logs. The backup pane shows the latest run summary,
+per-notebook outcome rows, and a detail dialog with suggested next actions. It
+also shows notebook status cards that combine latest outcome, prior local
+copies, and original-attachment verification state. Run records now include
+queue position and per-notebook timing so a future cancellation UI can be added
+without changing the record shape. The latest-run summary can retry eligible
+skipped notebooks, while owner-permission failures remain informational because
+a retry cannot make a non-owner account eligible for full-size backup.
 
 Implementation tasks:
 
@@ -257,7 +257,7 @@ Implementation tasks:
 
 Exit criteria:
 
-- Manual backup shows preflight, progress, per-notebook outcome, and next action
+- Manual backup shows readiness, progress, per-notebook outcome, and next action
   for each failure.
 
 ### Phase 2: Evidence Viewer Upgrade
@@ -266,11 +266,15 @@ Target outcome: offline reading feels purpose-built and polished.
 
 Status: implemented for the first production slice. Attachment cards expose
 original-file preservation, LabArchives-viewable status, reported byte size,
-relative original file path, and a Save Original action. The reader shows page
-breadcrumbs, part/comment/attachment counts, and a compact page outline. The
-viewer also exposes an integrity detail dialog. The parser now records
-attachment uploaded/original version metadata and preserved thumbnail paths when
-those are present in the backup.
+BenchVault preview status, reported byte size, relative original file path, and
+a Copy Original action. The reader shows page breadcrumbs,
+part/comment/attachment counts, and a compact page outline. The viewer also
+exposes an integrity detail dialog. The parser now records attachment
+uploaded/original version metadata and preserved thumbnail paths when those are
+present in the backup. BenchVault now previews LabArchives-viewable attachment
+families with inline content, a local thumbnail, or a local summary, and adds
+safe summaries for additional formats such as archives, Sanger traces, TIFFs,
+media, and binary molecular/chemical files.
 
 Implementation tasks:
 
@@ -278,9 +282,8 @@ Implementation tasks:
   reading pane.
 - Continue refining page breadcrumbs and local page outline.
 - Improve rich-text/table rendering without executing active content.
-- Continue redesigning attachment cards around preview, preserve, Save
-  Original, and
-  provenance.
+- Continue redesigning attachment cards around preview, preservation, Copy
+  Original, and provenance.
 - Add a richer integrity drawer or export flow after the current detail dialog.
 
 Exit criteria:
@@ -317,13 +320,13 @@ Exit criteria:
 Target outcome: integrity evidence can leave the app cleanly.
 
 Status: implemented for the first production slice. The viewer exposes an
-integrity detail dialog with manifest path, local seal state, checked file
-count, checked bytes, manifest hashes, and changed, missing, or unexpected
-files. It can export a local audit packet with Markdown, JSON, and CSV sidecars
-plus a portable external hash-anchor text file under the backup run's `audit/`
-folder. The audit packet now includes compact archive diagnostics for support
-review: source layout, tree counts, entry-part counts, attachment counts,
-thumbnail counts, and part-type counts.
+integrity detail dialog with backup-record path, local seal state, checked file
+count, checked bytes, backup fingerprints, and changed, missing, or unexpected
+files. It can export a local audit packet with Markdown, JSON, CSV, and a
+portable external hash-anchor text file under the backup run's `audit/` folder.
+The audit packet now includes compact archive details for support review: source
+layout, tree counts, entry-part counts, attachment counts, thumbnail counts, and
+part-type counts.
 
 Implementation tasks:
 
@@ -349,7 +352,7 @@ Implementation tasks:
 - Keep the release smoke-test checklist current.
 
 Status: partially implemented. The app has first-launch credential setup,
-macOS Keychain-backed secret storage with local fallback, owner-rights
+macOS Keychain-backed secret storage with local fallback, owner-permission
 explanation, backup folder selection, schedule setup, and a release smoke-test
 script. Signing, notarization, installer work, and non-macOS secure stores
 remain external release tasks. JSON LabArchives archives remain the primary
@@ -370,7 +373,7 @@ Implementation tasks:
 - Keep Windows CI build/package validation green, then validate archive
   extraction, file paths, credential storage, folder picker, signing, installer
   packaging, and workstation behavior on real Windows hosts.
-- Keep iPadOS no-codesign CI build/package validation green, then validate Files
+- Keep iPadOS unsigned CI build/package validation green, then validate Files
   access, secure storage, archive extraction feasibility, UI ergonomics,
   background limits, Apple signing, and TestFlight or managed-app distribution.
 - Update docs and limitations based on real platform behavior.
@@ -406,7 +409,8 @@ backup core.
 
 - Time from first launch to first successful backup is under 5 minutes for a
   prepared notebook owner.
-- A skipped non-owned notebook produces an understandable owner-rights message.
+- A skipped non-owned notebook produces an understandable owner-permission
+  message.
 - A changed protected file produces a visible warning before the user reads the
   backup.
 - Local search returns useful results for sample IDs, instruments,
@@ -414,7 +418,7 @@ backup core.
 - Demo screenshots contain only synthetic data.
 - Repository scans find no local absolute paths, credentials, raw backups,
   source PDFs, or notebook IDs.
-- Production tests fail on LabArchives write endpoint introduction.
+- Production tests fail on LabArchives write-operation introduction.
 
 ## Risks To Manage
 
@@ -424,7 +428,7 @@ backup core.
   before broad deployment.
 - Credential storage needs platform-specific care. Do not overstate security
   until Keychain or equivalent storage is implemented.
-- Integrity warnings can be misunderstood as legal proof. Keep tamper-evidence
+- Integrity warnings can be misunderstood as legal proof. Keep change-warning
   language precise.
 - AI search can create policy concerns. Keep it optional, cited, minimal, and
   easy to disable.

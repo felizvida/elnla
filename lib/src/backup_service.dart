@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
 import 'backup_models.dart';
 import 'backup_parser.dart';
+import 'attachment_format_support.dart';
 import 'labarchives_client.dart';
 import 'preflight_models.dart';
 import 'readable_notebook_exporter.dart';
@@ -25,6 +27,20 @@ class _BackupFailure {
   final BackupFailureCategory category;
   final String message;
   final String nextAction;
+}
+
+class _ZipEntry {
+  const _ZipEntry({
+    required this.name,
+    required this.compressedSize,
+    required this.uncompressedSize,
+    required this.compressionMethod,
+  });
+
+  final String name;
+  final int compressedSize;
+  final int uncompressedSize;
+  final int compressionMethod;
 }
 
 class BackupService {
@@ -206,7 +222,7 @@ class BackupService {
         detail: 'The local notebook list exists but contains no notebooks.',
         status: PreflightStatus.warning,
         nextAction:
-            'Reconnect setup after confirming the account owns backup-eligible notebooks.',
+            'Reconnect setup after confirming the account owns notebooks you expect to back up.',
       );
     }
     return PreflightCheck(
@@ -1252,6 +1268,455 @@ class BackupService {
     return length > maxBytes ? '$decoded\n\n[Preview truncated]' : decoded;
   }
 
+  Future<File?> resolveGeneratedAttachmentPreviewFile({
+    required BackupRecord record,
+    required RenderPart part,
+    int size = 900,
+  }) async {
+    if (!Platform.isMacOS) {
+      return null;
+    }
+    final source = await _resolveOriginalAttachment(record, part);
+    if (source == null || !await source.exists()) {
+      return null;
+    }
+    final length = await source.length();
+    final modified = await source.lastModified();
+    final key = sha256
+        .convert(
+          utf8.encode(
+            '${source.path}|$length|${modified.microsecondsSinceEpoch}|$size',
+          ),
+        )
+        .toString()
+        .substring(0, 24);
+    final cacheDir = Directory(_join(credentialsDir.path, 'preview_cache'));
+    await cacheDir.create(recursive: true);
+    final cached = File(_join(cacheDir.path, '$key.png'));
+    if (await cached.exists()) {
+      return cached;
+    }
+    final before = DateTime.now().subtract(const Duration(seconds: 2));
+    final result = await Process.run('/usr/bin/qlmanage', [
+      '-t',
+      '-s',
+      size.toString(),
+      '-o',
+      cacheDir.path,
+      source.path,
+    ]);
+    if (result.exitCode != 0) {
+      return null;
+    }
+    final candidates = <File>[];
+    await for (final entity in cacheDir.list()) {
+      if (entity is! File || !entity.path.toLowerCase().endsWith('.png')) {
+        continue;
+      }
+      if (entity.path == cached.path) {
+        continue;
+      }
+      final modifiedAt = await entity.lastModified();
+      if (modifiedAt.isAfter(before)) {
+        candidates.add(entity);
+      }
+    }
+    candidates.sort(
+      (left, right) =>
+          right.lastModifiedSync().compareTo(left.lastModifiedSync()),
+    );
+    if (candidates.isEmpty) {
+      return null;
+    }
+    await candidates.first.rename(cached.path);
+    return cached;
+  }
+
+  Future<String?> loadAttachmentStructuredPreview({
+    required BackupRecord record,
+    required RenderPart part,
+  }) async {
+    final source = await _resolveOriginalAttachment(record, part);
+    if (source == null || !await source.exists()) {
+      return null;
+    }
+    final extension = attachmentExtension(part.attachmentName);
+    final length = await source.length();
+    final lines = <String>[
+      'Local preview summary',
+      'File: ${part.attachmentName ?? source.uri.pathSegments.last}',
+      'Size: ${_formatBytes(length)}',
+      if (part.attachmentContentType != null &&
+          part.attachmentContentType!.trim().isNotEmpty)
+        'Type: ${part.attachmentContentType}',
+    ];
+    final lower = extension.toLowerCase();
+    if (lower == '.pdf') {
+      lines.addAll(await _pdfPreviewLines(source));
+    } else if (_officePreviewExtensions.contains(lower)) {
+      lines.addAll(await _officePreviewLines(source, lower));
+    } else if (_archivePreviewExtensions.contains(lower)) {
+      lines.addAll(await _archivePreviewLines(source, lower));
+    } else if (lower == '.tif' || lower == '.tiff') {
+      lines.addAll(await _tiffPreviewLines(source));
+    } else if (lower == '.ab1') {
+      lines.addAll(await _ab1PreviewLines(source));
+    } else if (_molecularBinaryPreviewExtensions.contains(lower)) {
+      lines.addAll(_molecularBinaryPreviewLines(lower));
+    } else if (_chemicalBinaryPreviewExtensions.contains(lower)) {
+      lines.addAll(_chemicalBinaryPreviewLines(lower));
+    } else if (_mediaPreviewExtensions.contains(lower) ||
+        (part.attachmentContentType ?? '').startsWith('audio/') ||
+        (part.attachmentContentType ?? '').startsWith('video/')) {
+      lines.addAll(await _mediaPreviewLines(source, lower));
+    } else {
+      lines.add(
+        'BenchVault preserved this original file. Use Copy Original to inspect it in the appropriate local application.',
+      );
+    }
+    return lines.join('\n');
+  }
+
+  Future<List<String>> _pdfPreviewLines(File file) async {
+    final bytes = await _readPrefix(file, 2 * 1024 * 1024);
+    final text = latin1.decode(bytes, allowInvalid: true);
+    final versionMatch = RegExp(r'%PDF-([0-9.]+)').firstMatch(text);
+    final pageCount = RegExp(r'/Type\s*/Page\b').allMatches(text).length;
+    final titleMatch = RegExp(r'/Title\s*\(([^)]{1,160})\)').firstMatch(text);
+    return [
+      'Preview: PDF document',
+      if (versionMatch != null) 'PDF version: ${versionMatch.group(1)}',
+      if (pageCount > 0) 'Estimated pages found locally: $pageCount',
+      if (titleMatch != null) 'Title: ${_cleanPdfString(titleMatch.group(1)!)}',
+      'BenchVault can show a local thumbnail on macOS when Quick Look can render this PDF.',
+    ];
+  }
+
+  Future<List<String>> _officePreviewLines(File file, String extension) async {
+    if (_openXmlExtensions.contains(extension)) {
+      final entries = await _zipEntries(file);
+      if (entries.isEmpty) {
+        return [
+          'Preview: Office Open XML document',
+          'No package table was readable locally. Copy Original to inspect it in Office or a compatible app.',
+        ];
+      }
+      final names = entries.map((entry) => entry.name).toList();
+      final worksheetCount = names
+          .where(
+            (name) => RegExp(r'^xl/worksheets/sheet\d+\.xml$').hasMatch(name),
+          )
+          .length;
+      final slideCount = names
+          .where((name) => RegExp(r'^ppt/slides/slide\d+\.xml$').hasMatch(name))
+          .length;
+      final imageCount = names.where((name) => name.contains('/media/')).length;
+      return [
+        'Preview: Office Open XML package',
+        'Package files: ${entries.length}',
+        if (names.contains('word/document.xml')) 'Word document body found',
+        if (worksheetCount > 0) 'Worksheets: $worksheetCount',
+        if (slideCount > 0) 'Slides: $slideCount',
+        if (imageCount > 0) 'Embedded media files: $imageCount',
+        ..._previewEntryNames(entries),
+      ];
+    }
+    final bytes = await _readPrefix(file, 16);
+    final ole =
+        bytes.length >= 8 &&
+        bytes[0] == 0xd0 &&
+        bytes[1] == 0xcf &&
+        bytes[2] == 0x11 &&
+        bytes[3] == 0xe0;
+    return [
+      'Preview: legacy Microsoft Office document',
+      if (ole) 'Compound document header found',
+      'LabArchives can view this family through Office for the Web. BenchVault preserved the original and can show a macOS Quick Look thumbnail when available.',
+    ];
+  }
+
+  Future<List<String>> _archivePreviewLines(File file, String extension) async {
+    if (extension == '.zip') {
+      final entries = await _zipEntries(file);
+      if (entries.isEmpty) {
+        return [
+          'Preview: ZIP archive',
+          'No ZIP file table was readable locally. Copy Original to inspect it in an archive tool.',
+        ];
+      }
+      final totalBytes = entries.fold<int>(
+        0,
+        (sum, entry) => sum + entry.uncompressedSize,
+      );
+      return [
+        'Preview: ZIP archive',
+        'Files listed locally: ${entries.length}',
+        'Expanded size reported by archive: ${_formatBytes(totalBytes)}',
+        ..._previewEntryNames(entries),
+      ];
+    }
+    if (extension == '.tar') {
+      final names = await _tarEntryNames(file);
+      return [
+        'Preview: TAR archive',
+        if (names.isEmpty)
+          'No TAR file names were readable in the preview window.'
+        else
+          'Files listed locally: ${names.length}',
+        ...names.take(12).map((name) => ' - $name'),
+      ];
+    }
+    return [
+      'Preview: compressed archive or package',
+      'BenchVault preserved the original package. Copy Original to inspect it in an archive tool.',
+    ];
+  }
+
+  Future<List<String>> _tiffPreviewLines(File file) async {
+    final dimensions = await _tiffDimensions(file);
+    return [
+      'Preview: TIFF image',
+      if (dimensions != null) 'Image size: ${dimensions.$1} x ${dimensions.$2}',
+      'BenchVault can show a local thumbnail on macOS when Quick Look can render this TIFF.',
+    ];
+  }
+
+  Future<List<String>> _ab1PreviewLines(File file) async {
+    final bytes = await _readPrefix(file, 256 * 1024);
+    final text = latin1.decode(bytes, allowInvalid: true);
+    final tags = <String>[
+      if (text.contains('PBAS')) 'base calls',
+      if (text.contains('PLOC')) 'peak locations',
+      if (text.contains('DATA')) 'trace data',
+      if (text.contains('SMPL')) 'sample name',
+      if (text.contains('MCHN')) 'instrument metadata',
+    ];
+    return [
+      'Preview: Sanger trace file',
+      if (text.startsWith('ABIF')) 'ABIF header found',
+      if (tags.isNotEmpty) 'Detected sections: ${tags.join(', ')}',
+      'BenchVault preserves the original .ab1 trace for SeqTrace, SnapGene, Geneious, or compatible tools.',
+    ];
+  }
+
+  List<String> _molecularBinaryPreviewLines(String extension) {
+    return [
+      'Preview: molecular biology project file',
+      'Recognized format: ${extension.toUpperCase().replaceFirst('.', '')}',
+      'BenchVault preserves this file for SnapGene, Geneious, or compatible sequence tools.',
+    ];
+  }
+
+  List<String> _chemicalBinaryPreviewLines(String extension) {
+    return [
+      'Preview: chemical drawing or structure file',
+      'Recognized format: ${extension.toUpperCase().replaceFirst('.', '')}',
+      'BenchVault preserves this file for ChemDraw, chemistry viewers, or compatible structure tools.',
+    ];
+  }
+
+  Future<List<String>> _mediaPreviewLines(File file, String extension) async {
+    final bytes = await _readPrefix(file, 64);
+    if (bytes.length >= 28 &&
+        latin1.decode(bytes.take(4).toList(), allowInvalid: true) == 'RIFF' &&
+        latin1.decode(bytes.skip(8).take(4).toList(), allowInvalid: true) ==
+            'WAVE') {
+      final data = ByteData.sublistView(Uint8List.fromList(bytes));
+      final channels = data.getUint16(22, Endian.little);
+      final sampleRate = data.getUint32(24, Endian.little);
+      return [
+        'Preview: WAV audio',
+        'Channels: $channels',
+        'Sample rate: $sampleRate Hz',
+      ];
+    }
+    final prefix = latin1.decode(bytes, allowInvalid: true);
+    if (prefix.contains('ftyp')) {
+      return [
+        'Preview: MP4/QuickTime-family media',
+        'Container brand marker found',
+        'BenchVault can show a local thumbnail on macOS when Quick Look can render this media file.',
+      ];
+    }
+    return [
+      'Preview: media file',
+      if (extension.isNotEmpty)
+        'Recognized extension: ${extension.toUpperCase().replaceFirst('.', '')}',
+      'BenchVault preserves the original file and can show a macOS Quick Look thumbnail when available.',
+    ];
+  }
+
+  List<String> _previewEntryNames(List<_ZipEntry> entries) {
+    final shown = entries.take(12).map((entry) {
+      final size = entry.uncompressedSize > 0
+          ? ' (${_formatBytes(entry.uncompressedSize)})'
+          : '';
+      return ' - ${entry.name}$size';
+    }).toList();
+    if (entries.length > shown.length) {
+      shown.add(' - ... ${entries.length - shown.length} more');
+    }
+    return shown;
+  }
+
+  Future<List<int>> _readPrefix(File file, int maxBytes) async {
+    final length = await file.length();
+    final end = length < maxBytes ? length : maxBytes;
+    final bytes = <int>[];
+    await for (final chunk in file.openRead(0, end)) {
+      bytes.addAll(chunk);
+    }
+    return bytes;
+  }
+
+  Future<List<int>> _readTail(File file, int maxBytes) async {
+    final length = await file.length();
+    final start = length > maxBytes ? length - maxBytes : 0;
+    final bytes = <int>[];
+    await for (final chunk in file.openRead(start, length)) {
+      bytes.addAll(chunk);
+    }
+    return bytes;
+  }
+
+  Future<List<_ZipEntry>> _zipEntries(File file) async {
+    final length = await file.length();
+    if (length < 22) {
+      return const [];
+    }
+    final tail = await _readTail(file, 1024 * 1024);
+    final tailData = ByteData.sublistView(Uint8List.fromList(tail));
+    var eocd = -1;
+    for (var offset = tail.length - 22; offset >= 0; offset--) {
+      if (tailData.getUint32(offset, Endian.little) == 0x06054b50) {
+        eocd = offset;
+        break;
+      }
+    }
+    if (eocd < 0 || eocd + 22 > tail.length) {
+      return const [];
+    }
+    final centralDirectorySize = tailData.getUint32(eocd + 12, Endian.little);
+    final centralDirectoryOffset = tailData.getUint32(eocd + 16, Endian.little);
+    if (centralDirectorySize <= 0 ||
+        centralDirectoryOffset < 0 ||
+        centralDirectoryOffset + centralDirectorySize > length) {
+      return const [];
+    }
+    final bytes = <int>[];
+    await for (final chunk in file.openRead(
+      centralDirectoryOffset,
+      centralDirectoryOffset + centralDirectorySize,
+    )) {
+      bytes.addAll(chunk);
+    }
+    final data = ByteData.sublistView(Uint8List.fromList(bytes));
+    final entries = <_ZipEntry>[];
+    var offset = 0;
+    while (offset + 46 <= bytes.length &&
+        data.getUint32(offset, Endian.little) == 0x02014b50) {
+      final method = data.getUint16(offset + 10, Endian.little);
+      final compressedSize = data.getUint32(offset + 20, Endian.little);
+      final uncompressedSize = data.getUint32(offset + 24, Endian.little);
+      final nameLength = data.getUint16(offset + 28, Endian.little);
+      final extraLength = data.getUint16(offset + 30, Endian.little);
+      final commentLength = data.getUint16(offset + 32, Endian.little);
+      final nameStart = offset + 46;
+      final nameEnd = nameStart + nameLength;
+      if (nameEnd > bytes.length) {
+        break;
+      }
+      final name = utf8.decode(
+        bytes.sublist(nameStart, nameEnd),
+        allowMalformed: true,
+      );
+      if (name.isNotEmpty && !name.endsWith('/')) {
+        entries.add(
+          _ZipEntry(
+            name: name,
+            compressedSize: compressedSize,
+            uncompressedSize: uncompressedSize,
+            compressionMethod: method,
+          ),
+        );
+      }
+      offset = nameEnd + extraLength + commentLength;
+    }
+    return entries;
+  }
+
+  Future<List<String>> _tarEntryNames(File file) async {
+    final bytes = await _readPrefix(file, 512 * 200);
+    final names = <String>[];
+    for (var offset = 0; offset + 512 <= bytes.length; offset += 512) {
+      final block = bytes.sublist(offset, offset + 512);
+      if (block.every((byte) => byte == 0)) {
+        break;
+      }
+      final nameBytes = block.take(100).takeWhile((byte) => byte != 0).toList();
+      if (nameBytes.isEmpty) {
+        continue;
+      }
+      final name = utf8.decode(nameBytes, allowMalformed: true);
+      names.add(name);
+    }
+    return names;
+  }
+
+  Future<(int, int)?> _tiffDimensions(File file) async {
+    final bytes = await _readPrefix(file, 64 * 1024);
+    if (bytes.length < 8) {
+      return null;
+    }
+    final littleEndian = bytes[0] == 0x49 && bytes[1] == 0x49;
+    final bigEndian = bytes[0] == 0x4d && bytes[1] == 0x4d;
+    if (!littleEndian && !bigEndian) {
+      return null;
+    }
+    final endian = littleEndian ? Endian.little : Endian.big;
+    final data = ByteData.sublistView(Uint8List.fromList(bytes));
+    final marker = data.getUint16(2, endian);
+    if (marker != 42) {
+      return null;
+    }
+    final ifdOffset = data.getUint32(4, endian);
+    if (ifdOffset + 2 > bytes.length) {
+      return null;
+    }
+    final entryCount = data.getUint16(ifdOffset, endian);
+    int? width;
+    int? height;
+    for (var index = 0; index < entryCount; index++) {
+      final entryOffset = ifdOffset + 2 + index * 12;
+      if (entryOffset + 12 > bytes.length) {
+        break;
+      }
+      final tag = data.getUint16(entryOffset, endian);
+      final type = data.getUint16(entryOffset + 2, endian);
+      final valueOffset = entryOffset + 8;
+      int? value;
+      if (type == 3) {
+        value = data.getUint16(valueOffset, endian);
+      } else if (type == 4) {
+        value = data.getUint32(valueOffset, endian);
+      }
+      if (tag == 256) {
+        width = value;
+      } else if (tag == 257) {
+        height = value;
+      }
+    }
+    return width == null || height == null ? null : (width, height);
+  }
+
+  String _cleanPdfString(String value) {
+    return value
+        .replaceAll(r'\(', '(')
+        .replaceAll(r'\)', ')')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
   Future<List<BackupRecord>> backupAllNotebooks({
     ProgressCallback? onProgress,
   }) async {
@@ -2081,8 +2546,9 @@ class BackupService {
     await saveBackupSettings(
       currentSettings.copyWith(backupRootPath: input.backupRootPath),
     );
-    final openAiApiKey = input.openAiApiKey?.trim() ?? '';
-    if (openAiApiKey.isNotEmpty) {
+    final requestedOpenAiKey = input.openAiApiKey;
+    if (requestedOpenAiKey != null) {
+      final openAiApiKey = requestedOpenAiKey.trim();
       await saveOpenAiSearchSettings(
         OpenAiSearchSettings(
           apiKey: openAiApiKey,
@@ -2626,3 +3092,63 @@ String _csv(String value) {
   final escaped = value.replaceAll('"', '""');
   return '"$escaped"';
 }
+
+const _openXmlExtensions = {
+  '.docx',
+  '.xlsx',
+  '.xlsm',
+  '.xlsb',
+  '.pptx',
+  '.ppsx',
+};
+
+const _officePreviewExtensions = {
+  '.doc',
+  '.docx',
+  '.xls',
+  '.xlsx',
+  '.xlsm',
+  '.xlsb',
+  '.ppt',
+  '.pptx',
+  '.pps',
+  '.ppsx',
+};
+
+const _archivePreviewExtensions = {
+  '.zip',
+  '.7z',
+  '.tar',
+  '.gz',
+  '.tgz',
+  '.bz2',
+  '.xz',
+};
+
+const _molecularBinaryPreviewExtensions = {
+  '.dna',
+  '.xdna',
+  '.clc',
+  '.pdw',
+  '.cx5',
+  '.cm5',
+  '.nucl',
+  '.gcproj',
+  '.cow',
+  '.gcc',
+  '.sbd',
+  '.geneious',
+};
+
+const _chemicalBinaryPreviewExtensions = {'.cdx', '.skc'};
+
+const _mediaPreviewExtensions = {
+  '.mp3',
+  '.wav',
+  '.m4a',
+  '.aac',
+  '.mp4',
+  '.mov',
+  '.m4v',
+  '.avi',
+};
