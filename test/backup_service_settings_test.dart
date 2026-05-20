@@ -48,6 +48,7 @@ void main() {
         minutesAfterMidnight: 7 * 60 + 15,
         weekday: DateTime.thursday,
       ),
+      selectedNotebookNbids: const ['nbid_2', 'nbid_1', 'nbid_2'],
     );
 
     await service.saveBackupSettings(settings);
@@ -58,6 +59,7 @@ void main() {
     expect(loaded.schedule.frequency, BackupFrequency.weekly);
     expect(loaded.schedule.minutesAfterMidnight, 7 * 60 + 15);
     expect(loaded.schedule.weekday, DateTime.thursday);
+    expect(loaded.selectedNotebookNbids, ['nbid_2', 'nbid_1']);
   });
 
   test('backup settings reject and repair relative backup roots', () async {
@@ -157,6 +159,94 @@ void main() {
     expect(
       report.blockingChecks.map((check) => check.id),
       isNot(contains('notebook_index')),
+    );
+  });
+
+  test(
+    'preflight accepts writable backup folder outside app data root',
+    () async {
+      final root = await Directory.systemTemp.createTemp(
+        'benchvault_external_root_test_',
+      );
+      final backupRoot = await Directory.systemTemp.createTemp(
+        'benchvault_external_backup_test_',
+      );
+      addTearDown(() async {
+        if (await root.exists()) {
+          await root.delete(recursive: true);
+        }
+        if (await backupRoot.exists()) {
+          await backupRoot.delete(recursive: true);
+        }
+      });
+
+      final local = Directory('${root.path}/local_credentials');
+      await local.create(recursive: true);
+      await File('${local.path}/labarchives.env').writeAsString(
+        'LABARCHIVES_GOV_LOGIN_ID=fake\nLABARCHIVES_GOV_ACCESS_KEY=fake\n',
+      );
+      await File(
+        '${local.path}/labarchives_user.env',
+      ).writeAsString('LABARCHIVES_GOV_UID=fake_uid\n');
+      await File(
+        '${local.path}/notebooks.tsv',
+      ).writeAsString('name\tnbid\tis_default\nDemo\tfake_nbid\ttrue\n');
+
+      final service = BackupService(root: root);
+      await service.saveBackupSettings(
+        BackupSettings.defaults(backupRoot.path),
+      );
+
+      final report = await service.runPreflight();
+      final backupFolder = report.checks.firstWhere(
+        (check) => check.id == 'backup_folder',
+      );
+
+      expect(backupFolder.status, PreflightStatus.pass);
+      expect(backupFolder.detail, contains('Writable:'));
+      expect(
+        report.blockingChecks.map((check) => check.id),
+        isNot(contains('backup_folder')),
+      );
+    },
+  );
+
+  test('preflight blocks backup when no notebooks are selected', () async {
+    final root = await Directory.systemTemp.createTemp(
+      'benchvault_empty_selection_test_',
+    );
+    addTearDown(() => root.delete(recursive: true));
+
+    final local = Directory('${root.path}/local_credentials');
+    await local.create(recursive: true);
+    await File('${local.path}/labarchives.env').writeAsString(
+      'LABARCHIVES_GOV_LOGIN_ID=fake\nLABARCHIVES_GOV_ACCESS_KEY=fake\n',
+    );
+    await File(
+      '${local.path}/labarchives_user.env',
+    ).writeAsString('LABARCHIVES_GOV_UID=fake_uid\n');
+    await File('${local.path}/notebooks.tsv').writeAsString(
+      'name\tnbid\tis_default\nDemo A\tnbid_a\ttrue\nDemo B\tnbid_b\tfalse\n',
+    );
+
+    final service = BackupService(root: root);
+    await service.saveBackupSettings(
+      BackupSettings(
+        schedule: BackupSchedule.disabled(),
+        backupRootPath: '${root.path}/routine_backups',
+        selectedNotebookNbids: const [],
+      ),
+    );
+
+    final report = await service.runPreflight();
+    final selection = report.checks.firstWhere(
+      (check) => check.id == 'notebook_selection',
+    );
+
+    expect(selection.status, PreflightStatus.fail);
+    expect(
+      report.blockingChecks.map((check) => check.id),
+      contains('notebook_selection'),
     );
   });
 
@@ -562,25 +652,25 @@ void main() {
     expect(zipPreview, contains('Files listed locally: 3'));
   });
 
-  test('OpenAI search settings stay in local credentials', () async {
+  test('AI search settings stay in local credentials', () async {
     final root = await Directory.systemTemp.createTemp(
-      'benchvault_openai_test_',
+      'benchvault_ai_search_test_',
     );
     addTearDown(() => root.delete(recursive: true));
 
     final service = BackupService(root: root);
     await service.saveOpenAiSearchSettings(
       const OpenAiSearchSettings(
-        apiKey: 'test-openai-local-only',
+        apiKey: 'test-ai-local-only',
         model: 'gpt-5.5',
       ),
     );
 
     final loaded = await service.loadOpenAiSearchSettings();
-    expect(loaded?.apiKey, 'test-openai-local-only');
+    expect(loaded?.apiKey, 'test-ai-local-only');
     expect(loaded?.model, 'gpt-5.5');
     expect(
-      await File('${root.path}/local_credentials/openai.env').exists(),
+      await File('${root.path}/local_credentials/ai_search.env').exists(),
       isTrue,
     );
 
@@ -590,9 +680,41 @@ void main() {
     expect(await service.loadOpenAiSearchSettings(), isNull);
   });
 
-  test('secure secret store keeps OpenAI key out of local metadata', () async {
+  test(
+    'legacy AI credential file migrates to neutral local filename',
+    () async {
+      final root = await Directory.systemTemp.createTemp(
+        'benchvault_ai_search_migration_test_',
+      );
+      addTearDown(() => root.delete(recursive: true));
+
+      final credentialsDir = Directory('${root.path}/local_credentials');
+      await credentialsDir.create(recursive: true);
+      final legacyFile = File('${credentialsDir.path}/openai.env');
+      await legacyFile.writeAsString(
+        [
+          'OPENAI_API_KEY=test-legacy-ai-key',
+          'OPENAI_MODEL=gpt-legacy',
+          '',
+        ].join('\n'),
+      );
+
+      final service = BackupService(root: root);
+      final loaded = await service.loadOpenAiSearchSettings();
+
+      expect(loaded?.apiKey, 'test-legacy-ai-key');
+      expect(loaded?.model, 'gpt-legacy');
+      expect(await legacyFile.exists(), isFalse);
+      expect(
+        await File('${credentialsDir.path}/ai_search.env').exists(),
+        isTrue,
+      );
+    },
+  );
+
+  test('secure secret store keeps AI key out of local metadata', () async {
     final root = await Directory.systemTemp.createTemp(
-      'benchvault_secure_openai_test_',
+      'benchvault_secure_ai_search_test_',
     );
     addTearDown(() => root.delete(recursive: true));
 
@@ -601,21 +723,21 @@ void main() {
 
     await service.saveOpenAiSearchSettings(
       const OpenAiSearchSettings(
-        apiKey: 'test-openai-secret-store-only',
+        apiKey: 'test-ai-secret-store-only',
         model: 'gpt-test',
       ),
     );
 
     final loaded = await service.loadOpenAiSearchSettings();
-    expect(loaded?.apiKey, 'test-openai-secret-store-only');
+    expect(loaded?.apiKey, 'test-ai-secret-store-only');
     expect(loaded?.model, 'gpt-test');
 
     final metadata = await File(
-      '${root.path}/local_credentials/openai.env',
+      '${root.path}/local_credentials/ai_search.env',
     ).readAsString();
-    expect(metadata, contains('OPENAI_KEY_STORAGE=test secure store'));
-    expect(metadata, contains('OPENAI_MODEL=gpt-test'));
-    expect(metadata, isNot(contains('test-openai-secret-store-only')));
+    expect(metadata, contains('AI_KEY_STORAGE=test secure store'));
+    expect(metadata, contains('AI_MODEL=gpt-test'));
+    expect(metadata, isNot(contains('test-ai-secret-store-only')));
   });
 
   test(
@@ -656,6 +778,56 @@ void main() {
       expect(credentials.detail, contains('test secure store'));
     },
   );
+
+  test('legacy LabArchives Keychain label migrates to short label', () async {
+    final root = await Directory.systemTemp.createTemp(
+      'benchvault_labarchives_keychain_migration_test_',
+    );
+    addTearDown(() => root.delete(recursive: true));
+
+    final secretStore = InMemorySecureSecretStore();
+    await secretStore.write(
+      service: BenchVaultSecretServices.legacyLabArchives,
+      account: BenchVaultSecretAccounts.legacyLabArchivesAccessId,
+      value: 'legacy-login-id',
+    );
+    await secretStore.write(
+      service: BenchVaultSecretServices.legacyLabArchives,
+      account: BenchVaultSecretAccounts.legacyLabArchivesAccessKey,
+      value: 'legacy-access-key',
+    );
+    final local = Directory('${root.path}/local_credentials');
+    await local.create(recursive: true);
+    await File(
+      '${local.path}/labarchives_user.env',
+    ).writeAsString('LABARCHIVES_GOV_UID=fake_uid\n');
+
+    final service = BackupService(root: root, secretStore: secretStore);
+    final status = await service.loadSetupStatus();
+
+    expect(status.hasCredentials, isTrue);
+    expect(
+      await secretStore.read(
+        service: BenchVaultSecretServices.labArchives,
+        account: BenchVaultSecretAccounts.labArchivesAccessId,
+      ),
+      'legacy-login-id',
+    );
+    expect(
+      await secretStore.read(
+        service: BenchVaultSecretServices.labArchives,
+        account: BenchVaultSecretAccounts.labArchivesAccessKey,
+      ),
+      'legacy-access-key',
+    );
+    expect(
+      await secretStore.read(
+        service: BenchVaultSecretServices.legacyLabArchives,
+        account: BenchVaultSecretAccounts.legacyLabArchivesAccessId,
+      ),
+      isNull,
+    );
+  });
 
   test('readable copy and local search are generated from render JSON', () async {
     final root = await Directory.systemTemp.createTemp(

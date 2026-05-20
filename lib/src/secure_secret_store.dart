@@ -3,16 +3,21 @@ import 'dart:io';
 class BenchVaultSecretServices {
   const BenchVaultSecretServices._();
 
-  static const labArchives = 'BenchVault LabArchives GOV';
-  static const openAi = 'BenchVault OpenAI';
+  static const labArchives = 'BenchVault LabArchives';
+  static String get legacyLabArchives => '$labArchives GOV';
+  static const openAi = 'BenchVault AI Search';
+  static const legacyOpenAi = 'BenchVault OpenAI';
 }
 
 class BenchVaultSecretAccounts {
   const BenchVaultSecretAccounts._();
 
-  static const labArchivesAccessId = 'labarchives_gov_login_id';
-  static const labArchivesAccessKey = 'labarchives_gov_access_key';
-  static const openAiApiKey = 'openai_api_key';
+  static const labArchivesAccessId = 'labarchives_login_id';
+  static const labArchivesAccessKey = 'labarchives_access_key';
+  static const legacyLabArchivesAccessId = 'labarchives_gov_login_id';
+  static const legacyLabArchivesAccessKey = 'labarchives_gov_access_key';
+  static const openAiApiKey = 'ai_search_api_key';
+  static const legacyOpenAiApiKey = 'openai_api_key';
 }
 
 abstract class SecureSecretStore {

@@ -11,6 +11,8 @@ import 'search_models.dart';
 
 const demoBackupId = 'demo_20260514_090000Z';
 const demoNotebookName = 'Demo NICHD Molecular Biology Notebook';
+const demoShowcaseSearchQuery =
+    'Which records show preview breadth, certification, and qPCR evidence?';
 const _demoNotebookSlug = 'demo_nichd_molecular_biology_notebook';
 const _demoRunRoot = 'notebooks/$_demoNotebookSlug/2026/05/14/$demoBackupId';
 const _demoArchivePath = '$_demoRunRoot/notebook.7z';
@@ -72,7 +74,7 @@ Future<BenchVaultDemoData> loadBenchVaultProductDemo(
     log: const [
       'Opened bundled demo backup tour',
       'Verified local tamper-evidence seal for the demo copy',
-      'Indexed the readable copy for local and OpenAI search examples',
+      'Indexed the readable copy for local and AI-assisted search examples',
       'Preserved 14 original demo attachments across research file families',
     ],
   );
@@ -81,12 +83,12 @@ Future<BenchVaultDemoData> loadBenchVaultProductDemo(
 NotebookSearchResult demoOpenAiSearchResult({String? query}) {
   final effectiveQuery = query?.trim().isNotEmpty == true
       ? query!.trim()
-      : 'Which records show preview breadth, certification, and qPCR evidence?';
+      : demoShowcaseSearchQuery;
   const backupCreatedAt = '2026-05-14T09:00:00.000Z';
   return NotebookSearchResult(
     query: effectiveQuery,
     answer:
-        'The demo backup highlights three BenchVault advantages: broad attachment review, certify-copy witnessing, and cited OpenAI search. The preview gallery preserves and classifies CSV, FASTA, Sanger trace, SnapGene-style DNA, SDF chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and MP4-style files [1]. The certification page explains that Certify Copy prepares a witness email for the verified local backup fingerprint, not for the live LabArchives notebook [2]. The qPCR page records the IL6/TNF run, control checks, and the original result table used for later review [3].',
+        'The demo backup highlights three BenchVault advantages: broad attachment review, certify-copy witnessing, and AI-assisted search with source references. The preview gallery preserves and classifies CSV, FASTA, Sanger trace, SnapGene-style DNA, SDF chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and MP4-style files [1]. The certification page explains that Certify Copy prepares a witness email for the verified local backup fingerprint, not for the live LabArchives notebook [2]. The qPCR page records the IL6/TNF run, control checks, and the original result table used for later review [3].',
     hits: [
       NotebookSearchHit(
         chunk: NotebookSearchChunk(
@@ -356,7 +358,7 @@ List<_DemoAttachment> _demoAttachments() {
       contentType: 'text/tab-separated-values',
       note: 'Readable sidecar text used by local fallback search',
       text:
-          'topic\tpage\tnote\nOpenAI search\tFeature Tour\tSelected excerpts are sent only when a key is saved locally.\nlocal fallback\tFeature Tour\tWord, phrase, and typo-tolerant matching remain available without OpenAI.\n',
+          'topic\tpage\tnote\nAI-assisted search\tFeature Tour\tUses selected excerpts only when a key is saved locally.\nlocal fallback\tFeature Tour\tWord, phrase, and typo-tolerant matching remain available without AI-assisted search.\n',
     ),
     _DemoAttachment.text(
       id: 114,
@@ -534,7 +536,7 @@ RenderNotebook _demoNotebook(List<_DemoAttachment> attachments) {
       RenderNode(
         id: 7,
         parentId: 2,
-        title: 'OpenAI Search Showcase',
+        title: 'AI-Assisted Search Showcase',
         isPage: true,
         position: 3,
         parts: [
@@ -542,7 +544,7 @@ RenderNotebook _demoNotebook(List<_DemoAttachment> attachments) {
             id: 701,
             kindCode: 0,
             kindLabel: 'Heading',
-            renderText: 'OpenAI search with local fallback',
+            renderText: 'AI-assisted search with local fallback',
             position: 1,
           ),
           const RenderPart(
@@ -550,7 +552,7 @@ RenderNotebook _demoNotebook(List<_DemoAttachment> attachments) {
             kindCode: 1,
             kindLabel: 'Rich text',
             renderText:
-                'Search starts from the readable local copy. If an OpenAI key is saved locally and policy allows it, BenchVault can send selected excerpts and return a cited answer. Without OpenAI, local word, phrase, and typo-tolerant search remains available.',
+                'Search starts from the readable local copy. If an AI key is saved locally and policy allows it, BenchVault can use selected excerpts and return a generated response with source references back to the local backup. Without AI-assisted search, local word, phrase, and typo-tolerant search remains available.',
             position: 2,
           ),
           ...partsForPage(7),
@@ -677,9 +679,9 @@ BackupPreflightReport _demoPreflightReport() {
       ),
       PreflightCheck(
         id: 'openai_search',
-        title: 'OpenAI search showcase',
+        title: 'AI-assisted search showcase',
         detail:
-            'The demo opens with a cited OpenAI-style answer and keeps local fallback search available.',
+            'The demo opens with an AI-assisted response tied to local source references and keeps local fallback search available.',
         status: PreflightStatus.pass,
       ),
       PreflightCheck(

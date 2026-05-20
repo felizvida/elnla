@@ -41,7 +41,7 @@ The public Sphinx documentation site is deployed through GitHub Pages at
 ## Maintainer References
 
 - `developer/labarchives_gov_api_reference.md`: compact implementation
-  reference distilled from the LabArchives GOV API notebook PDF.
+  reference distilled from the LabArchives API notebook PDF.
 - `developer/reference_project_lessons.md`: reference-project lessons and the
   rules BenchVault follows before borrowing those ideas.
 - `releases/`: tracked release notes used for GitHub release entries.
@@ -56,7 +56,7 @@ The public Sphinx documentation site is deployed through GitHub Pages at
 - `assets/benchvault-mark.svg`: source product mark for app, docs, and platform
   icon work.
 - `assets/screenshots/`: demo-mode app screenshots used by the README and
-  quickstart, including the optional OpenAI search screen.
+  quickstart, including the optional AI-assisted search screen.
 
 ## Maintenance Notes
 

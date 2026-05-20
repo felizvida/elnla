@@ -45,6 +45,9 @@ Required before a public macOS build:
 - Sign and notarize the app before distributing outside local development.
 - The tag workflow builds and uploads an unsigned prerelease zip. Signed and
   notarized distribution still requires Apple Developer credentials.
+- Until signing and notarization are in place, public macOS release notes and
+  the Quick Start must explain the Gatekeeper warning, checksum verification,
+  and the `System Settings` > `Privacy & Security` > `Open Anyway` path.
 
 ## Windows
 
@@ -93,7 +96,7 @@ performed on a real iPad or simulator with Files access:
 
 ## Secure Storage Direction
 
-Current macOS app launches prefer macOS Keychain for LabArchives and OpenAI
+Current macOS app launches prefer macOS Keychain for LabArchives and AI
 secrets, with ignored local files used for non-secret setup metadata and
 fallback/test paths. Production packaging should still validate secure storage
 behavior before broad distribution:

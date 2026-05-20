@@ -2,10 +2,13 @@
 
 # BenchVault
 
-BenchVault is a macOS-first LabArchives GOV backup and read-only viewer for
+BenchVault is a macOS-first LabArchives backup and read-only viewer for
 electronic lab notebooks. Eligible users can use it to preserve the
 full-size LabArchives archive, verify original attachment files, and browse
 backed-up notebooks without writing anything back to LabArchives.
+
+This build is for the FedRAMP-authorized LabArchives environment used at NIH.
+BenchVault uses the shorter name `LabArchives` in the app and user documents.
 
 ## Why It Exists
 
@@ -36,7 +39,7 @@ read-only offline viewer for the backed-up copy.
 ## For Notebook Owners
 
 Use BenchVault when you need a local, read-only preservation copy of LabArchives
-GOV notebooks you own. The app helps you:
+notebooks you own. The app helps you:
 
 - Choose where backups should be stored.
 - Back up eligible notebooks.
@@ -46,6 +49,19 @@ GOV notebooks you own. The app helps you:
 - Get a warning if a protected local backup file changes later.
 
 Start with the [Quickstart PDF](docs/user/BenchVault_Quickstart.pdf).
+
+## macOS Beta Warning
+
+Current macOS beta builds are unsigned and not notarized yet. macOS may say it
+cannot verify `BenchVault.app` and may offer to move it to the Trash. Only
+bypass that warning for a release you intentionally downloaded from this GitHub
+repository. When the release includes `SHA256SUMS-macOS.txt`, compare the
+downloaded zip checksum before opening it.
+
+To launch an unsigned beta on macOS: unzip the release, move `BenchVault.app` to
+`Applications` or another folder you control, then use `System Settings` >
+`Privacy & Security` > `Open Anyway`. If that button is not visible,
+Control-click `BenchVault.app`, choose `Open`, then confirm.
 
 ## Try The Demo Backup
 
@@ -57,12 +73,12 @@ strength:
   chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and media attachments.
 - A verified local integrity seal so `Certify Copy` can prepare the same
   witness-email draft used for real backup copies.
-- An OpenAI-search showcase with cited answers, plus the local fallback search
-  path that works without an OpenAI key.
+- An AI-assisted search showcase with source references, plus the local
+  fallback search path that works without an AI key.
 
 ## Screenshots
 
-![BenchVault notebook search with OpenAI option](docs/assets/screenshots/benchvault-ai-search.png)
+![BenchVault notebook search with AI-assisted option](docs/assets/screenshots/benchvault-ai-search.png)
 
 ![BenchVault read-only viewer](docs/assets/screenshots/benchvault-viewer.png)
 
@@ -70,7 +86,7 @@ strength:
 
 ## Technical Capabilities
 
-- Prompts for LabArchives GOV credentials on first launch.
+- Prompts for LabArchives credentials on first launch.
 - Lets the user choose the local folder for routine backup copies.
 - Checks credentials, notebook access, backup folder access, storage space,
   archive extraction, read-only LabArchives access, search settings, and
@@ -88,7 +104,7 @@ strength:
 - Writes a separate easy-to-read copy and search data for every successful
   backup.
 - Provides notebook search with local matching by default and optional
-  OpenAI-generated answers when the user saves an OpenAI API key locally,
+  AI-assisted responses when the user saves an AI API key locally,
   including filters for text, attachments, comments, exact phrase, and verified
   backups.
 - Recognizes LabArchives attachment families in the viewer, including browser
@@ -113,8 +129,8 @@ strength:
 - Offers a skippable `Certify Copy` action that opens a prepared witness email
   for a verified local backup-copy fingerprint.
 - Ships with a synthetic demo backup so users can try read-only review,
-  attachment previews, Certify Copy, and OpenAI-style cited search before
-  connecting LabArchives.
+  attachment previews, Certify Copy, and AI-assisted search with source
+  references before connecting LabArchives.
 - Stores credentials, notebook access records, notebook IDs, schedules, and
   backups locally or in the user-selected backup folder.
 - Supports manual backup plus daily or weekly scheduled backup while the app is
@@ -172,7 +188,7 @@ tool/
 - [Strategic implementation plan](docs/strategic_plan.md)
 - [Implementation limitations](docs/implementation_limitations.md)
 - [Platform release checklist](docs/platform_release_checklist.md)
-- [LabArchives GOV API working reference](docs/developer/labarchives_gov_api_reference.md)
+- [LabArchives API working reference](docs/developer/labarchives_gov_api_reference.md)
 - [Release notes](docs/releases)
 - [Documentation index](docs/README.md)
 
@@ -182,7 +198,7 @@ tracked substitute used during implementation.
 
 ## Current Limitations
 
-BenchVault is macOS-first and focused on LabArchives GOV backup/offline viewing.
+BenchVault is macOS-first and focused on LabArchives backup/offline viewing.
 It is not a LabArchives editor, legal certification system, write-once storage
 system, or background service. Auto backups currently run only while the
 app is open, readable views simplify some LabArchives formatting, and Windows

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="420" viewBox="0 0 1400 420" role="img" aria-labelledby="title desc">
   <title id="title">BenchVault project banner</title>
-  <desc id="desc">A clean scientific banner for BenchVault, a LabArchives GOV backup and read-only notebook viewer.</desc>
+  <desc id="desc">A clean scientific banner for BenchVault, a LabArchives backup and read-only notebook viewer.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#162e51"/>
@@ -26,7 +26,7 @@
       <path d="M57 56L60 59L67 51" fill="none" stroke="#162e51" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
     <text x="94" y="0" fill="#ffffff" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="92" font-weight="800" letter-spacing="0">BenchVault</text>
-    <text x="4" y="55" fill="#ccecf2" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="600">LabArchives GOV backup and read-only notebook viewer</text>
+    <text x="4" y="55" fill="#ccecf2" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="600">LabArchives backup and read-only notebook viewer</text>
     <text x="4" y="112" fill="#f8fffc" font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif" font-size="23" font-weight="500">Owner-only full-size archives • Original attachment verification • Lab-ready offline review</text>
   </g>
 

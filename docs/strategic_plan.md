@@ -3,7 +3,7 @@
 Last reviewed: May 20, 2026.
 
 BenchVault should provide reliable backup, verification, search, and offline
-reading for LabArchives GOV notebook backups. It should not try to become a
+reading for LabArchives notebook backups. It should not try to become a
 second LabArchives editor. The product advantage is focus: full-size backup,
 read-only review, fast search, and clear integrity warnings.
 
@@ -30,7 +30,7 @@ LabArchives interface for the backup-and-review job.
 - Progressive disclosure: show a simple status first, then detailed backup
   records, fingerprints, paths, and logs when needed.
 - Local operation: backup, browse, local search, integrity checks, and Copy
-  Original should work without OpenAI or continuous network access after backup.
+  Original should work without AI-assisted search or continuous network access after backup.
 - Sensitive by default: never expose local absolute paths, notebook IDs,
   credentials, notebook access files, source PDFs, or raw backup archives in
   public assets.
@@ -46,7 +46,7 @@ Goal: make backup status obvious before, during, and after a run.
 Deliverables:
 
 - Readiness checklist for credentials, notebook list age, backup folder write
-  access, available disk space, archive extractor availability, optional OpenAI
+  access, available disk space, archive extractor availability, optional AI
   status, and read-only LabArchives access status.
 - Per-notebook backup cards with owner/backup eligibility status when known,
   last successful backup, last failure, protected bytes, attachment count, and
@@ -104,16 +104,17 @@ Deliverables:
 - Local search with filters for notebook, date, attachment family,
   verified/unverified backup state, page/comment/attachment scope, and exact
   phrase mode.
-- Optional OpenAI answer mode with clear consent language, visible model state,
-  citations, and automatic local fallback.
+- Optional AI-assisted response mode with clear consent language, visible
+  model state, source references, and automatic local fallback.
 - Result landing that jumps to the matching page and visually highlights the
   relevant part or attachment.
 - Search index versioning so older backups can be upgraded or regenerated.
 
 Definition of done:
 
-- Common lab queries return useful local results without an OpenAI key.
-- OpenAI answers never appear without citations to backed-up pages.
+- Common lab queries return useful local results without an AI key.
+- AI-assisted responses always show source references back to backed-up
+  pages.
 - Search makes clear when binary attachment contents were not text-indexed.
 
 ### 4. Integrity, Provenance, And Audit Export
@@ -152,7 +153,7 @@ Goal: make first launch safe and unsurprising.
 Deliverables:
 
 - Guided setup wizard: credentials, authorization, backup folder,
-  owner-permission explanation, schedule, optional OpenAI key, readiness check,
+  owner-permission explanation, schedule, optional AI key, readiness check,
   ready state.
 - Credential validation that does not require writing to any notebook.
 - Platform-native secret storage plan: macOS Keychain first, then Windows
@@ -167,7 +168,7 @@ Definition of done:
 
 - First-time setup can be completed without reading developer docs.
 - Secrets are protected by platform-native storage or a documented local fallback.
-- Users know what is local, what goes to LabArchives, and what may go to OpenAI.
+- Users know what is local, what uses LabArchives, and what uses AI-assisted search.
 
 ### 6. Platform And Packaging
 
@@ -236,7 +237,7 @@ opening logs.
 
 Status: started. The Backup Center now checks local credentials, notebook list,
 backup folder access, disk space, archive extraction, read-only LabArchives
-access, OpenAI search configuration, and schedule state before backup starts.
+access, AI-assisted search configuration, and schedule state before backup starts.
 Backup runs also preserve per-notebook outcomes, skip reasons, successful backup
 records, and run logs. The backup pane shows the latest run summary,
 per-notebook outcome rows, and a detail dialog with suggested next actions. It
@@ -302,10 +303,10 @@ Exit criteria:
 Target outcome: search becomes the fastest way to retrieve evidence.
 
 Status: implemented for the first production slice. Local search and
-OpenAI answer mode are available, with filters for all content, page text,
-attachments, comments, exact phrase, and verified backups only. Search result
-selection lands on the matching backed-up page and highlights likely matching
-entry parts.
+AI-assisted response mode are available, with filters for all content, page
+text, attachments, comments, exact phrase, and verified backups only. Search
+result selection lands on the matching backed-up page and highlights likely
+matching entry parts.
 
 Implementation tasks:
 
@@ -313,7 +314,7 @@ Implementation tasks:
 - Add result-to-page highlighting.
 - Improve index metadata for sample IDs, instruments, attachment families, and
   dates.
-- Continue refining OpenAI consent/status UI.
+- Continue refining AI-assisted search consent/status UI.
 - Add search-index migration/version checks.
 
 Exit criteria:
@@ -439,8 +440,8 @@ backup core.
   until Keychain or equivalent storage is implemented.
 - Integrity warnings can be misunderstood as legal proof. Keep change-warning
   language precise.
-- OpenAI search can create policy concerns. Keep it optional, cited, limited to
-  selected excerpts, and easy to disable.
+- AI-assisted search can create policy concerns. Keep it optional,
+  source-referenced, limited to selected excerpts, and easy to disable.
 
 ## Non-Goals
 

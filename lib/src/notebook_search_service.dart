@@ -84,13 +84,13 @@ class NotebookSearchService {
         answer: _localAnswer(
           localHits,
           filters: filters,
-          fallbackReason: 'OpenAI unavailable',
+          fallbackReason: 'AI-assisted search unavailable',
         ),
         hits: localHits,
         usedOpenAi: false,
         filters: filters,
         warning:
-            'OpenAI search unavailable; showing local search fallback. ${_briefError(error)}',
+            'AI-assisted search unavailable; showing local search fallback. ${_briefError(error)}',
       );
     }
   }
@@ -430,7 +430,7 @@ class NotebookSearchService {
   }) {
     if (hits.isEmpty) {
       return missingOpenAiKey
-          ? 'No local matches found. Add an OpenAI API key in Search Settings for natural-language answers.'
+          ? 'No local matches found. Add an AI API key in Search Settings for natural-language answers.'
           : 'No local matches found.';
     }
     final buffer = StringBuffer();
@@ -448,7 +448,7 @@ class NotebookSearchService {
     buffer.writeln(_fallbackMethodSummary);
     if (missingOpenAiKey) {
       buffer.writeln(
-        'Add an OpenAI API key in Search Settings for natural-language answers.',
+        'Add an AI API key in Search Settings for natural-language answers.',
       );
     }
     buffer.writeln();
@@ -484,7 +484,7 @@ class NotebookSearchService {
           {
             'role': 'system',
             'content':
-                'Answer questions about backed-up lab notebooks using only the supplied excerpts. Cite excerpts with bracket numbers like [1]. If the excerpts do not contain the answer, say what is missing. Never ask for or reveal credentials.',
+                'Answer questions about backed-up lab notebooks using only the supplied excerpts. Use numbered source references like [1]. If the excerpts do not contain the answer, say what is missing. Never ask for or reveal credentials.',
           },
           {
             'role': 'user',

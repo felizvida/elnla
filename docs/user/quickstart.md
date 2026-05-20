@@ -1,6 +1,6 @@
 ---
 title: "BenchVault Quickstart"
-subtitle: "Back up LabArchives GOV notebooks and read them offline"
+subtitle: "Back up LabArchives notebooks and read them offline"
 author: "BenchVault"
 date: "May 18, 2026"
 geometry: margin=0.75in
@@ -10,13 +10,16 @@ colorlinks: true
 
 # BenchVault Quickstart
 
-BenchVault is a desktop app for backing up LabArchives GOV electronic lab notebooks
+BenchVault is a desktop app for backing up LabArchives electronic lab notebooks
 and reading those backups later in a read-only viewer. It is designed for lab
 records, experiment notes, protocols, tables, images, PDFs, sequence files,
 instrument output, and other bench-research attachments. It is especially useful
 when the LabArchives website is unavailable, the Internet is unavailable, or you
 need to review a notebook while traveling or working somewhere without reliable
 Wi-Fi.
+
+At NIH, BenchVault is built for the FedRAMP-authorized LabArchives service used
+by the agency. The app uses the shorter name `LabArchives` throughout.
 
 ![BenchVault read-only viewer](../assets/screenshots/benchvault-viewer.png){width=95%}
 
@@ -31,8 +34,8 @@ Wi-Fi.
 - Verifies full-size original attachment files after backup by byte size.
 - Records digital fingerprints for each backup and warns if files change later.
 - Creates an easy-to-read copy and search data for each backup.
-- Lets you search backed-up notebooks locally, with an optional OpenAI answer
-  mode when you add an OpenAI API key.
+- Lets you search backed-up notebooks locally, with optional AI-assisted
+  responses when you add an AI API key.
 - Includes a synthetic demo backup so you can try the viewer before connecting
   LabArchives.
 - Lets you schedule routine backups while the app is open.
@@ -54,21 +57,21 @@ The demo notebook is built to show the parts that matter most during review:
   chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and media attachments.
 - A verified local-copy fingerprint so `Certify Copy` can prepare a witness
   email draft.
-- A cited OpenAI-search example, with local fallback search still available
-  when no OpenAI key is configured.
+- An AI-assisted search example with source references, with local fallback
+  search still available when no AI key is configured.
 
 ## Before You Start
 
 You need:
 
-- Your LabArchives GOV email address.
-- Your LabArchives GOV API access ID.
-- Your LabArchives GOV API access key.
+- Your LabArchives email address.
+- Your LabArchives API access ID.
+- Your LabArchives API access key.
 - A local folder where routine backup copies should be saved.
-- An OpenAI API key if you want OpenAI notebook search.
+- An AI API key if you want AI-assisted notebook search.
 
 The API access ID and access key are not your LabArchives password. They are the
-LabArchives GOV API credentials assigned for backup access. If you do not know
+LabArchives API credentials assigned for backup access. If you do not know
 where to find them, ask your BenchVault, LabArchives, or IT support contact
 before starting setup.
 
@@ -84,14 +87,37 @@ Choose a backup folder that is easy to protect and easy to find. A good pattern
 is to create a dedicated folder named `BenchVault_Backups` in a secure local or
 approved institutional storage location.
 
+## If macOS Blocks the App
+
+Current beta builds are not yet signed and notarized with an Apple Developer
+certificate. macOS may show a warning that it cannot verify `BenchVault.app` or
+may offer to move it to the Trash. This is expected for an unsigned beta copy,
+but you should only bypass the warning for a release you intentionally
+downloaded from the BenchVault GitHub release page.
+
+Recommended steps:
+
+1. Download BenchVault only from the project GitHub release page.
+2. If the release includes `SHA256SUMS-macOS.txt`, compare the checksum of the
+   downloaded zip before opening the app.
+3. Unzip the macOS package and move `BenchVault.app` to `Applications` or
+   another folder you control.
+4. If macOS blocks launch, open `System Settings` > `Privacy & Security`, find
+   the BenchVault warning, and click `Open Anyway`.
+5. If `Open Anyway` is not visible, Control-click `BenchVault.app`, choose
+   `Open`, then confirm that you want to open it.
+
+If you did not download the app yourself, or the checksum does not match the
+release file, do not bypass the warning.
+
 ## First Launch Setup
 
 1. Open BenchVault.
-2. In `Authorize`, enter your LabArchives GOV email address, access ID, and
+2. In `Authorize`, enter your LabArchives email address, access ID, and
    access key.
 3. In `Store`, choose the folder where routine backup copies should be stored.
-4. In `Search`, leave local search enabled, or add an OpenAI API key if you
-   want OpenAI notebook search.
+4. In `Search`, leave local search enabled, or add an AI API key if you
+   want AI-assisted notebook search.
 5. Click `Connect and Check Notebook Access`.
 6. Complete the LabArchives sign-in or authorization step in the browser window
    that opens.
@@ -242,28 +268,29 @@ button on the card to copy the original file into a folder you choose.
 
 ## Search Backed-Up Notebooks
 
-![Notebook search with OpenAI option](../assets/screenshots/benchvault-ai-search.png){width=80%}
+![Notebook search with AI-assisted option](../assets/screenshots/benchvault-ai-search.png){width=80%}
 
 Use the search field above the notebook viewer to search backed-up content.
 BenchVault always creates a local readable copy first, then searches that copy.
 Use the search controls to narrow results to page text, attachments, comments,
 exact phrases, or verified backups only.
 
-Search works without OpenAI. In that mode, BenchVault searches the readable
+Search works without AI-assisted search. In that mode, BenchVault searches the readable
 backup text on your computer using word matching, phrase matching, and
 typo-tolerant matching.
 
-If you add an OpenAI API key, BenchVault can send selected matching excerpts to
-OpenAI and return an answer with page citations. Enable this only for content
-that your local policy allows to be sent to OpenAI. On macOS app launches, the
-OpenAI key is stored in macOS Keychain when available.
+If you add an AI API key, BenchVault can use selected matching excerpts to
+return a response with source references back to the local backup pages. Enable
+this only for content that your local policy allows to be used with AI-assisted
+search. On macOS app launches, the AI key is stored in macOS Keychain when
+available.
 
-> Do not share credentials, OpenAI keys, notebook IDs, source PDFs, or raw
+> Do not share credentials, AI keys, notebook IDs, source PDFs, or raw
 > backup archives in email, chat, public repositories, or tickets unless your
 > local policy explicitly allows it.
 
 On macOS, BenchVault uses Keychain for newly saved LabArchives access
-credentials and OpenAI API keys when available. Setup details, notebook lists,
+credentials and AI API keys when available. Setup details, notebook lists,
 schedules, and backup check records remain local files.
 
 Useful searches include:
@@ -304,8 +331,8 @@ Current practical limits:
   inline content, a local thumbnail, or a local summary. Some proprietary files
   still need their original application for full inspection.
 - Search does not read inside most Office, PDF, image, media, archive, or
-  proprietary instrument files. OpenAI search sends only selected excerpts when
-  an OpenAI key is configured; otherwise BenchVault uses local search.
+  proprietary instrument files. AI-assisted search uses only selected excerpts
+  when an AI key is configured; otherwise BenchVault uses local search.
 - Credentials and backups are local files protected by local machine controls;
   they are not stored in a built-in encrypted vault.
 - macOS is the primary tested platform. Windows and iPad work is started but

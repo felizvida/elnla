@@ -66,7 +66,7 @@ from the existing integrity manifest. It should contain:
 - witness route status,
 - witness receipts when configured.
 
-The seal package should not contain LabArchives credentials, OpenAI keys, local
+The seal package should not contain LabArchives credentials, AI keys, local
 absolute paths, raw notebook contents, or raw attachment contents unless the
 chosen route explicitly archives the full backup bundle under institution
 control.

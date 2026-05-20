@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:benchvault/src/attachment_format_support.dart';
 import 'package:benchvault/src/backup_service.dart';
 import 'package:benchvault/src/demo_backup.dart';
+import 'package:benchvault/src/notebook_search_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -75,5 +76,12 @@ void main() {
       part: zip,
     );
     expect(zipPreview, contains('Files listed locally: 3'));
+
+    final searchResult = await NotebookSearchService(
+      service,
+    ).search('zebrafish cytokine attachment previews');
+    expect(searchResult.usedOpenAi, isFalse);
+    expect(searchResult.hits, isNotEmpty);
+    expect(searchResult.answer.toLowerCase(), contains('local search'));
   });
 }

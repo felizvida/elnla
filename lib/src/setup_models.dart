@@ -164,7 +164,11 @@ class BackupSchedule {
 }
 
 class BackupSettings {
-  const BackupSettings({required this.schedule, required this.backupRootPath});
+  const BackupSettings({
+    required this.schedule,
+    required this.backupRootPath,
+    this.selectedNotebookNbids,
+  });
 
   factory BackupSettings.defaults(String backupRootPath) {
     return BackupSettings(
@@ -179,6 +183,7 @@ class BackupSettings {
   }) {
     final scheduleJson = json['schedule'];
     final backupRootPath = json['backupRootPath'];
+    final selectedNotebookNbids = json['selectedNotebookNbids'];
     return BackupSettings(
       schedule: scheduleJson is Map<String, Object?>
           ? BackupSchedule.fromJson(scheduleJson)
@@ -187,22 +192,55 @@ class BackupSettings {
           backupRootPath is String && backupRootPath.trim().isNotEmpty
           ? backupRootPath.trim()
           : defaultBackupRootPath,
+      selectedNotebookNbids: selectedNotebookNbids is List<Object?>
+          ? _cleanNotebookNbids(selectedNotebookNbids)
+          : null,
     );
   }
 
   final BackupSchedule schedule;
   final String backupRootPath;
+  final List<String>? selectedNotebookNbids;
+
+  bool get backsUpAllNotebooks => selectedNotebookNbids == null;
 
   Map<String, Object?> toJson() {
-    return {'schedule': schedule.toJson(), 'backupRootPath': backupRootPath};
+    return {
+      'schedule': schedule.toJson(),
+      'backupRootPath': backupRootPath,
+      if (selectedNotebookNbids != null)
+        'selectedNotebookNbids': _cleanNotebookNbids(selectedNotebookNbids!),
+    };
   }
 
-  BackupSettings copyWith({BackupSchedule? schedule, String? backupRootPath}) {
+  BackupSettings copyWith({
+    BackupSchedule? schedule,
+    String? backupRootPath,
+    List<String>? selectedNotebookNbids,
+    bool backupAllNotebooks = false,
+  }) {
     return BackupSettings(
       schedule: schedule ?? this.schedule,
       backupRootPath: backupRootPath ?? this.backupRootPath,
+      selectedNotebookNbids: backupAllNotebooks
+          ? null
+          : selectedNotebookNbids ?? this.selectedNotebookNbids,
     );
   }
+}
+
+List<String> _cleanNotebookNbids(Iterable<Object?> values) {
+  final seen = <String>{};
+  final clean = <String>[];
+  for (final value in values) {
+    final text = value?.toString().trim() ?? '';
+    if (text.isEmpty || seen.contains(text)) {
+      continue;
+    }
+    seen.add(text);
+    clean.add(text);
+  }
+  return clean;
 }
 
 int _intInRange(

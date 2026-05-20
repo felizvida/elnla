@@ -1,8 +1,11 @@
-# LabArchives GOV API Working Reference
+# LabArchives API Working Reference
 
 Source PDF: kept local-only in an ignored path and not committed to Git.
 
-Generated from: LabArchives GOV API Complete Notebook, generated May 14, 2026 at 03:30 PM EDT.
+Target: the FedRAMP-authorized LabArchives environment used at NIH,
+`https://api.labarchives-gov.com`.
+
+Generated from: LabArchives API Complete Notebook, generated May 14, 2026 at 03:30 PM EDT.
 
 Purpose: compact working notes for future coding. Use this first before reopening the 210-page PDF. Enrich this file whenever implementation work uncovers more details, hidden API behavior, or useful coding patterns.
 
@@ -21,7 +24,7 @@ Credential convention: real credentials, tokens, passwords, access keys, local a
 
 ## Global Implementation Rules
 
-- GOV base URL: `https://api.labarchives-gov.com`.
+- FedRAMP-authorized base URL: `https://api.labarchives-gov.com`.
 - ELN supports HTTPS only.
 - Do not share API credentials outside the issued organization or purpose.
 - Make base URL and credentials configurable if code may run in more than one LabArchives region/site.
@@ -464,16 +467,16 @@ Viewer implementation rules:
 - Backup flow: download `notebook.7z`, extract to `extracted/`, parse JSON tables into `render_notebook.json`, verify originals into `original_files_manifest.json`, write readable/search sidecars, then seal integrity.
 - Viewer flow should prefer `render_notebook.json` for speed and consistency. If older records lack attachment original paths, resolve from the render file's run directory using the observed `extracted/notebook/attachments/<part-id>/.../original/<filename>` pattern.
 - `readable/notebook.md` is for human and model-readable review. It should include page paths, part IDs, attachment names, metadata, relative original payload paths, and comments.
-- `readable/search_chunks.jsonl` is for local and OpenAI search. Keep each chunk bounded in size and include attachment summary strings so users can search by assay type, instrument file name, or payload format.
+- `readable/search_chunks.jsonl` is for local and AI-assisted search. Keep each chunk bounded in size and include attachment summary strings so users can search by assay type, instrument file name, or payload format.
 - Keep faithful archives and readable sidecars separate. The `.7z` archive plus extracted originals are the preservation copy; Markdown/JSONL are convenience indexes generated from the backup.
 
 ### Search Fallback
 
-- OpenAI search should be treated as an enhancement, not a dependency. Always build local readable/search sidecars first so search still works without an API key, during network outages, or when the OpenAI request returns an error.
+- AI-assisted search should be treated as an enhancement, not a dependency. Always build local readable/search sidecars first so search still works without an API key, during network outages, or when the AI request returns an error.
 - Local fallback currently ranks chunks with a hybrid lexical/fuzzy method: BM25-style term relevance, exact phrase boosts, title/path/attachment field boosts, typo-tolerant token similarity using edit distance, and character n-gram containment. This is deliberately on-device and deterministic.
-- On OpenAI failure, return the local fuzzy results with a warning rather than surfacing a hard failure. The user should still get the top pages and snippets, and the warning should make clear that the answer is local fallback output.
-- Keep OpenAI context tight: send only top-ranked excerpts, attachment summaries, page paths, notebook names, and backup timestamps. Never send credentials, raw archives, local absolute paths, or unrelated notebook material.
-- Public screenshots for OpenAI search must use demo data only. They may show the OpenAI answer surface and local fallback availability, but should not expose real notebook names, IDs, paths, credentials, or raw backup contents.
+- On AI request failure, return the local fuzzy results with a warning rather than surfacing a hard failure. The user should still get the top pages and snippets, and the warning should make clear that the answer is local fallback output.
+- Keep AI-assisted context tight: use only top-ranked excerpts, attachment summaries, page paths, notebook names, and backup timestamps. Never use credentials, raw archives, local absolute paths, or unrelated notebook material.
+- Public screenshots for AI-assisted search must use demo data only. They may show the AI-assisted response surface and local fallback availability, but should not expose real notebook names, IDs, paths, credentials, or raw backup contents.
 
 ### Parsing And Rendering
 
@@ -486,7 +489,7 @@ Viewer implementation rules:
 
 - Integrity sealing is tamper-evidence, not legal certification. Hash every protected run file except the integrity manifest itself, then record the manifest hash in the ignored local ledger.
 - The viewer should warn loudly if any protected file changes after backup. Do not attempt to repair or normalize protected files during verification because that would change the evidence surface.
-- Keep credentials, UID files, OpenAI keys, source PDFs, raw downloaded notebooks, and integrity ledgers in macOS Keychain or ignored local paths. Only placeholder templates and relative-path examples belong in Git.
+- Keep credentials, UID files, AI keys, source PDFs, raw downloaded notebooks, and integrity ledgers in macOS Keychain or ignored local paths. Only placeholder templates and relative-path examples belong in Git.
 
 ## Living Implementation Notes
 
@@ -518,17 +521,21 @@ Append notes here as coding work reveals practical behavior.
 - Setup wizard convention: first-launch setup should stay a short `Authorize`,
   `Store`, `Search`, `Review` flow. Keep the read-only/owner-only warning
   visible, show the actual input card before the trust rail on narrow screens,
-  and treat OpenAI search as opt-in. Leaving OpenAI off during LabArchives setup
-  should not silently remove an existing OpenAI search key; use search settings
+  and treat AI-assisted search as opt-in. Leaving AI-assisted search off during
+  LabArchives setup should not silently remove an existing AI search key; use search settings
   for explicit key removal.
 - Quickstart PDF builder note: `tool/build_quickstart_pdf.py` requires
   ReportLab. System Python may not have it, so use the bundled workspace Python
   runtime or an ignored local documentation virtual environment; do not record
   machine-specific interpreter paths in tracked docs.
-- OpenAI search credential convention: on macOS app launches, store `OPENAI_API_KEY` in Keychain and keep only non-secret model metadata in ignored `local_credentials/openai.env`; fallback/test paths may store both values in the ignored file. The app defaults the model to `gpt-5.5` and sends only the locally selected notebook excerpts needed for an OpenAI answer.
+- AI search credential convention: on macOS app launches, store the provider
+  API key in Keychain and keep only non-secret model metadata in ignored
+  `local_credentials/ai_search.env`; fallback/test paths may store both values in
+  the ignored file. The app defaults the model to `gpt-5.5` and uses only the
+  locally selected notebook excerpts needed for an AI-assisted response.
 - Search filter convention: keep search filters local and deterministic before
-  OpenAI context selection. `All`, `Text`, `Files`, `Comments`, exact phrase,
-  and verified-only filters narrow the local chunk corpus first; OpenAI only sees
+  AI-assisted context selection. `All`, `Text`, `Files`, `Comments`, exact phrase,
+  and verified-only filters narrow the local chunk corpus first; the AI request uses
   the filtered top-ranked excerpts.
 - Full-size original-content rule: never pass `no_attachments=true` to `notebooks::notebook_backup`. For every attachment in `entry_parts.json`, verify `notebook/attachments/<entry-part-id>/<version>/original/<filename>` exists and matches `attach_file_size`; write `original_files_manifest.json` with relative paths, sizes, and SHA-256 hashes.
 - Viewer Copy Original rule: render sidecars include each attachment original's backup-relative path when the original file is present. The read-only viewer copies attachments to a user-selected folder without overwriting existing files; legacy render files fall back to `extracted/notebook/attachments/<entry-part-id>/.../original/<filename>`.

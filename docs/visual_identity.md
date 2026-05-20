@@ -35,12 +35,12 @@ teal as foreground text on light surfaces.
 - Authorization: account/key icons.
 - Local records: folder/document icons.
 - Search: magnifier/list icons.
-- OpenAI search: use the search icon with a small key or status indicator where
-  OpenAI is explicitly involved.
+- AI-assisted search: use the search icon with a small key or status indicator
+  where the optional AI search path is explicitly involved.
 
 ## Public Screenshots
 
 Screenshots must use demo data only. Do not expose real notebook names, IDs,
 credentials, local absolute paths, or raw backup contents. Prefer screenshots
 that show the product's trust model: backup readiness, selected-copy integrity,
-attachment preservation, and cited search results.
+attachment preservation, and search results with source references.

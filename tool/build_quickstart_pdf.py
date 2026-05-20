@@ -314,7 +314,7 @@ def callout_flowable(text: str, st: dict[str, ParagraphStyle]):
 
 def cover_story(metadata: dict[str, str], st: dict[str, ParagraphStyle]) -> list:
     subtitle = metadata.get(
-        "subtitle", "Back up LabArchives GOV notebooks and read them offline"
+        "subtitle", "Back up LabArchives notebooks and read them offline"
     )
     date = metadata.get("date", "May 15, 2026")
     chips = [
@@ -337,7 +337,7 @@ def cover_story(metadata: dict[str, str], st: dict[str, ParagraphStyle]) -> list
         )
     )
     cover_note = callout_flowable(
-        "At NIH and NICHD, full-size LabArchives notebook backup is owner-only. "
+        "At NIH, full-size LabArchives notebook backup is owner-only. "
         "If a notebook is skipped because your account is not the owner, ask "
         "the notebook owner to run the backup from their own account.",
         st,
@@ -345,7 +345,7 @@ def cover_story(metadata: dict[str, str], st: dict[str, ParagraphStyle]) -> list
     flowables = [
         Spacer(1, 0.14 * inch),
         Paragraph("BENCHVAULT QUICKSTART", st["cover_eyebrow"]),
-        Paragraph("Back up LabArchives GOV notebooks for offline review.", st["cover_title"]),
+        Paragraph("Back up LabArchives notebooks for offline review.", st["cover_title"]),
         Paragraph(inline_markdown(subtitle), st["cover_subtitle"]),
         HRFlowable(width=1.25 * inch, thickness=1.2, color=NIH_GOLD, hAlign="CENTER"),
         Spacer(1, 0.17 * inch),
@@ -525,9 +525,9 @@ def build_story() -> list:
 def draw_first_page(canvas, doc) -> None:
     canvas.setTitle("BenchVault Quickstart")
     canvas.setAuthor("BenchVault")
-    canvas.setSubject("LabArchives GOV backup and read-only viewer quickstart")
+    canvas.setSubject("LabArchives backup and read-only viewer quickstart")
     canvas.setKeywords(
-        "BenchVault, LabArchives GOV, electronic lab notebook, backup, read-only viewer"
+        "BenchVault, LabArchives, electronic lab notebook, backup, read-only viewer"
     )
     canvas.setCreator("BenchVault documentation builder")
     canvas.saveState()
@@ -566,7 +566,7 @@ def draw_later_page(canvas, doc) -> None:
     canvas.drawString(MARGIN_X, PAGE_HEIGHT - 0.31 * inch, "BenchVault Quickstart")
     canvas.setFillColor(MUTED)
     canvas.setFont("Helvetica", 7.5)
-    canvas.drawRightString(PAGE_WIDTH - MARGIN_X, PAGE_HEIGHT - 0.31 * inch, "LabArchives GOV backup guide")
+    canvas.drawRightString(PAGE_WIDTH - MARGIN_X, PAGE_HEIGHT - 0.31 * inch, "LabArchives backup guide")
     canvas.setStrokeColor(RULE)
     canvas.setLineWidth(0.4)
     canvas.line(MARGIN_X, 0.52 * inch, PAGE_WIDTH - MARGIN_X, 0.52 * inch)

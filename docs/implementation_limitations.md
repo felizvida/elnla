@@ -13,8 +13,9 @@ maintainers decide how to use the app responsibly.
   system.
 - The production app does not write copied data back to LabArchives. `Copy
   Original` means copying a backed-up original file to a local folder.
-- The app currently targets LabArchives GOV at `api.labarchives-gov.com`. It is
-  not configured for other LabArchives regions or deployments.
+- The app currently targets the FedRAMP-authorized LabArchives environment used
+  at NIH, hosted at `api.labarchives-gov.com`. It is not configured for other
+  LabArchives regions or deployments.
 - The app does not implement LabArchives Scheduler or Inventory backup.
 - The app does not back up external systems referenced by links inside a
   notebook, such as cloud storage folders, institutional data repositories, LIMS
@@ -148,11 +149,11 @@ maintainers decide how to use the app responsibly.
 
 - Local search uses word matching, phrase matching, and typo-tolerant matching.
   It is not a full semantic search system.
-- OpenAI-powered search sends selected notebook excerpts and attachment metadata
-  to OpenAI when an API key is configured. Users should not enable it for
-  content that policy forbids sending to external services.
-- The OpenAI answer is an aid for finding relevant backed-up pages. It is not a
-  scientific, legal, or records-management determination.
+- AI-assisted search uses selected notebook excerpts and attachment metadata
+  when an API key is configured. Users should not enable it for content that
+  policy forbids using with external AI services.
+- The AI-assisted response is an aid for finding relevant backed-up pages.
+  It is not a scientific, legal, or records-management determination.
 - Search is built from the readable backup copy. Attachment contents that are
   not converted into text are not searched beyond their names, paths, sizes, and
   metadata.
@@ -205,7 +206,7 @@ maintainers decide how to use the app responsibly.
 ## Credentials And Local Security
 
 - On macOS app launches, BenchVault prefers macOS Keychain for LabArchives
-  access ID/access key and the OpenAI API key. It keeps non-secret setup
+  access ID/access key and the AI API key. It keeps non-secret setup
   metadata, UID files, notebook access files, schedules, and integrity records in
   ignored local files. They are not pushed to GitHub by design.
 - Existing local secret files are migrated to Keychain when read by the macOS
@@ -249,7 +250,12 @@ maintainers decide how to use the app responsibly.
   provisioning, and real-device testing must be completed before it can be
   considered supported.
 - The app is not currently distributed as a signed, notarized, managed, or
-  institutionally packaged installer.
+  institutionally packaged installer. macOS may block the unsigned beta copy
+  until the user explicitly allows it in `System Settings` > `Privacy &
+  Security` or opens it with Control-click > `Open`. Users should only bypass
+  that warning for a release they intentionally downloaded from the project
+  GitHub release page, and should verify `SHA256SUMS-macOS.txt` when a checksum
+  file is provided.
 
 ## Testing Limits
 

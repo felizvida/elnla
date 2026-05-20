@@ -9,7 +9,7 @@ and anyone deciding how much confidence to place in a BenchVault backup.
 
 ## Plain-English Summary
 
-BenchVault is a local backup and read-only viewer for LabArchives GOV notebooks.
+BenchVault is a local backup and read-only viewer for LabArchives notebooks.
 It downloads the full LabArchives backup archive, checks the original attachment
 files that LabArchives reports, creates local reading/search copies, and records
 digital fingerprints so later file changes are visible before review.
@@ -49,7 +49,7 @@ media under separate custody.
 
 ## Implementation Components For Maintainers
 
-- `lib/src/labarchives_client.dart`: typed LabArchives GOV client. Production
+- `lib/src/labarchives_client.dart`: typed LabArchives client. Production
   code is limited to read-only operations.
 - `lib/src/backup_service.dart`: setup, readiness checks, download, extraction,
   verification, readable copy generation, integrity sealing, audit export,
@@ -73,7 +73,7 @@ For each selected notebook, BenchVault follows this sequence:
 1. Run readiness checks for local credentials, notebook list, backup folder
    access, disk/storage availability, archive extraction tools, read-only
    LabArchives access, search settings, and schedule state.
-2. Request the LabArchives GOV notebook backup with `json=true`.
+2. Request the LabArchives notebook backup with `json=true`.
 3. Download the archive into a temporary `.part` file and move it to
    `notebook.7z` only after the HTTP response completes.
 4. Extract the archive into an `extracted/` folder.
@@ -298,12 +298,12 @@ action in a browser.
 ## Local Data And Secret Handling
 
 BenchVault keeps sensitive operational files local. Credentials, notebook access
-files, notebook indexes, backup archives, local seal records, OpenAI keys,
+files, notebook indexes, backup archives, local seal records, AI keys,
 source PDFs, and local backups belong in ignored local paths or platform secret
 storage.
 
 On macOS app launches, BenchVault prefers macOS Keychain for LabArchives access
-ID/access key and OpenAI API keys. Non-secret setup details, schedules, notebook
+ID/access key and AI API keys. Non-secret setup details, schedules, notebook
 indexes, and integrity records remain local. Non-macOS secure stores are still
 future work.
 

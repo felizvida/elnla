@@ -75,7 +75,9 @@ class BackupService {
   File get _settingsFile =>
       File(_join(credentialsDir.path, 'benchvault_settings.json'));
 
-  File get _openAiSearchFile => File(_join(credentialsDir.path, 'openai.env'));
+  File get _aiSearchFile => File(_join(credentialsDir.path, 'ai_search.env'));
+  File get _legacyOpenAiSearchFile =>
+      File(_join(credentialsDir.path, 'openai.env'));
 
   File get _integrityLedgerFile =>
       File(_join(credentialsDir.path, 'integrity_ledger.jsonl'));
@@ -150,31 +152,32 @@ class BackupService {
 
   Future<OpenAiSearchSettings?> loadOpenAiSearchSettings() async {
     if (_secretStore.isAvailable) {
-      final apiKey = await _readSecret(
-        service: BenchVaultSecretServices.openAi,
-        account: BenchVaultSecretAccounts.openAiApiKey,
-      );
+      final apiKey = await _readOpenAiApiKeySecret();
       if (apiKey != null && apiKey.trim().isNotEmpty) {
         final model = await _openAiModelFromFile();
         return OpenAiSearchSettings(apiKey: apiKey, model: model);
       }
     }
-    if (!await _openAiSearchFile.exists()) {
+    final searchFile = await _existingAiSearchFile();
+    if (searchFile == null) {
       return null;
     }
-    final values = await _loadEnv(_openAiSearchFile);
-    final apiKey = values['OPENAI_API_KEY'] ?? '';
-    final model = values['OPENAI_MODEL'] ?? OpenAiSearchSettings.defaultModel;
+    final values = await _loadEnv(searchFile);
+    final apiKey = values['AI_API_KEY'] ?? values['OPENAI_API_KEY'] ?? '';
+    final model =
+        values['AI_MODEL'] ??
+        values['OPENAI_MODEL'] ??
+        OpenAiSearchSettings.defaultModel;
     if (apiKey.trim().isEmpty) {
       return null;
     }
     if (_secretStore.isAvailable) {
-      await _writeSecret(
-        service: BenchVaultSecretServices.openAi,
-        account: BenchVaultSecretAccounts.openAiApiKey,
-        value: apiKey,
-      );
+      await _writeOpenAiApiKeySecret(apiKey);
       await _writeOpenAiMetadata(model);
+      await _deleteLegacyOpenAiSearchFile();
+    } else if (searchFile.path == _legacyOpenAiSearchFile.path) {
+      await _writeOpenAiFile(apiKey: apiKey, model: model);
+      await _deleteLegacyOpenAiSearchFile();
     }
     return OpenAiSearchSettings(apiKey: apiKey, model: model);
   }
@@ -184,9 +187,13 @@ class BackupService {
     final setupStatus = await loadSetupStatus();
     final settings = await loadBackupSettings();
     final openAiSettings = await loadOpenAiSearchSettings();
+    final notebooks = setupStatus.hasNotebookIndex
+        ? await loadNotebookSummaries()
+        : <NotebookSummary>[];
 
     checks.add(_setupPreflight(setupStatus));
     checks.add(_notebookIndexPreflight(setupStatus));
+    checks.add(_notebookSelectionPreflight(settings, setupStatus, notebooks));
     checks.add(await _backupFolderPreflight(settings.backupRootPath));
     checks.add(await _diskSpacePreflight(settings.backupRootPath));
     checks.add(await _archiveExtractorPreflight());
@@ -248,6 +255,72 @@ class BackupService {
     );
   }
 
+  PreflightCheck _notebookSelectionPreflight(
+    BackupSettings settings,
+    LocalSetupStatus setupStatus,
+    List<NotebookSummary> notebooks,
+  ) {
+    if (!setupStatus.hasNotebookIndex) {
+      return const PreflightCheck(
+        id: 'notebook_selection',
+        title: 'Notebook selection',
+        detail: 'Notebook choices are available after setup loads the index.',
+        status: PreflightStatus.info,
+      );
+    }
+    if (notebooks.isEmpty) {
+      return const PreflightCheck(
+        id: 'notebook_selection',
+        title: 'Notebook selection',
+        detail: 'No notebooks are available to select for backup.',
+        status: PreflightStatus.warning,
+      );
+    }
+    if (settings.selectedNotebookNbids == null) {
+      return PreflightCheck(
+        id: 'notebook_selection',
+        title: 'Notebook selection',
+        detail:
+            'All ${notebooks.length} visible notebook${notebooks.length == 1 ? '' : 's'} selected for backup.',
+        status: PreflightStatus.pass,
+      );
+    }
+    final selected = _notebooksSelectedBySettings(
+      notebooks: notebooks,
+      settings: settings,
+    );
+    if (selected.isEmpty) {
+      return const PreflightCheck(
+        id: 'notebook_selection',
+        title: 'Notebook selection',
+        detail: 'No visible notebooks are selected for backup.',
+        status: PreflightStatus.fail,
+        nextAction: 'Select at least one notebook before running backup.',
+      );
+    }
+    final selectedIds = settings.selectedNotebookNbids!.toSet();
+    final visibleIds = notebooks.map((notebook) => notebook.nbid).toSet();
+    final missingCount = selectedIds.difference(visibleIds).length;
+    if (missingCount > 0) {
+      return PreflightCheck(
+        id: 'notebook_selection',
+        title: 'Notebook selection',
+        detail:
+            '${selected.length} visible notebook${selected.length == 1 ? '' : 's'} selected. $missingCount saved selection${missingCount == 1 ? '' : 's'} no longer appear in the notebook list.',
+        status: PreflightStatus.warning,
+        nextAction:
+            'Review notebook selection after reconnecting LabArchives setup.',
+      );
+    }
+    return PreflightCheck(
+      id: 'notebook_selection',
+      title: 'Notebook selection',
+      detail:
+          '${selected.length} of ${notebooks.length} visible notebook${notebooks.length == 1 ? '' : 's'} selected for backup.',
+      status: PreflightStatus.pass,
+    );
+  }
+
   Future<PreflightCheck> _backupFolderPreflight(String backupRootPath) async {
     final cleanPath = backupRootPath.trim();
     if (cleanPath.isEmpty) {
@@ -277,17 +350,26 @@ class BackupService {
       return PreflightCheck(
         id: 'backup_folder',
         title: 'Backup folder',
-        detail: 'Writable: ${_relative(cleanPath)}',
+        detail: 'Writable: ${_backupFolderDisplayPath(cleanPath)}',
         status: PreflightStatus.pass,
       );
     } catch (error) {
       return PreflightCheck(
         id: 'backup_folder',
         title: 'Backup folder',
-        detail: 'The configured backup folder is not writable: $error',
+        detail:
+            'The configured backup folder is not writable: ${_backupFolderDisplayPath(cleanPath)}. ${_oneLine('$error')}',
         status: PreflightStatus.fail,
         nextAction: 'Choose a folder that this Mac account can write to.',
       );
+    }
+  }
+
+  String _backupFolderDisplayPath(String path) {
+    try {
+      return _relative(path);
+    } catch (_) {
+      return Directory(path).absolute.path;
     }
   }
 
@@ -465,7 +547,8 @@ class BackupService {
       return PreflightCheck(
         id: 'openai_search',
         title: 'Notebook search',
-        detail: 'OpenAI search is configured with model ${settings!.model}.',
+        detail:
+            'AI-assisted search is configured with model ${settings!.model}.',
         status: PreflightStatus.pass,
       );
     }
@@ -473,7 +556,7 @@ class BackupService {
       id: 'openai_search',
       title: 'Notebook search',
       detail:
-          'OpenAI search is not configured. Local search remains available.',
+          'AI-assisted search is not configured. Local search remains available.',
       status: PreflightStatus.info,
     );
   }
@@ -499,32 +582,22 @@ class BackupService {
   Future<void> saveOpenAiSearchSettings(OpenAiSearchSettings settings) async {
     final apiKey = settings.apiKey.trim();
     if (apiKey.isEmpty) {
-      await _deleteSecret(
-        service: BenchVaultSecretServices.openAi,
-        account: BenchVaultSecretAccounts.openAiApiKey,
-      );
-      if (await _openAiSearchFile.exists()) {
-        await _openAiSearchFile.delete();
+      await _deleteOpenAiApiKeySecrets();
+      if (await _aiSearchFile.exists()) {
+        await _aiSearchFile.delete();
       }
+      await _deleteLegacyOpenAiSearchFile();
       return;
     }
     final model = settings.model.trim().isEmpty
         ? OpenAiSearchSettings.defaultModel
         : settings.model.trim();
     if (_secretStore.isAvailable) {
-      await _writeSecret(
-        service: BenchVaultSecretServices.openAi,
-        account: BenchVaultSecretAccounts.openAiApiKey,
-        value: apiKey,
-      );
+      await _writeOpenAiApiKeySecret(apiKey);
       await _writeOpenAiMetadata(model);
       return;
     }
-    await credentialsDir.create(recursive: true);
-    await _openAiSearchFile.writeAsString(
-      ['OPENAI_API_KEY=$apiKey', 'OPENAI_MODEL=$model', ''].join('\n'),
-    );
-    await _setOwnerOnlyPermissions(_openAiSearchFile);
+    await _writeOpenAiFile(apiKey: apiKey, model: model);
   }
 
   Future<UserAccessSnapshot> authorizeWithAuthCode(
@@ -1855,6 +1928,49 @@ class BackupService {
     );
   }
 
+  Future<List<BackupRecord>> backupConfiguredNotebooks({
+    ProgressCallback? onProgress,
+  }) async {
+    return _withBackupLock(
+      onProgress: onProgress,
+      action: () async {
+        final notebooks = await loadNotebookSummaries();
+        final settings = await loadBackupSettings();
+        final selected = _notebooksSelectedBySettings(
+          notebooks: notebooks,
+          settings: settings,
+        );
+        if (selected.isEmpty) {
+          throw StateError(
+            'No notebooks are selected for backup. Select at least one notebook and try again.',
+          );
+        }
+        final initialLogLine = settings.selectedNotebookNbids == null
+            ? null
+            : 'Backing up ${selected.length} selected notebook${selected.length == 1 ? '' : 's'}.';
+        return _backupSelectedNotebooksUnlocked(
+          notebooks: selected,
+          onProgress: onProgress,
+          initialLogLine: initialLogLine,
+        );
+      },
+    );
+  }
+
+  List<NotebookSummary> _notebooksSelectedBySettings({
+    required List<NotebookSummary> notebooks,
+    required BackupSettings settings,
+  }) {
+    final selectedIds = settings.selectedNotebookNbids;
+    if (selectedIds == null) {
+      return notebooks;
+    }
+    final selectedSet = selectedIds.toSet();
+    return notebooks
+        .where((notebook) => selectedSet.contains(notebook.nbid))
+        .toList();
+  }
+
   Future<List<BackupRecord>> retryFailedNotebooksFromRun(
     BackupRunManifest run, {
     ProgressCallback? onProgress,
@@ -2396,13 +2512,13 @@ class BackupService {
 
   Future<Map<String, String>> _loadLabArchivesCredentials() async {
     if (_secretStore.isAvailable) {
-      final accessId = await _readSecret(
-        service: BenchVaultSecretServices.labArchives,
+      final accessId = await _readLabArchivesSecret(
         account: BenchVaultSecretAccounts.labArchivesAccessId,
+        legacyAccount: BenchVaultSecretAccounts.legacyLabArchivesAccessId,
       );
-      final accessKey = await _readSecret(
-        service: BenchVaultSecretServices.labArchives,
+      final accessKey = await _readLabArchivesSecret(
         account: BenchVaultSecretAccounts.labArchivesAccessKey,
+        legacyAccount: BenchVaultSecretAccounts.legacyLabArchivesAccessKey,
       );
       if (accessId != null &&
           accessId.trim().isNotEmpty &&
@@ -2435,13 +2551,13 @@ class BackupService {
     if (!_secretStore.isAvailable) {
       return false;
     }
-    final accessId = await _readSecret(
-      service: BenchVaultSecretServices.labArchives,
+    final accessId = await _readLabArchivesSecret(
       account: BenchVaultSecretAccounts.labArchivesAccessId,
+      legacyAccount: BenchVaultSecretAccounts.legacyLabArchivesAccessId,
     );
-    final accessKey = await _readSecret(
-      service: BenchVaultSecretServices.labArchives,
+    final accessKey = await _readLabArchivesSecret(
       account: BenchVaultSecretAccounts.labArchivesAccessKey,
+      legacyAccount: BenchVaultSecretAccounts.legacyLabArchivesAccessKey,
     );
     return accessId != null &&
         accessId.trim().isNotEmpty &&
@@ -2473,12 +2589,81 @@ class BackupService {
     }
   }
 
+  Future<String?> _readOpenAiApiKeySecret() async {
+    final apiKey = await _readSecret(
+      service: BenchVaultSecretServices.openAi,
+      account: BenchVaultSecretAccounts.openAiApiKey,
+    );
+    if (apiKey != null && apiKey.trim().isNotEmpty) {
+      return apiKey;
+    }
+    final legacyApiKey = await _readSecret(
+      service: BenchVaultSecretServices.legacyOpenAi,
+      account: BenchVaultSecretAccounts.legacyOpenAiApiKey,
+    );
+    if (legacyApiKey == null || legacyApiKey.trim().isEmpty) {
+      return null;
+    }
+    await _writeOpenAiApiKeySecret(legacyApiKey);
+    await _deleteSecret(
+      service: BenchVaultSecretServices.legacyOpenAi,
+      account: BenchVaultSecretAccounts.legacyOpenAiApiKey,
+    );
+    return legacyApiKey;
+  }
+
+  Future<String?> _readLabArchivesSecret({
+    required String account,
+    required String legacyAccount,
+  }) async {
+    final candidates = [
+      (service: BenchVaultSecretServices.labArchives, account: account),
+      (service: BenchVaultSecretServices.labArchives, account: legacyAccount),
+      (service: BenchVaultSecretServices.legacyLabArchives, account: account),
+      (
+        service: BenchVaultSecretServices.legacyLabArchives,
+        account: legacyAccount,
+      ),
+    ];
+    for (final candidate in candidates) {
+      final value = await _readSecret(
+        service: candidate.service,
+        account: candidate.account,
+      );
+      if (value == null || value.trim().isEmpty) {
+        continue;
+      }
+      if (candidate.service != BenchVaultSecretServices.labArchives ||
+          candidate.account != account) {
+        await _writeSecret(
+          service: BenchVaultSecretServices.labArchives,
+          account: account,
+          value: value,
+        );
+        await _deleteSecret(
+          service: candidate.service,
+          account: candidate.account,
+        );
+      }
+      return value;
+    }
+    return null;
+  }
+
   Future<void> _writeSecret({
     required String service,
     required String account,
     required String value,
   }) async {
     await _secretStore.write(service: service, account: account, value: value);
+  }
+
+  Future<void> _writeOpenAiApiKeySecret(String apiKey) async {
+    await _writeSecret(
+      service: BenchVaultSecretServices.openAi,
+      account: BenchVaultSecretAccounts.openAiApiKey,
+      value: apiKey,
+    );
   }
 
   Future<void> _deleteSecret({
@@ -2490,6 +2675,17 @@ class BackupService {
     } catch (_) {
       return;
     }
+  }
+
+  Future<void> _deleteOpenAiApiKeySecrets() async {
+    await _deleteSecret(
+      service: BenchVaultSecretServices.openAi,
+      account: BenchVaultSecretAccounts.openAiApiKey,
+    );
+    await _deleteSecret(
+      service: BenchVaultSecretServices.legacyOpenAi,
+      account: BenchVaultSecretAccounts.legacyOpenAiApiKey,
+    );
   }
 
   Future<void> _writeLabArchivesSecrets({
@@ -2506,6 +2702,21 @@ class BackupService {
       account: BenchVaultSecretAccounts.labArchivesAccessKey,
       value: accessKey,
     );
+    await _deleteLegacyLabArchivesSecrets();
+  }
+
+  Future<void> _deleteLegacyLabArchivesSecrets() async {
+    for (final service in [
+      BenchVaultSecretServices.labArchives,
+      BenchVaultSecretServices.legacyLabArchives,
+    ]) {
+      for (final account in const [
+        BenchVaultSecretAccounts.legacyLabArchivesAccessId,
+        BenchVaultSecretAccounts.legacyLabArchivesAccessKey,
+      ]) {
+        await _deleteSecret(service: service, account: account);
+      }
+    }
   }
 
   Future<void> _writeLabArchivesCredentialMetadata({String? email}) async {
@@ -2522,28 +2733,63 @@ class BackupService {
   }
 
   Future<String> _openAiModelFromFile() async {
-    if (!await _openAiSearchFile.exists()) {
+    final searchFile = await _existingAiSearchFile();
+    if (searchFile == null) {
       return OpenAiSearchSettings.defaultModel;
     }
     try {
-      final values = await _loadEnv(_openAiSearchFile);
-      final model = values['OPENAI_MODEL'] ?? OpenAiSearchSettings.defaultModel;
+      final values = await _loadEnv(searchFile);
+      final model =
+          values['AI_MODEL'] ??
+          values['OPENAI_MODEL'] ??
+          OpenAiSearchSettings.defaultModel;
       return model.trim().isEmpty ? OpenAiSearchSettings.defaultModel : model;
     } catch (_) {
       return OpenAiSearchSettings.defaultModel;
     }
   }
 
+  Future<File?> _existingAiSearchFile() async {
+    if (await _aiSearchFile.exists()) {
+      return _aiSearchFile;
+    }
+    if (await _legacyOpenAiSearchFile.exists()) {
+      return _legacyOpenAiSearchFile;
+    }
+    return null;
+  }
+
+  Future<void> _writeOpenAiFile({
+    required String apiKey,
+    required String model,
+  }) async {
+    await credentialsDir.create(recursive: true);
+    await _aiSearchFile.writeAsString(
+      ['AI_API_KEY=$apiKey', 'AI_MODEL=$model', ''].join('\n'),
+    );
+    await _setOwnerOnlyPermissions(_aiSearchFile);
+  }
+
+  Future<void> _deleteLegacyOpenAiSearchFile() async {
+    try {
+      if (await _legacyOpenAiSearchFile.exists()) {
+        await _legacyOpenAiSearchFile.delete();
+      }
+    } catch (_) {
+      return;
+    }
+  }
+
   Future<void> _writeOpenAiMetadata(String model) async {
     await credentialsDir.create(recursive: true);
-    await _openAiSearchFile.writeAsString(
+    await _aiSearchFile.writeAsString(
       [
-        'OPENAI_KEY_STORAGE=${_secretStore.storageLabel}',
-        'OPENAI_MODEL=$model',
+        'AI_KEY_STORAGE=${_secretStore.storageLabel}',
+        'AI_MODEL=$model',
         '',
       ].join('\n'),
     );
-    await _setOwnerOnlyPermissions(_openAiSearchFile);
+    await _setOwnerOnlyPermissions(_aiSearchFile);
   }
 
   String _credentialStorageLabel() {

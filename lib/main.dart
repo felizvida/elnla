@@ -9,6 +9,7 @@ import 'src/backup_models.dart';
 import 'src/backup_service.dart';
 import 'src/attachment_format_support.dart';
 import 'src/demo_backup.dart';
+import 'src/help_search_service.dart';
 import 'src/notebook_search_service.dart';
 import 'src/path_policy.dart';
 import 'src/preflight_models.dart';
@@ -27,8 +28,12 @@ const _nihMist = Color(0xffeef6f8);
 const _nihBorder = Color(0xffd5dee3);
 const _nihSuccess = Color(0xff0f6460);
 const _nihWarning = Color(0xff8a5a00);
+const _nativeFolderPickerChannel = MethodChannel(
+  'benchvault/native_folder_picker',
+);
+const _nativeMenuChannel = MethodChannel('benchvault/native_menu');
 const _openAiDisclosureCopy =
-    'When enabled, BenchVault sends selected backed-up excerpts to OpenAI to answer questions with citations. Verify answers in the cited backup records.';
+    'When enabled, BenchVault uses selected backed-up excerpts and shows source references back to the local backup records. Verify the referenced records before relying on the response.';
 
 void main() {
   runApp(const BenchVaultApp());
@@ -406,6 +411,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
   RenderNotebook? _selectedNotebook;
   RenderNode? _selectedNode;
   NotebookSearchHit? _selectedSearchHit;
+  Set<String>? _selectedNotebookNbids;
   BackupIntegrityCheck? _integrityCheck;
   BackupPreflightReport? _preflightReport;
   LocalSetupStatus? _setupStatus;
@@ -439,6 +445,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
   void initState() {
     super.initState();
     _service = BackupService();
+    _nativeMenuChannel.setMethodCallHandler(_handleNativeMenuCommand);
     _backupRootPath = _service.defaultBackupRootPath;
     _loader = _demoMode
         ? _loadDemo(showSearchShowcase: _demoSearchMode)
@@ -447,9 +454,21 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
 
   @override
   void dispose() {
+    _nativeMenuChannel.setMethodCallHandler(null);
     _scheduleTimer?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleNativeMenuCommand(MethodCall call) async {
+    switch (call.method) {
+      case 'openHelp':
+        await _showHelpDialog();
+        return;
+      case 'openDocumentation':
+        await _openDocumentationSite();
+        return;
+    }
   }
 
   Future<void> _refresh({bool propagateErrors = false}) async {
@@ -474,6 +493,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
         _preflightReport = preflightReport;
         _schedule = backupSettings.schedule;
         _backupRootPath = backupSettings.backupRootPath;
+        _selectedNotebookNbids = backupSettings.selectedNotebookNbids?.toSet();
         _notebooks = notebooks;
         _backups = backups;
         _latestRun = latestRun;
@@ -513,6 +533,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     final notebook = demo.notebook;
     final backup = demo.backup;
     final searchShowcase = showSearchShowcase || _demoSearchMode;
+    final previewGallery = demo.nodeByTitle('Preview Gallery');
     setState(() {
       _setupStatus = const LocalSetupStatus(
         hasCredentials: true,
@@ -538,17 +559,16 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       _latestRun = demo.latestRun;
       _selectedBackup = backup;
       _selectedNotebook = notebook;
-      _selectedNode = searchShowcase
-          ? demo.nodeByTitle('Preview Gallery')
-          : notebook.firstPage;
+      _selectedNode = previewGallery ?? notebook.firstPage;
       _selectedSearchHit = null;
+      _selectedNotebookNbids = null;
       _integrityCheck = demo.integrityCheck;
       _preflightReport = demo.preflightReport;
-      _openAiSearchReady = searchShowcase;
+      _openAiSearchReady = true;
       _searchPanelOpen = searchShowcase;
       _allowUnverifiedCopy = false;
+      _searchController.text = demoShowcaseSearchQuery;
       if (searchShowcase) {
-        _searchController.text = demo.searchResult.query;
         _searchResult = demo.searchResult;
       } else {
         _searchResult = null;
@@ -557,8 +577,8 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
         ..clear()
         ..addAll(demo.log);
       _status = searchShowcase
-          ? 'Demo tour: preview gallery, Certify Copy, and OpenAI search are ready.'
-          : 'Demo mode: full-size original backup verified.';
+          ? 'Demo tour: preview gallery, Certify Copy, and AI-assisted search are ready.'
+          : 'Demo mode: preview gallery opened with verified full-size originals.';
       _rescheduleAutomaticBackup();
     });
     if (_demoScheduleMode && !_openedDemoSchedule) {
@@ -710,7 +730,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'BenchVault reads LabArchives GOV through login, user-access lookup, and full-size notebook-backup endpoints only. It does not send add, update, delete, upload, or write-back requests.',
+                  'BenchVault reads LabArchives through login, user-access lookup, and full-size notebook-backup endpoints only. It does not send add, update, delete, upload, or write-back requests.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 if (integrity != null) ...[
@@ -1043,7 +1063,11 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     if (_searchBusy) {
       return;
     }
-    final query = _searchController.text.trim();
+    var query = _searchController.text.trim();
+    if (query.isEmpty && _isDemoSession) {
+      query = demoShowcaseSearchQuery;
+      _searchController.text = query;
+    }
     if (query.isEmpty) {
       setState(() {
         _searchResult = const NotebookSearchResult(
@@ -1060,14 +1084,17 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       _status = 'Searching backed-up notebooks...';
     });
     try {
-      if (_isDemoSession && _openAiSearchReady) {
+      if (_isDemoSession &&
+          _openAiSearchReady &&
+          _isDemoShowcaseSearchQuery(query)) {
         await Future<void>.delayed(const Duration(milliseconds: 250));
         if (!mounted) {
           return;
         }
         setState(() {
           _searchResult = demoOpenAiSearchResult(query: query);
-          _status = 'Demo OpenAI search complete with citations.';
+          _status =
+              'Demo AI-assisted search complete with local source references.';
         });
         return;
       }
@@ -1186,7 +1213,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
             ? 'Auto backup while app is open: checking backup rights and backing up visible notebooks...'
             : 'Checking backup rights and backing up visible notebooks...';
       });
-      final records = await _service.backupAllNotebooks(
+      final records = await _service.backupConfiguredNotebooks(
         onProgress: (message) {
           if (mounted) {
             setState(() => _log.insert(0, message));
@@ -1434,6 +1461,148 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     });
   }
 
+  RenderNode? _selectedNotebookNodeByTitle(String title) {
+    final notebook = _selectedNotebook;
+    if (notebook == null) {
+      return null;
+    }
+    for (final node in notebook.nodes) {
+      if (node.title == title) {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  void _openDemoPage(String title, String status) {
+    final node = _selectedNotebookNodeByTitle(title);
+    if (node == null) {
+      return;
+    }
+    setState(() {
+      _selectedNode = node;
+      _selectedSearchHit = null;
+      _searchPanelOpen = false;
+      _status = status;
+    });
+  }
+
+  void _showDemoAttachmentGallery() {
+    _openDemoPage(
+      'Preview Gallery',
+      'Demo: preview gallery selected. Attachment cards show inline previews and local summaries.',
+    );
+  }
+
+  void _showDemoBrowsePage() {
+    _openDemoPage(
+      'qPCR Cytokine Panel',
+      'Demo: qPCR page selected. Use the Pages pane or tab to browse the rest of the notebook.',
+    );
+  }
+
+  Future<void> _tryDemoSearch() async {
+    final showcaseNode =
+        _selectedNotebookNodeByTitle('AI-Assisted Search Showcase') ??
+        _selectedNode;
+    setState(() {
+      _selectedNode = showcaseNode;
+      _selectedSearchHit = null;
+      _searchController.text = 'zebrafish cytokine attachment previews';
+      _searchScope = NotebookSearchScope.all;
+      _searchExactPhrase = false;
+      _searchVerifiedOnly = false;
+      _searchPanelOpen = true;
+      _status = 'Demo: running local fallback search on the readable copy...';
+    });
+    await _runSearch();
+  }
+
+  Set<String> get _visibleNotebookNbids {
+    return {
+      for (final notebook in _notebooks)
+        if (notebook.nbid.trim().isNotEmpty) notebook.nbid.trim(),
+    };
+  }
+
+  Set<String> get _effectiveSelectedNotebookNbids {
+    final visible = _visibleNotebookNbids;
+    if (_selectedNotebookNbids == null) {
+      return visible;
+    }
+    return _selectedNotebookNbids!
+        .where((nbid) => visible.contains(nbid))
+        .toSet();
+  }
+
+  String get _backupButtonLabel {
+    if (_notebooks.isEmpty) {
+      return 'Check & Back Up Notebooks';
+    }
+    final selectedCount = _effectiveSelectedNotebookNbids.length;
+    if (selectedCount == 0) {
+      return 'Select Notebooks to Back Up';
+    }
+    if (_selectedNotebookNbids == null || selectedCount == _notebooks.length) {
+      return 'Check & Back Up Notebooks';
+    }
+    return 'Check & Back Up $selectedCount Selected';
+  }
+
+  Future<void> _updateNotebookBackupSelection(
+    Set<String>? selectedNbids,
+  ) async {
+    final normalized = selectedNbids == null
+        ? null
+        : {
+            for (final nbid in selectedNbids)
+              if (nbid.trim().isNotEmpty) nbid.trim(),
+          };
+    setState(() {
+      _selectedNotebookNbids = normalized;
+      _status = _notebookSelectionStatus(normalized);
+    });
+    if (_isDemoSession) {
+      return;
+    }
+    try {
+      final settings = await _service.loadBackupSettings();
+      final selectedList = normalized == null
+          ? null
+          : (normalized.toList()..sort());
+      await _service.saveBackupSettings(
+        settings.copyWith(
+          selectedNotebookNbids: selectedList,
+          backupAllNotebooks: normalized == null,
+        ),
+      );
+      if (mounted) {
+        await _refreshPreflight();
+      }
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _status = 'Notebook selection could not be saved: $error';
+      });
+    }
+  }
+
+  String _notebookSelectionStatus(Set<String>? selectedNbids) {
+    if (_notebooks.isEmpty) {
+      return 'No notebooks are available for backup selection.';
+    }
+    if (selectedNbids == null) {
+      return 'Notebook selection: all ${_notebooks.length} visible notebooks will be backed up.';
+    }
+    final selectedCount = _effectiveSelectedNotebookNbids.length;
+    if (selectedCount == 0) {
+      return 'Notebook selection: no notebooks selected. Select at least one notebook before backup.';
+    }
+    return 'Notebook selection: $selectedCount of ${_notebooks.length} visible notebooks will be backed up.';
+  }
+
   Future<void> _showScheduleDialog() async {
     final updated = await showDialog<BackupSettings>(
       context: context,
@@ -1441,6 +1610,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
         initial: BackupSettings(
           schedule: _schedule,
           backupRootPath: _backupRootPath,
+          selectedNotebookNbids: _selectedNotebookNbids?.toList(),
         ),
       ),
     );
@@ -1451,6 +1621,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       setState(() {
         _schedule = updated.schedule;
         _backupRootPath = updated.backupRootPath;
+        _selectedNotebookNbids = updated.selectedNotebookNbids?.toSet();
         _status = updated.schedule.enabled
             ? 'Demo schedule preview updated. Real backup settings were not changed.'
             : 'Demo schedule preview disabled. Real backup settings were not changed.';
@@ -1465,6 +1636,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     setState(() {
       _schedule = updated.schedule;
       _backupRootPath = updated.backupRootPath;
+      _selectedNotebookNbids = updated.selectedNotebookNbids?.toSet();
       _status = updated.schedule.enabled
           ? 'Auto backup while app is open scheduled.'
           : 'Auto backup while app is open disabled.';
@@ -1494,10 +1666,48 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     setState(() {
       _openAiSearchReady = updated.hasApiKey;
       _status = updated.hasApiKey
-          ? 'OpenAI notebook search key saved locally.'
-          : 'OpenAI notebook search key removed.';
+          ? 'AI search key saved locally.'
+          : 'AI search key removed.';
     });
     await _refreshPreflight();
+  }
+
+  Future<void> _showHelpDialog() async {
+    if (!mounted) {
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (context) => _HelpDialog(
+        service: HelpSearchService(_service),
+        onOpenDocumentation: _openDocumentationSite,
+      ),
+    );
+  }
+
+  Future<void> _openDocumentationSite() async {
+    final url = HelpSearchService.documentationHome;
+    try {
+      if (Platform.isMacOS) {
+        await Process.run('open', [url]);
+      } else if (Platform.isWindows) {
+        await Process.run('cmd', ['/c', 'start', '', url]);
+      } else {
+        await Process.run('xdg-open', [url]);
+      }
+      if (mounted) {
+        setState(() => _status = 'Opened BenchVault documentation.');
+      }
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      await Clipboard.setData(ClipboardData(text: url));
+      setState(
+        () => _status =
+            'Could not open the documentation site, so the link was copied.',
+      );
+    }
   }
 
   void _rescheduleAutomaticBackup() {
@@ -1579,7 +1789,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                 ),
               ),
               IconButton(
-                tooltip: 'OpenAI search settings',
+                tooltip: 'AI-assisted search settings',
                 onPressed: _busy || _setupBusy || _searchBusy
                     ? null
                     : _showSearchSettingsDialog,
@@ -1588,6 +1798,11 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                       ? Icons.manage_search
                       : Icons.manage_search_outlined,
                 ),
+              ),
+              IconButton(
+                tooltip: 'BenchVault help',
+                onPressed: _busy || _setupBusy ? null : _showHelpDialog,
+                icon: const Icon(Icons.help_outline),
               ),
               IconButton(
                 tooltip: 'Refresh local backups',
@@ -1610,7 +1825,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.archive_outlined),
-                  label: const Text('Check & Back Up Notebooks'),
+                  label: Text(_backupButtonLabel),
                 ),
               ),
               IconButton(
@@ -1677,10 +1892,17 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                       auditBusy: _auditBusy,
                       onDetails: _showBackupHealthDetails,
                       onRefresh: () => unawaited(_refreshPreflight()),
+                      onChooseBackupFolder: _showScheduleDialog,
                       onExportAudit: _selectedBackup == null
                           ? null
                           : _exportAuditSummary,
                     ),
+                    if (_isDemoSession && (_setupStatus?.isReady ?? false))
+                      _DemoTourBar(
+                        onPreviewAttachments: _showDemoAttachmentGallery,
+                        onBrowsePages: _showDemoBrowsePage,
+                        onTrySearch: () => unawaited(_tryDemoSearch()),
+                      ),
                     if ((_setupStatus?.isReady ?? false) &&
                         (_searchPanelOpen ||
                             _searchResult != null ||
@@ -1690,6 +1912,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                         result: _searchResult,
                         busy: _searchBusy,
                         openAiReady: _openAiSearchReady,
+                        demoMode: _isDemoSession,
                         scope: _searchScope,
                         exactPhrase: _searchExactPhrase,
                         verifiedOnly: _searchVerifiedOnly,
@@ -1719,6 +1942,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                             return _NarrowLayout(
                               service: _service,
                               notebooks: _notebooks,
+                              selectedNotebookNbids: _selectedNotebookNbids,
                               backups: _backups,
                               latestRun: _latestRun,
                               selectedBackup: _selectedBackup,
@@ -1729,6 +1953,8 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                               allowUnverifiedCopy: _allowUnverifiedCopy,
                               log: _log,
                               onSelectBackup: _selectBackup,
+                              onNotebookSelectionChanged:
+                                  _updateNotebookBackupSelection,
                               onSelectNode: (node) =>
                                   setState(() => _selectedNode = node),
                               onDownloadAttachment: _downloadAttachment,
@@ -1750,6 +1976,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                           return _WideLayout(
                             service: _service,
                             notebooks: _notebooks,
+                            selectedNotebookNbids: _selectedNotebookNbids,
                             backups: _backups,
                             latestRun: _latestRun,
                             selectedBackup: _selectedBackup,
@@ -1760,6 +1987,8 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                             allowUnverifiedCopy: _allowUnverifiedCopy,
                             log: _log,
                             onSelectBackup: _selectBackup,
+                            onNotebookSelectionChanged:
+                                _updateNotebookBackupSelection,
                             onSelectNode: (node) =>
                                 setState(() => _selectedNode = node),
                             onDownloadAttachment: _downloadAttachment,
@@ -1919,8 +2148,126 @@ int get _demoInitialTabIndex {
   return switch (Platform.environment['BENCHVAULT_DEMO_TAB']) {
     'pages' => 1,
     'viewer' => 2,
-    _ => 0,
+    _ => 2,
   };
+}
+
+bool _isDemoShowcaseSearchQuery(String query) {
+  final normalized = _normalizeDemoSearchQuery(query);
+  final showcase = _normalizeDemoSearchQuery(demoShowcaseSearchQuery);
+  return normalized == showcase ||
+      (normalized.contains('preview') &&
+          normalized.contains('certification') &&
+          normalized.contains('qpcr')) ||
+      (normalized.contains('benchvault') &&
+          normalized.contains('search') &&
+          normalized.contains('preview'));
+}
+
+String _normalizeDemoSearchQuery(String value) {
+  return value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
+}
+
+class _DemoTourBar extends StatelessWidget {
+  const _DemoTourBar({
+    required this.onPreviewAttachments,
+    required this.onBrowsePages,
+    required this.onTrySearch,
+  });
+
+  final VoidCallback onPreviewAttachments;
+  final VoidCallback onBrowsePages;
+  final VoidCallback onTrySearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final summary = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: _nihBlueLightest,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: colors.primary.withValues(alpha: 0.16),
+                  ),
+                ),
+                child: Icon(Icons.explore_outlined, color: colors.primary),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Demo backup is open', style: textTheme.labelLarge),
+                    Text(
+                      'Browse pages, preview attachments, or try search on the readable copy.',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+          final actions = Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: onPreviewAttachments,
+                icon: const Icon(Icons.preview_outlined),
+                label: const Text('Preview Attachments'),
+              ),
+              OutlinedButton.icon(
+                onPressed: onBrowsePages,
+                icon: const Icon(Icons.account_tree_outlined),
+                label: const Text('Browse Pages'),
+              ),
+              FilledButton.icon(
+                onPressed: onTrySearch,
+                icon: const Icon(Icons.manage_search),
+                label: const Text('Try Search'),
+              ),
+            ],
+          );
+          if (constraints.maxWidth < 760) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                summary,
+                const SizedBox(height: 10),
+                Align(alignment: Alignment.centerLeft, child: actions),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: summary),
+              const SizedBox(width: 12),
+              actions,
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _BackupHealthStrip extends StatelessWidget {
@@ -1937,6 +2284,7 @@ class _BackupHealthStrip extends StatelessWidget {
     required this.auditBusy,
     required this.onDetails,
     required this.onRefresh,
+    required this.onChooseBackupFolder,
     required this.onExportAudit,
   });
 
@@ -1952,6 +2300,7 @@ class _BackupHealthStrip extends StatelessWidget {
   final bool auditBusy;
   final VoidCallback onDetails;
   final VoidCallback onRefresh;
+  final VoidCallback onChooseBackupFolder;
   final VoidCallback? onExportAudit;
 
   @override
@@ -1961,6 +2310,9 @@ class _BackupHealthStrip extends StatelessWidget {
     final blockers = preflight?.blockingChecks.toList() ?? const [];
     final warnings = preflight?.warningChecks.toList() ?? const [];
     final failedOutcomes = latestRun?.failedOutcomes ?? const [];
+    final backupFolderBlocked = blockers.any(
+      (check) => check.id == 'backup_folder',
+    );
     final ownerSkipCount = failedOutcomes
         .where((outcome) => outcome.category == BackupFailureCategory.notOwner)
         .length;
@@ -1978,7 +2330,7 @@ class _BackupHealthStrip extends StatelessWidget {
       icon = Icons.manage_accounts_outlined;
       title = 'Setup needed';
       message =
-          'Connect a LabArchives GOV owner account to list visible notebooks.';
+          'Connect a LabArchives owner account to list visible notebooks.';
       tone = _nihWarning;
       strong = true;
     } else if (integrity?.needsWarning == true) {
@@ -2089,6 +2441,14 @@ class _BackupHealthStrip extends StatelessWidget {
                       onPressed: busy || preflightBusy ? null : onRefresh,
                       icon: const Icon(Icons.refresh_outlined),
                     ),
+                    if (backupFolderBlocked)
+                      OutlinedButton.icon(
+                        onPressed: busy || preflightBusy
+                            ? null
+                            : onChooseBackupFolder,
+                        icon: const Icon(Icons.folder_special_outlined),
+                        label: const Text('Choose Folder'),
+                      ),
                     OutlinedButton.icon(
                       onPressed: onDetails,
                       icon: const Icon(Icons.fact_check_outlined),
@@ -2392,7 +2752,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
     setState(() {
       if (step == 0) {
         _emailError = _email.text.trim().isEmpty
-            ? 'Enter the LabArchives GOV email.'
+            ? 'Enter the LabArchives email.'
             : null;
         _accessIdError = _accessId.text.trim().isEmpty
             ? 'Enter the access ID.'
@@ -2411,7 +2771,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
       }
       if (step == 2) {
         _openAiKeyError = _openAiEnabled && _openAiKey.text.trim().isEmpty
-            ? 'Enter an OpenAI API key or turn off OpenAI search.'
+            ? 'Enter an AI API key or turn off AI-assisted search.'
             : null;
         valid = _openAiKeyError == null;
       }
@@ -2558,7 +2918,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
           icon: Icons.lock_person_outlined,
           title: 'Authorize read-only backup access',
           detail:
-              'Use a LabArchives GOV owner account. BenchVault only calls login, user-access lookup, and full-size notebook-backup endpoints.',
+              'Use a LabArchives owner account. BenchVault only calls login, user-access lookup, and full-size notebook-backup endpoints.',
         ),
         const SizedBox(height: 16),
         TextField(
@@ -2569,7 +2929,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
           textInputAction: TextInputAction.next,
           onChanged: (_) => setState(() => _emailError = null),
           decoration: InputDecoration(
-            labelText: 'LabArchives GOV email',
+            labelText: 'LabArchives email',
             prefixIcon: const Icon(Icons.alternate_email),
             errorText: _emailError,
           ),
@@ -2658,12 +3018,12 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
         const _SetupStepTitle(
           icon: Icons.manage_search_outlined,
           title: 'Set up notebook search',
-          detail: 'Local search works offline. OpenAI search is optional.',
+          detail: 'Local search works offline. AI-assisted search is optional.',
         ),
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Enable OpenAI notebook search'),
+          title: const Text('Enable AI-assisted notebook search'),
           subtitle: const Text(
             'You can leave this off and still use local search.',
           ),
@@ -2687,12 +3047,12 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
             textInputAction: TextInputAction.next,
             onChanged: (_) => setState(() => _openAiKeyError = null),
             decoration: InputDecoration(
-              labelText: 'OpenAI API key',
+              labelText: 'AI API key',
               prefixIcon: const Icon(Icons.psychology_alt_outlined),
               helperText: 'Stored locally; never pushed to GitHub.',
               errorText: _openAiKeyError,
               suffixIcon: IconButton(
-                tooltip: _showOpenAiKey ? 'Hide OpenAI key' : 'Show OpenAI key',
+                tooltip: _showOpenAiKey ? 'Hide AI key' : 'Show AI key',
                 onPressed: widget.busy
                     ? null
                     : () => setState(() => _showOpenAiKey = !_showOpenAiKey),
@@ -2710,7 +3070,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
             enabled: !widget.busy,
             textInputAction: TextInputAction.done,
             decoration: const InputDecoration(
-              labelText: 'OpenAI model',
+              labelText: 'AI model',
               prefixIcon: Icon(Icons.auto_awesome_outlined),
             ),
           ),
@@ -2754,7 +3114,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
         ),
         _SetupReviewItem(
           icon: Icons.manage_search_outlined,
-          title: 'OpenAI search',
+          title: 'AI-assisted search',
           value: _openAiEnabled ? 'Enabled' : 'Disabled',
           detail: _openAiEnabled
               ? 'Model: $openAiModel'
@@ -2763,7 +3123,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
         _SetupReviewItem(
           icon: Icons.lock_outline,
           title: 'LabArchives access',
-          value: 'Read-only GOV access',
+          value: 'Read-only access',
           detail:
               'Uses login, user-access lookup, and full-size notebook-backup endpoints.',
         ),
@@ -2822,7 +3182,7 @@ const _setupSteps = [
   _SetupStepMeta(
     icon: Icons.lock_person_outlined,
     label: 'Authorize',
-    detail: 'Read-only LabArchives GOV access',
+    detail: 'Read-only LabArchives access',
   ),
   _SetupStepMeta(
     icon: Icons.folder_special_outlined,
@@ -2832,7 +3192,7 @@ const _setupSteps = [
   _SetupStepMeta(
     icon: Icons.manage_search_outlined,
     label: 'Search',
-    detail: 'Local search, optional OpenAI',
+    detail: 'Local search, optional AI',
   ),
   _SetupStepMeta(
     icon: Icons.fact_check_outlined,
@@ -2914,7 +3274,7 @@ class _ProductDemoPitchCard extends StatelessWidget {
             const _DemoPitchLine(
               icon: Icons.psychology_alt_outlined,
               text:
-                  'See cited OpenAI search, with local fallback search still available.',
+                  'See AI-assisted search with source references, with local fallback search still available.',
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -2988,7 +3348,7 @@ class _SetupTrustRail extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Protect LabArchives GOV notebooks',
+              'Protect LabArchives notebooks',
               style: textTheme.headlineSmall?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
@@ -3675,6 +4035,7 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
                   weekday: _weekday,
                 ),
                 backupRootPath: _backupRoot.text.trim(),
+                selectedNotebookNbids: widget.initial.selectedNotebookNbids,
               ),
             );
           },
@@ -3731,10 +4092,10 @@ class _SearchSettingsDialogState extends State<_SearchSettingsDialog> {
               obscureText: !_showKey,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'OpenAI API key',
+                labelText: 'AI API key',
                 prefixIcon: const Icon(Icons.psychology_alt_outlined),
                 suffixIcon: IconButton(
-                  tooltip: _showKey ? 'Hide OpenAI key' : 'Show OpenAI key',
+                  tooltip: _showKey ? 'Hide AI key' : 'Show AI key',
                   onPressed: () => setState(() => _showKey = !_showKey),
                   icon: Icon(
                     _showKey
@@ -3749,7 +4110,7 @@ class _SearchSettingsDialogState extends State<_SearchSettingsDialog> {
               controller: _model,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'OpenAI model',
+                labelText: 'AI model',
                 prefixIcon: Icon(Icons.auto_awesome_outlined),
               ),
             ),
@@ -3764,7 +4125,7 @@ class _SearchSettingsDialogState extends State<_SearchSettingsDialog> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Saved locally only. Matching notebook excerpts are sent to OpenAI when OpenAI search runs.',
+                    'Saved locally only. AI-assisted search uses selected matching excerpts and keeps local fallback available.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -3798,12 +4159,227 @@ class _SearchSettingsDialogState extends State<_SearchSettingsDialog> {
   }
 }
 
+class _HelpDialog extends StatefulWidget {
+  const _HelpDialog({required this.service, required this.onOpenDocumentation});
+
+  final HelpSearchService service;
+  final Future<void> Function() onOpenDocumentation;
+
+  @override
+  State<_HelpDialog> createState() => _HelpDialogState();
+}
+
+class _HelpDialogState extends State<_HelpDialog> {
+  final _question = TextEditingController();
+  HelpSearchResult? _result;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _question.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask([String? question]) async {
+    final query = (question ?? _question.text).trim();
+    if (query.isEmpty || _busy) {
+      return;
+    }
+    _question.text = query;
+    setState(() => _busy = true);
+    try {
+      final result = await widget.service.search(query);
+      if (!mounted) {
+        return;
+      }
+      setState(() => _result = result);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final result = _result;
+    return AlertDialog(
+      title: const Text('BenchVault Help'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720, maxHeight: 620),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _question,
+                enabled: !_busy,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _ask(),
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.help_outline),
+                  labelText: 'Ask about BenchVault',
+                  helperText:
+                      'Searches the project docs. Uses AI-assisted help when a key is saved locally.',
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _HelpSuggestionChip(
+                    label: 'Backup folder blocked',
+                    onPressed: _busy
+                        ? null
+                        : () => _ask('Why is my backup folder blocked?'),
+                  ),
+                  _HelpSuggestionChip(
+                    label: 'Select notebooks',
+                    onPressed: _busy
+                        ? null
+                        : () => _ask('How do I select notebooks to back up?'),
+                  ),
+                  _HelpSuggestionChip(
+                    label: 'Certify copy',
+                    onPressed: _busy
+                        ? null
+                        : () => _ask('What does Certify Copy mean?'),
+                  ),
+                  _HelpSuggestionChip(
+                    label: 'Offline viewer',
+                    onPressed: _busy
+                        ? null
+                        : () => _ask('How does the offline viewer work?'),
+                  ),
+                ],
+              ),
+              if (_busy) ...[
+                const SizedBox(height: 14),
+                const LinearProgressIndicator(),
+              ],
+              if (result != null) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Icon(
+                      result.usedOpenAi
+                          ? Icons.auto_awesome
+                          : Icons.manage_search_outlined,
+                      color: colors.primary,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      result.usedOpenAi
+                          ? 'AI-assisted response from project docs'
+                          : 'Local documentation search',
+                      style: textTheme.labelLarge?.copyWith(
+                        color: colors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                if (result.warning != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    result.warning!,
+                    style: textTheme.bodySmall?.copyWith(color: colors.error),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                SelectableText(result.answer),
+                if (result.hits.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text('Sources', style: textTheme.labelLarge),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final hit in result.hits.take(6))
+                        ActionChip(
+                          avatar: const Icon(Icons.description_outlined),
+                          label: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 260),
+                            child: Text(
+                              '${hit.document.title} · ${hit.document.path}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: hit.document.githubUrl),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('GitHub source link copied.'),
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton.icon(
+          onPressed: () => widget.onOpenDocumentation(),
+          icon: const Icon(Icons.open_in_new_outlined),
+          label: const Text('Open Documentation'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+        FilledButton.icon(
+          onPressed: _busy ? null : () => _ask(),
+          icon: _busy
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.manage_search),
+          label: const Text('Ask'),
+        ),
+      ],
+    );
+  }
+}
+
+class _HelpSuggestionChip extends StatelessWidget {
+  const _HelpSuggestionChip({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      avatar: const Icon(Icons.lightbulb_outline, size: 16),
+      label: Text(label),
+      onPressed: onPressed,
+    );
+  }
+}
+
 class _SearchPanel extends StatelessWidget {
   const _SearchPanel({
     required this.controller,
     required this.result,
     required this.busy,
     required this.openAiReady,
+    required this.demoMode,
     required this.scope,
     required this.exactPhrase,
     required this.verifiedOnly,
@@ -3819,6 +4395,7 @@ class _SearchPanel extends StatelessWidget {
   final NotebookSearchResult? result;
   final bool busy;
   final bool openAiReady;
+  final bool demoMode;
   final NotebookSearchScope scope;
   final bool exactPhrase;
   final bool verifiedOnly;
@@ -3874,9 +4451,11 @@ class _SearchPanel extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Tooltip(
-                    message: openAiReady
-                        ? 'OpenAI search is enabled'
-                        : 'Add OpenAI key for OpenAI search',
+                    message: demoMode
+                        ? 'Demo includes an AI-assisted source-reference example; normal demo searches use the local index'
+                        : openAiReady
+                        ? 'AI-assisted search is enabled'
+                        : 'Add AI key for AI-assisted search',
                     child: IconButton.filledTonal(
                       onPressed: busy ? null : onSettings,
                       icon: Icon(
@@ -3905,7 +4484,10 @@ class _SearchPanel extends StatelessWidget {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  _SearchModeBadge(openAiReady: openAiReady),
+                  _SearchModeBadge(
+                    openAiReady: openAiReady,
+                    demoMode: demoMode,
+                  ),
                   SegmentedButton<NotebookSearchScope>(
                     segments: const [
                       ButtonSegment(
@@ -3967,7 +4549,7 @@ class _SearchPanel extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       searchResult.usedOpenAi
-                          ? 'OpenAI answer with citations'
+                          ? 'AI-assisted response from selected excerpts'
                           : isFallback
                           ? 'Local search fallback'
                           : 'Local search results',
@@ -4004,7 +4586,7 @@ class _SearchPanel extends StatelessWidget {
                 if (searchResult.usedOpenAi) ...[
                   const SizedBox(height: 5),
                   Text(
-                    'Verify OpenAI answers in the cited backup records before relying on them.',
+                    'Verify the referenced backup records before relying on the response.',
                     style: textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -4046,9 +4628,10 @@ class _SearchPanel extends StatelessWidget {
 }
 
 class _SearchModeBadge extends StatelessWidget {
-  const _SearchModeBadge({required this.openAiReady});
+  const _SearchModeBadge({required this.openAiReady, required this.demoMode});
 
   final bool openAiReady;
+  final bool demoMode;
 
   @override
   Widget build(BuildContext context) {
@@ -4072,7 +4655,11 @@ class _SearchModeBadge extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              openAiReady ? 'OpenAI: sends selected excerpts' : 'Local search',
+              demoMode
+                  ? 'Demo search'
+                  : openAiReady
+                  ? 'AI: uses selected excerpts'
+                  : 'Local search',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: color,
                 fontWeight: FontWeight.w700,
@@ -4089,6 +4676,7 @@ class _WideLayout extends StatelessWidget {
   const _WideLayout({
     required this.service,
     required this.notebooks,
+    required this.selectedNotebookNbids,
     required this.backups,
     required this.latestRun,
     required this.selectedBackup,
@@ -4099,6 +4687,7 @@ class _WideLayout extends StatelessWidget {
     required this.allowUnverifiedCopy,
     required this.log,
     required this.onSelectBackup,
+    required this.onNotebookSelectionChanged,
     required this.onSelectNode,
     required this.onDownloadAttachment,
     required this.onReviewIntegrity,
@@ -4108,6 +4697,7 @@ class _WideLayout extends StatelessWidget {
 
   final BackupService service;
   final List<NotebookSummary> notebooks;
+  final Set<String>? selectedNotebookNbids;
   final List<BackupRecord> backups;
   final BackupRunManifest? latestRun;
   final BackupRecord? selectedBackup;
@@ -4118,6 +4708,7 @@ class _WideLayout extends StatelessWidget {
   final bool allowUnverifiedCopy;
   final List<String> log;
   final ValueChanged<BackupRecord> onSelectBackup;
+  final ValueChanged<Set<String>?> onNotebookSelectionChanged;
   final ValueChanged<RenderNode> onSelectNode;
   final ValueChanged<RenderPart> onDownloadAttachment;
   final VoidCallback onReviewIntegrity;
@@ -4137,10 +4728,12 @@ class _WideLayout extends StatelessWidget {
               child: _WorkspacePane(
                 child: _BackupList(
                   notebooks: notebooks,
+                  selectedNotebookNbids: selectedNotebookNbids,
                   backups: backups,
                   latestRun: latestRun,
                   selected: selectedBackup,
                   onSelect: onSelectBackup,
+                  onNotebookSelectionChanged: onNotebookSelectionChanged,
                   onRetryRunFailures: onRetryRunFailures,
                   log: log,
                 ),
@@ -4205,6 +4798,7 @@ class _NarrowLayout extends StatelessWidget {
   const _NarrowLayout({
     required this.service,
     required this.notebooks,
+    required this.selectedNotebookNbids,
     required this.backups,
     required this.latestRun,
     required this.selectedBackup,
@@ -4215,6 +4809,7 @@ class _NarrowLayout extends StatelessWidget {
     required this.allowUnverifiedCopy,
     required this.log,
     required this.onSelectBackup,
+    required this.onNotebookSelectionChanged,
     required this.onSelectNode,
     required this.onDownloadAttachment,
     required this.onReviewIntegrity,
@@ -4225,6 +4820,7 @@ class _NarrowLayout extends StatelessWidget {
 
   final BackupService service;
   final List<NotebookSummary> notebooks;
+  final Set<String>? selectedNotebookNbids;
   final List<BackupRecord> backups;
   final BackupRunManifest? latestRun;
   final BackupRecord? selectedBackup;
@@ -4235,6 +4831,7 @@ class _NarrowLayout extends StatelessWidget {
   final bool allowUnverifiedCopy;
   final List<String> log;
   final ValueChanged<BackupRecord> onSelectBackup;
+  final ValueChanged<Set<String>?> onNotebookSelectionChanged;
   final ValueChanged<RenderNode> onSelectNode;
   final ValueChanged<RenderPart> onDownloadAttachment;
   final VoidCallback onReviewIntegrity;
@@ -4261,10 +4858,12 @@ class _NarrowLayout extends StatelessWidget {
               children: [
                 _BackupList(
                   notebooks: notebooks,
+                  selectedNotebookNbids: selectedNotebookNbids,
                   backups: backups,
                   latestRun: latestRun,
                   selected: selectedBackup,
                   onSelect: onSelectBackup,
+                  onNotebookSelectionChanged: onNotebookSelectionChanged,
                   onRetryRunFailures: onRetryRunFailures,
                   log: log,
                 ),
@@ -4297,19 +4896,23 @@ class _NarrowLayout extends StatelessWidget {
 class _BackupList extends StatelessWidget {
   const _BackupList({
     required this.notebooks,
+    required this.selectedNotebookNbids,
     required this.backups,
     required this.latestRun,
     required this.selected,
     required this.onSelect,
+    required this.onNotebookSelectionChanged,
     required this.onRetryRunFailures,
     required this.log,
   });
 
   final List<NotebookSummary> notebooks;
+  final Set<String>? selectedNotebookNbids;
   final List<BackupRecord> backups;
   final BackupRunManifest? latestRun;
   final BackupRecord? selected;
   final ValueChanged<BackupRecord> onSelect;
+  final ValueChanged<Set<String>?> onNotebookSelectionChanged;
   final VoidCallback? onRetryRunFailures;
   final List<String> log;
 
@@ -4320,6 +4923,15 @@ class _BackupList extends StatelessWidget {
       backups: backups,
       latestRun: latestRun,
     );
+    final visibleNotebookIds = {
+      for (final notebook in notebooks)
+        if (notebook.nbid.trim().isNotEmpty) notebook.nbid.trim(),
+    };
+    final effectiveSelectedIds = selectedNotebookNbids == null
+        ? visibleNotebookIds
+        : selectedNotebookNbids!
+              .where((nbid) => visibleNotebookIds.contains(nbid))
+              .toSet();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -4348,11 +4960,43 @@ class _BackupList extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                     ],
+                    if (notebooks.isNotEmpty) ...[
+                      _NotebookSelectionControls(
+                        selectedCount: effectiveSelectedIds.length,
+                        totalCount: notebooks.length,
+                        onSelectAll: () => onNotebookSelectionChanged(null),
+                        onSelectNone: () =>
+                            onNotebookSelectionChanged(<String>{}),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     if (notebookStatuses.isNotEmpty) ...[
                       const _BackupSectionLabel('Notebook Protection'),
                       for (final status in notebookStatuses) ...[
                         _NotebookBackupStatusCard(
                           status: status,
+                          includedInBackups: status.notebookNbid == null
+                              ? null
+                              : effectiveSelectedIds.contains(
+                                  status.notebookNbid,
+                                ),
+                          onIncludedChanged: status.notebookNbid == null
+                              ? null
+                              : (included) {
+                                  final updated = <String>{
+                                    ...effectiveSelectedIds,
+                                  };
+                                  if (included) {
+                                    updated.add(status.notebookNbid!);
+                                  } else {
+                                    updated.remove(status.notebookNbid);
+                                  }
+                                  onNotebookSelectionChanged(
+                                    updated.length == visibleNotebookIds.length
+                                        ? null
+                                        : updated,
+                                  );
+                                },
                           selectedRecordId: selected?.id,
                           onSelect: onSelect,
                         ),
@@ -4416,14 +5060,96 @@ class _BackupSectionLabel extends StatelessWidget {
   }
 }
 
+class _NotebookSelectionControls extends StatelessWidget {
+  const _NotebookSelectionControls({
+    required this.selectedCount,
+    required this.totalCount,
+    required this.onSelectAll,
+    required this.onSelectNone,
+  });
+
+  final int selectedCount;
+  final int totalCount;
+  final VoidCallback onSelectAll;
+  final VoidCallback onSelectNone;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final noneSelected = selectedCount == 0;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: noneSelected
+            ? colors.errorContainer.withValues(alpha: 0.22)
+            : _nihBlueLightest.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: noneSelected
+              ? colors.error.withValues(alpha: 0.28)
+              : colors.primary.withValues(alpha: 0.14),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  noneSelected
+                      ? Icons.report_problem_outlined
+                      : Icons.playlist_add_check_outlined,
+                  color: noneSelected ? colors.error : colors.primary,
+                  size: 19,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$selectedCount of $totalCount selected for next backup',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: noneSelected ? colors.error : _nihBlueDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: selectedCount == totalCount ? null : onSelectAll,
+                  icon: const Icon(Icons.done_all_outlined),
+                  label: const Text('Select All'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: noneSelected ? null : onSelectNone,
+                  icon: const Icon(Icons.remove_done_outlined),
+                  label: const Text('Select None'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _NotebookBackupStatusCard extends StatelessWidget {
   const _NotebookBackupStatusCard({
     required this.status,
+    required this.includedInBackups,
+    required this.onIncludedChanged,
     required this.selectedRecordId,
     required this.onSelect,
   });
 
   final _NotebookBackupStatus status;
+  final bool? includedInBackups;
+  final ValueChanged<bool>? onIncludedChanged;
   final String? selectedRecordId;
   final ValueChanged<BackupRecord> onSelect;
 
@@ -4459,6 +5185,20 @@ class _NotebookBackupStatusCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (includedInBackups != null) ...[
+                    SizedBox.square(
+                      dimension: 24,
+                      child: Checkbox(
+                        value: includedInBackups,
+                        onChanged: (value) {
+                          if (value != null) {
+                            onIncludedChanged?.call(value);
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
                   Icon(_notebookStatusIcon(status), color: tone, size: 19),
                   const SizedBox(width: 8),
                   Expanded(
@@ -4486,6 +5226,13 @@ class _NotebookBackupStatusCard extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   _StatusPill(label: status.statusLabel, color: tone),
+                  if (includedInBackups != null)
+                    _StatusPill(
+                      label: includedInBackups!
+                          ? 'Selected for backup'
+                          : 'Skipped by selection',
+                      color: includedInBackups! ? colors.primary : _nihWarning,
+                    ),
                   if (status.backupCount > 0)
                     _StatusPill(
                       label:
@@ -4571,12 +5318,14 @@ class _BackupRecordTile extends StatelessWidget {
 class _NotebookBackupStatus {
   const _NotebookBackupStatus({
     required this.notebookName,
+    this.notebookNbid,
     required this.backupCount,
     this.latestRecord,
     this.latestOutcome,
   });
 
   final String notebookName;
+  final String? notebookNbid;
   final int backupCount;
   final BackupRecord? latestRecord;
   final BackupNotebookOutcome? latestOutcome;
@@ -4620,24 +5369,31 @@ List<_NotebookBackupStatus> _buildNotebookBackupStatuses({
   required BackupRunManifest? latestRun,
 }) {
   final namesByKey = <String, String>{};
+  final nbidsByKey = <String, String>{};
   final orderedKeys = <String>[];
 
-  void remember(String name) {
+  void remember(String name, {String? nbid}) {
     final clean = name.trim().isEmpty ? 'Notebook' : name.trim();
     final key = _notebookStatusKey(clean);
     if (namesByKey.containsKey(key)) {
+      if (nbid != null && nbid.trim().isNotEmpty) {
+        nbidsByKey[key] = nbid.trim();
+      }
       return;
     }
     namesByKey[key] = clean;
+    if (nbid != null && nbid.trim().isNotEmpty) {
+      nbidsByKey[key] = nbid.trim();
+    }
     orderedKeys.add(key);
   }
 
   for (final notebook in notebooks) {
-    remember(notebook.name);
+    remember(notebook.name, nbid: notebook.nbid);
   }
   for (final outcome
       in latestRun?.outcomes ?? const <BackupNotebookOutcome>[]) {
-    remember(outcome.notebookName);
+    remember(outcome.notebookName, nbid: outcome.notebookNbid);
   }
   for (final backup in backups) {
     remember(backup.notebookName);
@@ -4659,6 +5415,7 @@ List<_NotebookBackupStatus> _buildNotebookBackupStatuses({
     for (final key in orderedKeys)
       _NotebookBackupStatus(
         notebookName: namesByKey[key]!,
+        notebookNbid: nbidsByKey[key],
         backupCount: recordsByKey[key]?.length ?? 0,
         latestRecord: recordsByKey[key]?.first,
         latestOutcome: outcomesByKey[key],
@@ -5074,10 +5831,18 @@ class _NotebookTree extends StatelessWidget {
         text: 'Select a backup to browse pages.',
       );
     }
+    final pageCount = nb.nodes.where((node) => node.isPage).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _PaneHeader(icon: Icons.account_tree_outlined, title: nb.name),
+        _PaneHeader(
+          icon: Icons.account_tree_outlined,
+          title: 'Pages',
+          trailing: _StatusPill(
+            label: '$pageCount page${pageCount == 1 ? '' : 's'}',
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
         Expanded(
           child: ListView(
             children: nb.rootNodes
@@ -5204,6 +5969,8 @@ class _EntryViewer extends StatelessWidget {
     final landingHit = selectedSearchHit?.chunk.nodeId == selected.id
         ? selectedSearchHit
         : null;
+    final attachmentCount = _attachmentCount(selected);
+    final hasAttachmentGuide = attachmentCount > 0;
     final unverified = integrityCheck?.needsWarning == true;
     final blockUnverified = unverified && !allowUnverifiedCopy;
     return Column(
@@ -5238,7 +6005,8 @@ class _EntryViewer extends StatelessWidget {
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-                  itemCount: selected.parts.length + 1,
+                  itemCount:
+                      selected.parts.length + 1 + (hasAttachmentGuide ? 1 : 0),
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     if (index == 0) {
@@ -5246,15 +6014,21 @@ class _EntryViewer extends StatelessWidget {
                         child: _PageOutline(parts: selected.parts),
                       );
                     }
+                    if (hasAttachmentGuide && index == 1) {
+                      return _ViewerContentWidth(
+                        child: _AttachmentPreviewGuide(
+                          attachmentCount: attachmentCount,
+                        ),
+                      );
+                    }
+                    final partIndex = index - 1 - (hasAttachmentGuide ? 1 : 0);
+                    final part = selected.parts[partIndex];
                     return _ViewerContentWidth(
                       child: _EntryPartView(
                         service: service,
                         backup: backup,
-                        part: selected.parts[index - 1],
-                        highlight: _partMatchesSearchHit(
-                          selected.parts[index - 1],
-                          landingHit,
-                        ),
+                        part: part,
+                        highlight: _partMatchesSearchHit(part, landingHit),
                         unverified: unverified && allowUnverifiedCopy,
                         onDownloadAttachment: onDownloadAttachment,
                       ),
@@ -5579,6 +6353,53 @@ class _PageOutline extends StatelessWidget {
   }
 }
 
+class _AttachmentPreviewGuide extends StatelessWidget {
+  const _AttachmentPreviewGuide({required this.attachmentCount});
+
+  final int attachmentCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.tertiary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.tertiary.withValues(alpha: 0.24)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.preview_outlined, color: _nihSuccess, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$attachmentCount attachment preview${attachmentCount == 1 ? '' : 's'} below',
+                    style: textTheme.labelLarge?.copyWith(color: _nihBlueDark),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Each attachment card keeps the original file intact, then shows the safest local preview or summary BenchVault can produce.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PartOutlineChip extends StatelessWidget {
   const _PartOutlineChip({required this.part, required this.index});
 
@@ -5686,6 +6507,20 @@ class _EntryPartView extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               _AttachmentSupportBadge(support: support),
+              const SizedBox(height: 8),
+              Text(
+                'Preview',
+                style: textTheme.labelMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              _AttachmentPreview(
+                service: service,
+                backup: backup,
+                part: part,
+                support: support,
+              ),
               _AttachmentThumbnail(
                 service: service,
                 backup: backup,
@@ -5756,12 +6591,6 @@ class _EntryPartView extends StatelessWidget {
                 const SizedBox(height: 8),
                 SelectableText(part.renderText),
               ],
-              _AttachmentPreview(
-                service: service,
-                backup: backup,
-                part: part,
-                support: support,
-              ),
               if (part.comments.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 _CommentList(comments: part.comments),
@@ -6595,6 +7424,20 @@ Future<String?> _chooseDirectoryPath(
     return selected;
   }
   if (Platform.isMacOS) {
+    try {
+      final selected = await _nativeFolderPickerChannel.invokeMethod<String>(
+        'chooseDirectory',
+        {'initialDirectory': initial, 'prompt': prompt},
+      );
+      final cleanSelected = selected?.trim();
+      return cleanSelected == null || cleanSelected.isEmpty
+          ? null
+          : cleanSelected;
+    } on MissingPluginException {
+      // Older developer builds fall back to AppleScript.
+    } on PlatformException catch (error) {
+      throw UnsupportedError(error.message ?? error.code);
+    }
     final defaultClause = Directory(initial).existsSync()
         ? ' default location POSIX file "${_escapeAppleScript(initial)}"'
         : '';
