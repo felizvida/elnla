@@ -270,4 +270,4 @@ maintainers decide how to use the app responsibly.
   tags, but code signing, notarization, installer packaging, and managed
   distribution are not complete.
 - The local auth helper and synthetic seeder are scripts for development and
-  testing. They are not polished end-user interfaces.
+  testing. They are not end-user interfaces.

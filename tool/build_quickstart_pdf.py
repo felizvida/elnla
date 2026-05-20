@@ -345,7 +345,7 @@ def cover_story(metadata: dict[str, str], st: dict[str, ParagraphStyle]) -> list
     flowables = [
         Spacer(1, 0.14 * inch),
         Paragraph("BENCHVAULT QUICKSTART", st["cover_eyebrow"]),
-        Paragraph("Back up lab notebooks. Read them calmly later.", st["cover_title"]),
+        Paragraph("Back up LabArchives GOV notebooks for offline review.", st["cover_title"]),
         Paragraph(inline_markdown(subtitle), st["cover_subtitle"]),
         HRFlowable(width=1.25 * inch, thickness=1.2, color=NIH_GOLD, hAlign="CENTER"),
         Spacer(1, 0.17 * inch),

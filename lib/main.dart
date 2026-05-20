@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'src/backup_models.dart';
 import 'src/backup_service.dart';
 import 'src/attachment_format_support.dart';
+import 'src/demo_backup.dart';
 import 'src/notebook_search_service.dart';
 import 'src/preflight_models.dart';
 import 'src/search_models.dart';
@@ -335,39 +336,54 @@ class _AppTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        BenchVaultMark(
-          size: 36,
-          backgroundColor: Colors.white.withValues(alpha: 0.12),
-          foregroundColor: Colors.white,
-          accentColor: _nihCoolAccent,
-          borderColor: Colors.white.withValues(alpha: 0.16),
-        ),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'BenchVault',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 36) {
+          return const SizedBox.shrink();
+        }
+        if (constraints.maxWidth < 118) {
+          return const Text(
+            'BenchVault',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          );
+        }
+        return Row(
+          children: [
+            BenchVaultMark(
+              size: 36,
+              backgroundColor: Colors.white.withValues(alpha: 0.12),
+              foregroundColor: Colors.white,
+              accentColor: _nihCoolAccent,
+              borderColor: Colors.white.withValues(alpha: 0.16),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'BenchVault',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (constraints.maxWidth >= 210)
+                    Text(
+                      'Offline notebook backup viewer',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                ],
               ),
-              Text(
-                'Offline notebook backup viewer',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.labelSmall?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.78),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -414,13 +430,18 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
   bool _auditBusy = false;
   bool _certificationBusy = false;
   bool _openedDemoSchedule = false;
+  bool _productDemoActive = false;
+
+  bool get _isDemoSession => _demoMode || _productDemoActive;
 
   @override
   void initState() {
     super.initState();
     _service = BackupService();
     _backupRootPath = _service.defaultBackupRootPath;
-    _loader = _demoMode ? _loadDemo() : _refresh(propagateErrors: true);
+    _loader = _demoMode
+        ? _loadDemo(showSearchShowcase: _demoSearchMode)
+        : _refresh(propagateErrors: true);
   }
 
   @override
@@ -431,8 +452,10 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
   }
 
   Future<void> _refresh({bool propagateErrors = false}) async {
-    if (_demoMode) {
-      await _loadDemo();
+    if (_isDemoSession) {
+      await _loadDemo(
+        showSearchShowcase: _productDemoActive || _demoSearchMode,
+      );
       return;
     }
     try {
@@ -484,29 +507,11 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     }
   }
 
-  Future<void> _loadDemo() async {
-    final notebook = _demoNotebook();
-    final backup = BackupRecord(
-      id: 'demo_20260514_090000Z',
-      notebookName: notebook.name,
-      createdAt: DateTime.utc(2026, 5, 14, 9),
-      archivePath:
-          'notebooks/demo_immunology_notebook/2026/05/14/demo_20260514_090000Z/notebook.7z',
-      renderPath:
-          'notebooks/demo_immunology_notebook/2026/05/14/demo_20260514_090000Z/render_notebook.json',
-      pageCount: notebook.nodes.where((node) => node.isPage).length,
-      contentVerification: const BackupContentVerification(
-        archiveBytes: 212209,
-        expectedOriginalAttachmentCount: 15,
-        verifiedOriginalAttachmentCount: 15,
-        expectedOriginalAttachmentBytes: 2591,
-        verifiedOriginalAttachmentBytes: 2591,
-        manifestPath:
-            'notebooks/demo_immunology_notebook/2026/05/14/demo_20260514_090000Z/original_files_manifest.json',
-        missingOriginals: [],
-        sizeMismatches: [],
-      ),
-    );
+  Future<void> _loadDemo({bool showSearchShowcase = false}) async {
+    final demo = await loadBenchVaultProductDemo(_service);
+    final notebook = demo.notebook;
+    final backup = demo.backup;
+    final searchShowcase = showSearchShowcase || _demoSearchMode;
     setState(() {
       _setupStatus = const LocalSetupStatus(
         hasCredentials: true,
@@ -520,116 +525,39 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
         minutesAfterMidnight: 7 * 60 + 30,
         weekday: DateTime.monday,
       );
-      _backupRootPath = 'BenchVault_Backups';
-      _notebooks = const [
+      _backupRootPath = 'BenchVault_Demo_Backups';
+      _notebooks = [
         NotebookSummary(
-          name: 'Demo Immunology Notebook',
-          nbid: 'demo',
+          name: demoNotebookName,
+          nbid: 'demo-nichd-molecular-biology',
           isDefault: true,
         ),
       ];
       _backups = [backup];
-      _latestRun = BackupRunManifest(
-        id: 'demo_20260514_090000Z',
-        createdAt: DateTime.utc(2026, 5, 14, 9),
-        completedAt: DateTime.utc(2026, 5, 14, 9, 4),
-        totalNotebookCount: 1,
-        records: [backup],
-        outcomes: const [
-          BackupNotebookOutcome(
-            notebookName: 'Demo Immunology Notebook',
-            status: BackupOutcomeStatus.success,
-            category: BackupFailureCategory.none,
-            message: 'Backed up successfully.',
-            backupRecordId: 'demo_20260514_090000Z',
-            pageCount: 2,
-            archiveBytes: 212209,
-            verifiedOriginalAttachmentCount: 15,
-            expectedOriginalAttachmentCount: 15,
-          ),
-        ],
-        log: const [
-          'Finished Demo Immunology Notebook',
-          'Verifying full-size originals for Demo Immunology Notebook',
-          'Indexing Demo Immunology Notebook',
-          'Extracting Demo Immunology Notebook',
-        ],
-      );
+      _latestRun = demo.latestRun;
       _selectedBackup = backup;
       _selectedNotebook = notebook;
-      _selectedNode = _demoSearchMode
-          ? notebook.nodes.firstWhere(
-              (node) => node.title == 'Mixed file attachments',
-              orElse: () => notebook.firstPage!,
-            )
+      _selectedNode = searchShowcase
+          ? demo.nodeByTitle('Preview Gallery')
           : notebook.firstPage;
       _selectedSearchHit = null;
-      _integrityCheck = BackupIntegrityCheck(
-        backupId: 'demo_20260514_090000Z',
-        checkedAt: DateTime.utc(2026, 5, 14, 9),
-        hasManifest: true,
-        hasLocalSeal: true,
-        manifestPath:
-            'notebooks/demo_immunology_notebook/2026/05/14/demo_20260514_090000Z/integrity_manifest.json',
-        manifestSha256:
-            'b6bf6bc81f2ce08a9a3ffca9f9f8e71560dfadfa2d9d7098972f9fd6a9b6c85a',
-        sealedManifestSha256:
-            'b6bf6bc81f2ce08a9a3ffca9f9f8e71560dfadfa2d9d7098972f9fd6a9b6c85a',
-        checkedFileCount: 26,
-        checkedBytes: 218906,
-      );
-      _preflightReport = BackupPreflightReport(
-        generatedAt: DateTime.utc(2026, 5, 14, 9),
-        checks: const [
-          PreflightCheck(
-            id: 'credentials',
-            title: 'LabArchives authorization',
-            detail: 'Demo credentials and UID are present.',
-            status: PreflightStatus.pass,
-          ),
-          PreflightCheck(
-            id: 'notebook_index',
-            title: 'Notebook list',
-            detail: '1 demo notebook available for backup attempts.',
-            status: PreflightStatus.pass,
-          ),
-          PreflightCheck(
-            id: 'backup_folder',
-            title: 'Backup folder',
-            detail: 'Demo backup folder is writable.',
-            status: PreflightStatus.pass,
-          ),
-          PreflightCheck(
-            id: 'archive_extractor',
-            title: 'Archive extraction',
-            detail: 'Demo extractor available.',
-            status: PreflightStatus.pass,
-          ),
-          PreflightCheck(
-            id: 'read_only_contract',
-            title: 'Read-only LabArchives contract',
-            detail: 'Production write endpoints are not allowlisted.',
-            status: PreflightStatus.pass,
-          ),
-        ],
-      );
-      _openAiSearchReady = _demoSearchMode;
-      _searchPanelOpen = _demoSearchMode;
+      _integrityCheck = demo.integrityCheck;
+      _preflightReport = demo.preflightReport;
+      _openAiSearchReady = searchShowcase;
+      _searchPanelOpen = searchShowcase;
       _allowUnverifiedCopy = false;
-      if (_demoSearchMode) {
-        _searchController.text =
-            'Which backed-up records contain qPCR results and original files?';
-        _searchResult = _demoOpenAiSearchResult();
+      if (searchShowcase) {
+        _searchController.text = demo.searchResult.query;
+        _searchResult = demo.searchResult;
+      } else {
+        _searchResult = null;
       }
       _log
         ..clear()
-        ..addAll([
-          'Finished Demo Immunology Notebook',
-          'Verifying full-size originals for Demo Immunology Notebook',
-          'Indexing Demo Immunology Notebook',
-          'Extracting Demo Immunology Notebook',
-        ]);
-      _status = 'Demo mode: full-size original backup verified.';
+        ..addAll(demo.log);
+      _status = searchShowcase
+          ? 'Demo tour: preview gallery, Certify Copy, and OpenAI search are ready.'
+          : 'Demo mode: full-size original backup verified.';
       _rescheduleAutomaticBackup();
     });
     if (_demoScheduleMode && !_openedDemoSchedule) {
@@ -643,7 +571,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
   }
 
   Future<BackupPreflightReport?> _refreshPreflight() async {
-    if (_demoMode) {
+    if (_isDemoSession) {
       return _preflightReport;
     }
     setState(() => _preflightBusy = true);
@@ -1131,6 +1059,17 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       _status = 'Searching backed-up notebooks...';
     });
     try {
+      if (_isDemoSession && _openAiSearchReady) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _searchResult = demoOpenAiSearchResult(query: query);
+          _status = 'Demo OpenAI search complete with citations.';
+        });
+        return;
+      }
       final result = await NotebookSearchService(_service).search(
         query,
         filters: NotebookSearchFilters(
@@ -1183,6 +1122,32 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
             },
           );
         });
+      }
+      return;
+    }
+    if (_isDemoSession) {
+      setState(() {
+        _busy = true;
+        _preflightBusy = true;
+        _status = automatic
+            ? 'Demo auto backup: refreshing the verified demo copy...'
+            : 'Demo backup: refreshing the verified demo copy...';
+      });
+      try {
+        await _loadDemo(showSearchShowcase: true);
+        if (mounted) {
+          setState(() {
+            _status =
+                'Demo backup complete: originals verified, integrity sealed, and search indexed.';
+          });
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _busy = false;
+            _preflightBusy = false;
+          });
+        }
       }
       return;
     }
@@ -1444,6 +1409,17 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     }
   }
 
+  void _openProductDemo() {
+    if (_busy || _setupBusy) {
+      return;
+    }
+    setState(() {
+      _productDemoActive = true;
+      _status = 'Opening demo backup tour...';
+      _loader = _loadDemo(showSearchShowcase: true);
+    });
+  }
+
   Future<void> _showScheduleDialog() async {
     final updated = await showDialog<BackupSettings>(
       context: context,
@@ -1549,6 +1525,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                     ? null
                     : () {
                         setState(() {
+                          _productDemoActive = false;
                           _setupStatus = const LocalSetupStatus(
                             hasCredentials: false,
                             hasUserAccess: false,
@@ -1635,13 +1612,17 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                   error: snapshot.error!,
                   onRetry: () {
                     setState(() {
-                      _loader = _demoMode
-                          ? _loadDemo()
+                      _loader = _isDemoSession
+                          ? _loadDemo(
+                              showSearchShowcase:
+                                  _productDemoActive || _demoSearchMode,
+                            )
                           : _refresh(propagateErrors: true);
                     });
                   },
                   onOpenSetup: () {
                     setState(() {
+                      _productDemoActive = false;
                       _loader = Future<void>.value();
                       _setupStatus = const LocalSetupStatus(
                         hasCredentials: false,
@@ -1706,6 +1687,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                               initialBackupRootPath: _backupRootPath,
                               onConnectBrowser: _connectWithBrowser,
                               onConnectAuthCode: _connectWithAuthCode,
+                              onOpenDemo: _openProductDemo,
                             );
                           }
                           if (constraints.maxWidth < 840) {
@@ -1735,6 +1717,9 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                               onRetryRunFailures: _busy || _setupBusy
                                   ? null
                                   : _retryLatestRunFailures,
+                              initialTabIndex: _isDemoSession
+                                  ? _demoInitialTabIndex
+                                  : 0,
                             );
                           }
                           return _WideLayout(
@@ -1911,166 +1896,6 @@ int get _demoInitialTabIndex {
     'viewer' => 2,
     _ => 0,
   };
-}
-
-NotebookSearchResult _demoOpenAiSearchResult() {
-  const query =
-      'Which backed-up records contain qPCR results and original files?';
-  const backupCreatedAt = '2026-05-14T09:00:00.000Z';
-  return NotebookSearchResult(
-    query: query,
-    answer:
-        'The backed-up qPCR evidence is in Demo Immunology Notebook / Assays / qPCR run 001, which records the master-mix workflow, melt-curve review, and delayed IL6 amplification observation [1]. Original file review is in Demo Immunology Notebook / Imaging and Attachments / Mixed file attachments, where the backup includes `qpcr_results.csv`, `amplicon.fasta`, `qc_report.pdf`, and `tiny_signal.png`; the run reports 15 of 15 original attachments verified [2].',
-    hits: [
-      NotebookSearchHit(
-        chunk: NotebookSearchChunk(
-          id: 'demo_20260514_090000Z:2:1',
-          backupId: 'demo_20260514_090000Z',
-          notebookName: 'Demo Immunology Notebook',
-          backupCreatedAt: DateTime.parse(backupCreatedAt),
-          nodeId: 2,
-          pageTitle: 'qPCR run 001',
-          path: 'Assays / qPCR run 001',
-          text:
-              'Protocol: prepare master mix on ice, load 96-well plate, and review melt curves. Observation: treated PBMC sample S002 shows delayed IL6 amplification.',
-        ),
-        score: 31.4,
-        snippet:
-            'Protocol: prepare master mix on ice, load 96-well plate, and review melt curves. Observation: treated PBMC sample S002 shows delayed IL6 amplification.',
-      ),
-      NotebookSearchHit(
-        chunk: NotebookSearchChunk(
-          id: 'demo_20260514_090000Z:4:1',
-          backupId: 'demo_20260514_090000Z',
-          notebookName: 'Demo Immunology Notebook',
-          backupCreatedAt: DateTime.parse(backupCreatedAt),
-          nodeId: 4,
-          pageTitle: 'Mixed file attachments',
-          path: 'Imaging and Attachments / Mixed file attachments',
-          text:
-              'Attachment qpcr_results.csv; text/csv; 77 bytes. Attachment amplicon.fasta. Attachment qc_report.pdf. Attachment tiny_signal.png.',
-          attachments: [
-            'Attachment qpcr_results.csv; text/csv; 77 bytes',
-            'Attachment amplicon.fasta; application/octet-stream; 88 bytes',
-            'Attachment qc_report.pdf; application/pdf; 602 bytes',
-            'Attachment tiny_signal.png; image/png; 68 bytes',
-          ],
-        ),
-        score: 28.2,
-        snippet:
-            'Attachment qpcr_results.csv; text/csv; 77 bytes. Attachment amplicon.fasta. Attachment qc_report.pdf. Attachment tiny_signal.png.',
-      ),
-    ],
-    usedOpenAi: true,
-  );
-}
-
-RenderNotebook _demoNotebook() {
-  return RenderNotebook(
-    name: 'Demo Immunology Notebook',
-    createdAt: DateTime.utc(2026, 5, 14, 9),
-    archivePath:
-        'notebooks/demo_immunology_notebook/2026/05/14/demo_20260514_090000Z/notebook.7z',
-    nodes: const [
-      RenderNode(
-        id: 1,
-        parentId: 0,
-        title: 'Assays',
-        isPage: false,
-        position: 1,
-        parts: [],
-      ),
-      RenderNode(
-        id: 2,
-        parentId: 1,
-        title: 'qPCR run 001',
-        isPage: true,
-        position: 1,
-        parts: [
-          RenderPart(
-            id: 1,
-            kindCode: 0,
-            kindLabel: 'Heading',
-            renderText: 'qPCR run 001',
-            position: 1,
-          ),
-          RenderPart(
-            id: 2,
-            kindCode: 1,
-            kindLabel: 'Rich text',
-            renderText:
-                'Protocol: prepare master mix on ice, load 96-well plate, and review melt curves.\n\nControl table: NTC pass; positive control pass.',
-            position: 2,
-          ),
-          RenderPart(
-            id: 3,
-            kindCode: 5,
-            kindLabel: 'Plain text',
-            renderText:
-                'Observation: treated PBMC sample S002 shows delayed IL6 amplification; repeat extraction if Ct remains above 30.',
-            position: 3,
-          ),
-        ],
-      ),
-      RenderNode(
-        id: 3,
-        parentId: 0,
-        title: 'Imaging and Attachments',
-        isPage: false,
-        position: 2,
-        parts: [],
-      ),
-      RenderNode(
-        id: 4,
-        parentId: 3,
-        title: 'Mixed file attachments',
-        isPage: true,
-        position: 1,
-        parts: [
-          RenderPart(
-            id: 12,
-            kindCode: 2,
-            kindLabel: 'Attachment',
-            renderText: 'qPCR results table',
-            position: 1,
-            attachmentName: 'qpcr_results.csv',
-            attachmentContentType: 'text/csv',
-            attachmentSize: 77,
-          ),
-          RenderPart(
-            id: 14,
-            kindCode: 2,
-            kindLabel: 'Attachment',
-            renderText: 'FASTA sequence',
-            position: 2,
-            attachmentName: 'amplicon.fasta',
-            attachmentContentType: 'application/octet-stream',
-            attachmentSize: 88,
-          ),
-          RenderPart(
-            id: 25,
-            kindCode: 2,
-            kindLabel: 'Attachment',
-            renderText: 'QC report PDF',
-            position: 3,
-            attachmentName: 'qc_report.pdf',
-            attachmentContentType: 'application/pdf',
-            attachmentSize: 602,
-          ),
-          RenderPart(
-            id: 26,
-            kindCode: 2,
-            kindLabel: 'Attachment',
-            renderText: 'Tiny PNG signal image',
-            position: 4,
-            attachmentName: 'tiny_signal.png',
-            attachmentContentType: 'image/png',
-            attachmentSize: 68,
-          ),
-        ],
-      ),
-    ],
-  );
 }
 
 class _BackupHealthStrip extends StatelessWidget {
@@ -2453,12 +2278,14 @@ class _CredentialSetupPanel extends StatefulWidget {
     required this.initialBackupRootPath,
     required this.onConnectBrowser,
     required this.onConnectAuthCode,
+    required this.onOpenDemo,
   });
 
   final bool busy;
   final String initialBackupRootPath;
   final ValueChanged<LabArchivesSetupInput> onConnectBrowser;
   final ValueChanged<LabArchivesSetupInput> onConnectAuthCode;
+  final VoidCallback onOpenDemo;
 
   @override
   State<_CredentialSetupPanel> createState() => _CredentialSetupPanelState();
@@ -2608,6 +2435,11 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _ProductDemoPitchCard(
+                        busy: widget.busy,
+                        onOpenDemo: widget.onOpenDemo,
+                      ),
+                      const SizedBox(height: 14),
                       _SetupWizardCard(
                         stepIndex: _stepIndex,
                         busy: widget.busy,
@@ -2632,7 +2464,19 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(width: 322, child: _SetupTrustRail()),
+                      SizedBox(
+                        width: 322,
+                        child: Column(
+                          children: [
+                            _ProductDemoPitchCard(
+                              busy: widget.busy,
+                              onOpenDemo: widget.onOpenDemo,
+                            ),
+                            const SizedBox(height: 14),
+                            const _SetupTrustRail(),
+                          ],
+                        ),
+                      ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: _SetupWizardCard(
@@ -2787,7 +2631,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Enable OpenAI natural-language search'),
+          title: const Text('Enable OpenAI notebook search'),
           subtitle: const Text(
             'You can leave this off and still use local search.',
           ),
@@ -2964,6 +2808,127 @@ const _setupSteps = [
     detail: 'Review account and backup caveats',
   ),
 ];
+
+class _ProductDemoPitchCard extends StatelessWidget {
+  const _ProductDemoPitchCard({required this.busy, required this.onOpenDemo});
+
+  final bool busy;
+  final VoidCallback onOpenDemo;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.primaryContainer.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.20)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: colors.primary.withValues(alpha: 0.20),
+                    ),
+                  ),
+                  child: Icon(Icons.play_circle_outline, color: colors.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Try the demo backup',
+                        style: textTheme.titleSmall?.copyWith(
+                          color: _nihBlueDark,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Open a synthetic NICHD notebook before connecting LabArchives.',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const _DemoPitchLine(
+              icon: Icons.preview_outlined,
+              text:
+                  'Preview CSV, FASTA, AB1, DNA, SDF, PDF, Office, Jupyter, TIFF, ZIP, image, and media files.',
+            ),
+            const _DemoPitchLine(
+              icon: Icons.verified_outlined,
+              text: 'Use Certify Copy on a verified local backup fingerprint.',
+            ),
+            const _DemoPitchLine(
+              icon: Icons.psychology_alt_outlined,
+              text:
+                  'See cited OpenAI search, with local fallback search still available.',
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: busy ? null : onOpenDemo,
+                icon: const Icon(Icons.play_arrow_outlined),
+                label: const Text('Open Demo Backup'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DemoPitchLine extends StatelessWidget {
+  const _DemoPitchLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 17, color: colors.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.onPrimaryContainer),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _SetupTrustRail extends StatelessWidget {
   const _SetupTrustRail();
@@ -3745,7 +3710,7 @@ class _SearchSettingsDialogState extends State<_SearchSettingsDialog> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Saved locally only. Matching notebook excerpts are sent to OpenAI when natural-language search runs.',
+                    'Saved locally only. Matching notebook excerpts are sent to OpenAI when OpenAI search runs.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -3848,7 +3813,7 @@ class _SearchPanel extends StatelessWidget {
                       decoration: const InputDecoration(
                         isDense: true,
                         border: OutlineInputBorder(),
-                        hintText: 'Ask across backed-up notebooks',
+                        hintText: 'Search backed-up notebooks',
                         prefixIcon: Icon(Icons.search),
                       ),
                     ),
@@ -3856,8 +3821,8 @@ class _SearchPanel extends StatelessWidget {
                   const SizedBox(width: 8),
                   Tooltip(
                     message: openAiReady
-                        ? 'Natural-language search is enabled'
-                        : 'Add OpenAI key for natural-language search',
+                        ? 'OpenAI search is enabled'
+                        : 'Add OpenAI key for OpenAI search',
                     child: IconButton.filledTonal(
                       onPressed: busy ? null : onSettings,
                       icon: Icon(
@@ -3948,7 +3913,7 @@ class _SearchPanel extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       searchResult.usedOpenAi
-                          ? 'AI-assisted answer with citations'
+                          ? 'OpenAI answer with citations'
                           : isFallback
                           ? 'Local search fallback'
                           : 'Local search results',
@@ -3985,7 +3950,7 @@ class _SearchPanel extends StatelessWidget {
                 if (searchResult.usedOpenAi) ...[
                   const SizedBox(height: 5),
                   Text(
-                    'Verify AI-assisted answers in the cited backup records before relying on them.',
+                    'Verify OpenAI answers in the cited backup records before relying on them.',
                     style: textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -4201,6 +4166,7 @@ class _NarrowLayout extends StatelessWidget {
     required this.onReviewIntegrity,
     required this.onOpenUnverifiedCopy,
     required this.onRetryRunFailures,
+    required this.initialTabIndex,
   });
 
   final BackupService service;
@@ -4220,12 +4186,13 @@ class _NarrowLayout extends StatelessWidget {
   final VoidCallback onReviewIntegrity;
   final VoidCallback onOpenUnverifiedCopy;
   final VoidCallback? onRetryRunFailures;
+  final int initialTabIndex;
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
-      initialIndex: _demoMode ? _demoInitialTabIndex : 0,
+      initialIndex: initialTabIndex,
       child: Column(
         children: [
           const TabBar(

@@ -21,11 +21,21 @@ families and adds local summaries for additional research formats such as
 archives, Sanger traces, TIFFs, media, molecular biology files, chemical files,
 and instrument-style exports.
 
+## Demo Backup
+
+The app includes a synthetic NICHD-style backup that opens before LabArchives
+setup. It shows the enhanced viewer with CSV, FASTA, Sanger trace,
+SnapGene-style DNA, SDF chemistry, PDF, Office, Jupyter, TIFF, PNG, ZIP, and
+media attachments. The demo copy is integrity sealed, so Certify Copy and audit
+export can be tried on the same surfaces used for real local backups.
+
 ## Search
 
 Local search covers notebook names, page paths, rendered text, comments,
-attachment names, metadata, and backup dates. Optional AI-assisted search can
-answer questions with citations when the user saves an OpenAI key locally.
+attachment names, metadata, and backup dates. If the user saves an OpenAI key
+locally, BenchVault can send selected excerpts to OpenAI and return answers
+with page citations. Without OpenAI, local word, phrase, and typo-tolerant
+matching remains available.
 
 ## Integrity And Audit
 

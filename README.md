@@ -3,7 +3,7 @@
 # BenchVault
 
 BenchVault is a macOS-first LabArchives GOV backup and read-only viewer for
-electronic lab notebooks. It helps eligible notebook owners preserve the
+electronic lab notebooks. Eligible notebook owners can use it to preserve the
 full-size LabArchives archive, verify original attachment files, and browse
 backed-up notebooks without writing anything back to LabArchives.
 
@@ -29,9 +29,22 @@ GOV notebooks you own. The app helps you:
 
 Start with the [Quickstart PDF](docs/user/BenchVault_Quickstart.pdf).
 
+## Try The Demo Backup
+
+BenchVault includes a synthetic NICHD-style notebook copy that can be opened
+before LabArchives setup. The demo is designed to show the product at full
+strength:
+
+- A preview gallery with CSV, FASTA, Sanger trace, SnapGene-style DNA, SDF
+  chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and media attachments.
+- A verified local integrity seal so `Certify Copy` can prepare the same
+  witness-email draft used for real backup copies.
+- An OpenAI-search showcase with cited answers, plus the local fallback search
+  path that works without an OpenAI key.
+
 ## Screenshots
 
-![BenchVault AI notebook search](docs/assets/screenshots/benchvault-ai-search.png)
+![BenchVault notebook search with OpenAI option](docs/assets/screenshots/benchvault-ai-search.png)
 
 ![BenchVault read-only viewer](docs/assets/screenshots/benchvault-viewer.png)
 
@@ -56,8 +69,8 @@ Start with the [Quickstart PDF](docs/user/BenchVault_Quickstart.pdf).
   compact page outline in the offline reader.
 - Writes a separate easy-to-read copy and search data for every successful
   backup.
-- Provides notebook search with local search fallback and OpenAI-powered
-  natural-language answers when the user saves an OpenAI API key locally,
+- Provides notebook search with local matching by default and optional
+  OpenAI-generated answers when the user saves an OpenAI API key locally,
   including filters for text, attachments, comments, exact phrase, and verified
   backups.
 - Recognizes LabArchives attachment families in the viewer, including browser
@@ -81,6 +94,9 @@ Start with the [Quickstart PDF](docs/user/BenchVault_Quickstart.pdf).
   short external hash record without exposing credentials.
 - Offers a skippable `Certify Copy` action that opens a prepared witness email
   for a verified local backup-copy fingerprint.
+- Ships with a synthetic demo backup so users can try read-only review,
+  attachment previews, Certify Copy, and OpenAI-style cited search before
+  connecting LabArchives.
 - Stores credentials, notebook access records, notebook IDs, schedules, and
   backups locally or in the user-selected backup folder.
 - Supports manual backup plus daily or weekly scheduled backup while the app is
@@ -213,7 +229,8 @@ BENCHVAULT_ALLOW_LABARCHIVES_TEST_WRITES=YES_WRITE_SYNTHETIC_TEST_NOTEBOOK \
   --i-understand-this-writes-to-labarchives-test-notebook
 ```
 
-For clean public screenshots, run the app with demo data:
+For clean public screenshots, use **Open Demo Backup** on the setup screen or
+run the app with demo data:
 
 ```sh
 scripts/run_macos_app.sh --demo

@@ -452,7 +452,7 @@ Current LabArchives help says notebook attachments can be any file type and form
 
 Viewer implementation rules:
 
-- Preserve and restore every original payload regardless of extension. LabArchives' broad "any file type" rule means unknown instrument formats must be first-class preservation objects, not errors.
+- Preserve and restore every original payload regardless of extension. LabArchives' broad "any file type" rule means unknown instrument formats must be preserved, not treated as errors.
 - Preview every LabArchives-direct-view family in BenchVault using the safest available local representation: common raster images and text inline; Jupyter as a parsed cell summary; PDFs, Office files, TIFFs, media, and other system-renderable files through preserved/generated thumbnails plus structured summaries; SnapGene/Geneious/Sanger and binary chemical formats through local file-family summaries until dedicated renderers are added.
 - Treat HTML and SVG attachments as source text in the read-only viewer. Do not run scripts, remote resources, or embedded active content from a backup.
 - Go beyond LabArchives where safe: archives should show a local package/file-list summary; WAV/MP4-family media should show detected container details; TIFF should show dimensions when readable; PDF should show version/page-count/title when readable; Office Open XML should show package structure counts.
@@ -463,7 +463,7 @@ Viewer implementation rules:
 - Backup flow: download `notebook.7z`, extract to `extracted/`, parse JSON tables into `render_notebook.json`, verify originals into `original_files_manifest.json`, write readable/search sidecars, then seal integrity.
 - Viewer flow should prefer `render_notebook.json` for speed and consistency. If older records lack attachment original paths, resolve from the render file's run directory using the observed `extracted/notebook/attachments/<part-id>/.../original/<filename>` pattern.
 - `readable/notebook.md` is for human and model-readable review. It should include page paths, part IDs, attachment names, metadata, relative original payload paths, and comments.
-- `readable/search_chunks.jsonl` is for natural-language search. Keep each chunk bounded in size and include attachment summary strings so users can ask for records by assay type, instrument file name, or payload format.
+- `readable/search_chunks.jsonl` is for local and OpenAI search. Keep each chunk bounded in size and include attachment summary strings so users can search by assay type, instrument file name, or payload format.
 - Keep faithful archives and readable sidecars separate. The `.7z` archive plus extracted originals are the preservation copy; Markdown/JSONL are convenience indexes generated from the backup.
 
 ### Search Fallback
@@ -472,7 +472,7 @@ Viewer implementation rules:
 - Local fallback currently ranks chunks with a hybrid lexical/fuzzy method: BM25-style term relevance, exact phrase boosts, title/path/attachment field boosts, typo-tolerant token similarity using edit distance, and character n-gram containment. This is deliberately on-device and deterministic.
 - On OpenAI failure, return the local fuzzy results with a warning rather than surfacing a hard failure. The user should still get the top pages and snippets, and the warning should make clear that the answer is local fallback output.
 - Keep OpenAI context tight: send only top-ranked excerpts, attachment summaries, page paths, notebook names, and backup timestamps. Never send credentials, raw archives, local absolute paths, or unrelated notebook material.
-- Public screenshots for AI search must use demo data only. They may show the natural-language answer surface and local fallback availability, but should not expose real notebook names, IDs, paths, credentials, or raw backup contents.
+- Public screenshots for OpenAI search must use demo data only. They may show the OpenAI answer surface and local fallback availability, but should not expose real notebook names, IDs, paths, credentials, or raw backup contents.
 
 ### Parsing And Rendering
 
@@ -524,7 +524,7 @@ Append notes here as coding work reveals practical behavior.
   ReportLab. System Python may not have it, so use the bundled workspace Python
   runtime or an ignored local documentation virtual environment; do not record
   machine-specific interpreter paths in tracked docs.
-- OpenAI search credential convention: on macOS app launches, store `OPENAI_API_KEY` in Keychain and keep only non-secret model metadata in ignored `local_credentials/openai.env`; fallback/test paths may store both values in the ignored file. The app defaults the model to `gpt-5.5` and sends only the locally selected notebook excerpts needed for a natural-language answer.
+- OpenAI search credential convention: on macOS app launches, store `OPENAI_API_KEY` in Keychain and keep only non-secret model metadata in ignored `local_credentials/openai.env`; fallback/test paths may store both values in the ignored file. The app defaults the model to `gpt-5.5` and sends only the locally selected notebook excerpts needed for an OpenAI answer.
 - Search filter convention: keep search filters local and deterministic before
   OpenAI context selection. `All`, `Text`, `Files`, `Comments`, exact phrase,
   and verified-only filters narrow the local chunk corpus first; OpenAI only sees

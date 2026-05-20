@@ -2,10 +2,10 @@
 
 Last reviewed: May 20, 2026.
 
-BenchVault should become the best place to protect, verify, search, and read
-LabArchives GOV notebook backups offline. It should not try to become a second
-LabArchives editor. The product advantage is focus: evidence-first backup,
-calm offline review, fast search, and clear integrity signals.
+BenchVault should provide reliable backup, verification, search, and offline
+reading for LabArchives GOV notebook backups. It should not try to become a
+second LabArchives editor. The product advantage is focus: full-size backup,
+read-only review, fast search, and clear integrity warnings.
 
 ## North Star
 
@@ -29,7 +29,7 @@ LabArchives interface for the backup-and-review job.
   likely cause and the next useful action.
 - Progressive disclosure: show a simple status first, then detailed backup
   records, fingerprints, paths, and logs when needed.
-- Local-first: backup, browse, local search, integrity checks, and Copy
+- Local operation: backup, browse, local search, integrity checks, and Copy
   Original should work without OpenAI or continuous network access after backup.
 - Sensitive by default: never expose local absolute paths, notebook IDs,
   credentials, notebook access files, source PDFs, or raw backup archives in
@@ -113,7 +113,7 @@ Deliverables:
 Definition of done:
 
 - Common lab queries return useful local results without an OpenAI key.
-- AI answers never appear without citations to backed-up pages.
+- OpenAI answers never appear without citations to backed-up pages.
 - Search makes clear when binary attachment contents were not text-indexed.
 
 ### 4. Integrity, Provenance, And Audit Export
@@ -268,7 +268,7 @@ Exit criteria:
 
 ### Phase 2: Evidence Viewer Upgrade
 
-Target outcome: offline reading feels purpose-built and polished.
+Target outcome: backed-up notebooks are easy to read and verify offline.
 
 Status: implemented for the first production slice. Attachment cards expose
 original-file preservation, LabArchives-viewable status, reported byte size,
@@ -439,8 +439,8 @@ backup core.
   until Keychain or equivalent storage is implemented.
 - Integrity warnings can be misunderstood as legal proof. Keep change-warning
   language precise.
-- AI search can create policy concerns. Keep it optional, cited, minimal, and
-  easy to disable.
+- OpenAI search can create policy concerns. Keep it optional, cited, limited to
+  selected excerpts, and easy to disable.
 
 ## Non-Goals
 

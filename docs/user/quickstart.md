@@ -27,14 +27,31 @@ instrument output, and other bench-research attachments.
 - Verifies full-size original attachment files after backup by byte size.
 - Records digital fingerprints for each backup and warns if files change later.
 - Creates an easy-to-read copy and search data for each backup.
-- Lets you search backed-up notebooks with local search, or with
-  natural-language answers when you add an OpenAI API key.
+- Lets you search backed-up notebooks locally, with an optional OpenAI answer
+  mode when you add an OpenAI API key.
+- Includes a synthetic demo backup so you can try the viewer before connecting
+  LabArchives.
 - Lets you schedule routine backups while the app is open.
 - Stores credentials and backups locally.
 
 > BenchVault is for backup and offline viewing. The production app does not add,
 > update, delete, upload, or write content back to the original LabArchives
 > notebook.
+
+## Try the Demo Backup
+
+On the setup screen, click `Open Demo Backup` to try BenchVault without entering
+LabArchives credentials. The demo is synthetic, but it uses the same viewer,
+integrity-check, Certify Copy, and search surfaces used for real backups.
+
+The demo notebook is built to show the parts that matter most during review:
+
+- A preview gallery with CSV, FASTA, Sanger trace, SnapGene-style DNA, SDF
+  chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and media attachments.
+- A verified local-copy fingerprint so `Certify Copy` can prepare a witness
+  email draft.
+- A cited OpenAI-search example, with local fallback search still available
+  when no OpenAI key is configured.
 
 ## Before You Start
 
@@ -44,7 +61,7 @@ You need:
 - Your LabArchives GOV API access ID.
 - Your LabArchives GOV API access key.
 - A local folder where routine backup copies should be saved.
-- An OpenAI API key if you want natural-language notebook search.
+- An OpenAI API key if you want OpenAI notebook search.
 
 The API access ID and access key are not your LabArchives password. They are the
 LabArchives GOV API credentials assigned for backup access. If you do not know
@@ -70,7 +87,7 @@ approved institutional storage location.
    access key.
 3. In `Store`, choose the folder where routine backup copies should be stored.
 4. In `Search`, leave local search enabled, or add an OpenAI API key if you
-   want natural-language notebook search.
+   want OpenAI notebook search.
 5. Click `Connect and Check Notebook Access`.
 6. Complete the LabArchives sign-in or authorization step in the browser window
    that opens.
@@ -221,9 +238,9 @@ button on the card to copy the original file into a folder you choose.
 
 ## Search Backed-Up Notebooks
 
-![Natural-language notebook search](../assets/screenshots/benchvault-ai-search.png){width=80%}
+![Notebook search with OpenAI option](../assets/screenshots/benchvault-ai-search.png){width=80%}
 
-Use the search field above the notebook viewer to ask about backed-up content.
+Use the search field above the notebook viewer to search backed-up content.
 BenchVault always creates a local readable copy first, then searches that copy.
 Use the search controls to narrow results to page text, attachments, comments,
 exact phrases, or verified backups only.
@@ -233,9 +250,9 @@ backup text on your computer using word matching, phrase matching, and
 typo-tolerant matching.
 
 If you add an OpenAI API key, BenchVault can send selected matching excerpts to
-OpenAI and return a concise answer with page citations. Enable this only for
-content that your local policy allows to be sent to OpenAI. On macOS app
-launches, the OpenAI key is stored in macOS Keychain when available.
+OpenAI and return an answer with page citations. Enable this only for content
+that your local policy allows to be sent to OpenAI. On macOS app launches, the
+OpenAI key is stored in macOS Keychain when available.
 
 > Do not share credentials, OpenAI keys, notebook IDs, source PDFs, or raw
 > backup archives in email, chat, public repositories, or tickets unless your

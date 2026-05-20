@@ -31,9 +31,8 @@ The public Sphinx documentation site is deployed through GitHub Pages at
 
 ## Product And Release Planning
 
-- `strategic_plan.md`: phased product and engineering roadmap for making
-  BenchVault a first-class backup, verification, search, and offline-review
-  experience.
+- `strategic_plan.md`: phased product and engineering roadmap for BenchVault
+  backup, verification, search, and offline review.
 - `visual_identity.md`: visual identity rules for the product mark, color use,
   icon grammar, and public screenshot hygiene.
 - `platform_release_checklist.md`: macOS release checklist plus Windows and iPad
@@ -57,7 +56,7 @@ The public Sphinx documentation site is deployed through GitHub Pages at
 - `assets/benchvault-mark.svg`: source product mark for app, docs, and platform
   icon work.
 - `assets/screenshots/`: demo-mode app screenshots used by the README and
-  quickstart, including the AI notebook search surface.
+  quickstart, including the optional OpenAI search screen.
 
 ## Maintenance Notes
 

@@ -10,11 +10,21 @@ records for later review.
 2. Connect LabArchives GOV credentials.
 3. Choose a backup folder outside the repository.
 4. Decide whether automatic backups should run while the app is open.
-5. Optionally save an OpenAI API key locally for AI-assisted notebook search.
+5. Optionally save an OpenAI API key locally for OpenAI notebook search.
 
 At NIH/NICHD, full-size notebook backup is owner-only. A notebook can be visible
 to an account but still fail full-size backup if that account is not the
 notebook owner.
+
+## Try the Demo Backup
+
+On the setup screen, use **Open Demo Backup** to explore BenchVault before
+connecting LabArchives. The synthetic notebook shows the enhanced preview
+gallery, Certify Copy witness-email flow, and cited OpenAI-search example.
+
+The demo is deliberately broad: CSV, FASTA, AB1 trace, DNA map, SDF chemistry,
+PDF, Office, Jupyter, TIFF, PNG, ZIP, and media attachments are all present so
+the viewer can show how it handles real laboratory file families.
 
 ## Back Up Notebooks
 

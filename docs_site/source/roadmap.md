@@ -1,14 +1,14 @@
 # Roadmap
 
-BenchVault's product direction is evidence-first backup, calm offline review,
-fast search, and clear integrity signals.
+BenchVault's product direction is full-size backup, offline review, fast search,
+and clear integrity warnings.
 
 ## Implemented Core
 
 - Read-only LabArchives GOV backup path.
 - Full-size archive download with original attachment verification.
 - Offline viewer and readable/search sidecars.
-- Local search and optional OpenAI-assisted search.
+- Local search and optional OpenAI search.
 - Integrity manifest, local ledger, and warning state.
 - Audit export.
 - Manual certified-copy email witness.

@@ -1,8 +1,8 @@
 # BenchVault Visual Identity
 
-BenchVault should feel like a careful scientific records tool: calm, legible,
-and local-first. The visual system should support trust without implying official
-NIH endorsement.
+BenchVault should look like a scientific records tool: legible, restrained, and
+local by default. The visual system should support review without implying
+official NIH endorsement.
 
 ## Mark
 
@@ -35,8 +35,8 @@ teal as foreground text on light surfaces.
 - Authorization: account/key icons.
 - Local records: folder/document icons.
 - Search: magnifier/list icons.
-- Optional AI: sparkle or psychology icons only where OpenAI is explicitly
-  involved.
+- OpenAI search: use the search icon with a small key or status indicator where
+  OpenAI is explicitly involved.
 
 ## Public Screenshots
 
