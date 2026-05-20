@@ -60,6 +60,36 @@ void main() {
     expect(loaded.schedule.weekday, DateTime.thursday);
   });
 
+  test('backup settings reject and repair relative backup roots', () async {
+    final root = await Directory.systemTemp.createTemp(
+      'benchvault_relative_settings_test_',
+    );
+    addTearDown(() => root.delete(recursive: true));
+
+    final service = BackupService(root: root);
+    expect(
+      () => service.saveBackupSettings(
+        BackupSettings(
+          backupRootPath: 'BenchVault_Demo_Backups',
+          schedule: BackupSchedule.disabled(),
+        ),
+      ),
+      throwsStateError,
+    );
+
+    final local = Directory('${root.path}/local_credentials');
+    await local.create(recursive: true);
+    await File('${local.path}/benchvault_settings.json').writeAsString(
+      jsonEncode({
+        'schedule': BackupSchedule.disabled().toJson(),
+        'backupRootPath': 'BenchVault_Demo_Backups',
+      }),
+    );
+
+    final loaded = await service.loadBackupSettings();
+    expect(loaded.backupRootPath, service.defaultBackupRootPath);
+  });
+
   test('preflight blocks backup when setup files are missing', () async {
     final root = await Directory.systemTemp.createTemp(
       'benchvault_preflight_missing_test_',

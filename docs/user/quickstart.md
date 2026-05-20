@@ -13,7 +13,10 @@ colorlinks: true
 BenchVault is a desktop app for backing up LabArchives GOV electronic lab notebooks
 and reading those backups later in a read-only viewer. It is designed for lab
 records, experiment notes, protocols, tables, images, PDFs, sequence files,
-instrument output, and other bench-research attachments.
+instrument output, and other bench-research attachments. It is especially useful
+when the LabArchives website is unavailable, the Internet is unavailable, or you
+need to review a notebook while traveling or working somewhere without reliable
+Wi-Fi.
 
 ![BenchVault read-only viewer](../assets/screenshots/benchvault-viewer.png){width=95%}
 
@@ -24,6 +27,7 @@ instrument output, and other bench-research attachments.
   download.
 - Checks credentials, storage, and safety settings before backup starts.
 - Keeps the original LabArchives archive file for preservation.
+- Lets you read backed-up notebooks when the website or network is unavailable.
 - Verifies full-size original attachment files after backup by byte size.
 - Records digital fingerprints for each backup and warns if files change later.
 - Creates an easy-to-read copy and search data for each backup.
@@ -68,10 +72,10 @@ LabArchives GOV API credentials assigned for backup access. If you do not know
 where to find them, ask your BenchVault, LabArchives, or IT support contact
 before starting setup.
 
-At NIH and NICHD, full-size LabArchives notebook backup is available only to the
-notebook owner. In most labs, that owner is the lab chief or PI. If your account
-can view a notebook but does not own it, BenchVault may list the notebook but
-LabArchives will not allow BenchVault to download its full backup.
+At NIH, full-size LabArchives notebook backup is available only to the notebook
+owner. If your account can view a notebook but does not own it, BenchVault may
+list the notebook but LabArchives will not allow BenchVault to download its full
+backup.
 
 > If a notebook is skipped because of ownership, ask the notebook owner to run
 > the backup from their own LabArchives account.
@@ -380,7 +384,7 @@ Use the viewer to:
 `Setup needed`: Connect LabArchives credentials again from the setup screen.
 
 `Skipped notebook`: Your account can see the notebook, but LabArchives did not
-allow your account to download the full backup. At NIH/NICHD, the notebook owner
+allow your account to download the full backup. At NIH, the notebook owner
 should run the backup.
 
 `Original attachment verification failed`: BenchVault did not find every

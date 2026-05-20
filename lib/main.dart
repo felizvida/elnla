@@ -10,6 +10,7 @@ import 'src/backup_service.dart';
 import 'src/attachment_format_support.dart';
 import 'src/demo_backup.dart';
 import 'src/notebook_search_service.dart';
+import 'src/path_policy.dart';
 import 'src/preflight_models.dart';
 import 'src/search_models.dart';
 import 'src/setup_models.dart';
@@ -525,7 +526,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
         minutesAfterMidnight: 7 * 60 + 30,
         weekday: DateTime.monday,
       );
-      _backupRootPath = 'BenchVault_Demo_Backups';
+      _backupRootPath = _service.defaultBackupRootPath;
       _notebooks = [
         NotebookSummary(
           name: demoNotebookName,
@@ -1293,12 +1294,25 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
     if (backup == null || _restoreBusy) {
       return;
     }
-    final selectedFolder = await _chooseDirectoryPath(
-      _backupRootPath.trim().isEmpty
-          ? _service.defaultBackupRootPath
-          : _backupRootPath,
-      prompt: 'Choose attachment download folder',
-    );
+    String? selectedFolder;
+    try {
+      selectedFolder = await _chooseDirectoryPath(
+        _backupRootPath.trim().isEmpty
+            ? _service.defaultBackupRootPath
+            : _backupRootPath,
+        prompt: 'Choose attachment download folder',
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      final message = _displayError(error);
+      setState(() => _status = 'Copy original failed: $message');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+      return;
+    }
     if (selectedFolder == null || selectedFolder.trim().isEmpty) {
       return;
     }
@@ -1431,6 +1445,17 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       ),
     );
     if (updated == null) {
+      return;
+    }
+    if (_isDemoSession) {
+      setState(() {
+        _schedule = updated.schedule;
+        _backupRootPath = updated.backupRootPath;
+        _status = updated.schedule.enabled
+            ? 'Demo schedule preview updated. Real backup settings were not changed.'
+            : 'Demo schedule preview disabled. Real backup settings were not changed.';
+        _rescheduleAutomaticBackup();
+      });
       return;
     }
     await _service.saveBackupSettings(updated);
@@ -2332,10 +2357,19 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
   }
 
   Future<void> _chooseBackupFolder() async {
-    final selected = await _chooseDirectoryPath(_backupRoot.text);
-    if (selected != null && mounted) {
+    String? selected;
+    try {
+      selected = await _chooseDirectoryPath(_backupRoot.text);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _backupRootError = _displayError(error));
+      }
+      return;
+    }
+    final chosen = selected;
+    if (chosen != null && mounted) {
       setState(() {
-        _backupRoot.text = selected;
+        _backupRoot.text = chosen;
         _backupRootError = null;
       });
     }
@@ -2372,9 +2406,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
             _accessKeyError == null;
       }
       if (step == 1) {
-        _backupRootError = _backupRoot.text.trim().isEmpty
-            ? 'Choose a backup folder.'
-            : null;
+        _backupRootError = backupRootPathValidationError(_backupRoot.text);
         valid = _backupRootError == null;
       }
       if (step == 2) {
@@ -3473,6 +3505,7 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
   late int _minutesAfterMidnight;
   late int _weekday;
   late final TextEditingController _backupRoot;
+  String? _backupRootError;
 
   @override
   void initState() {
@@ -3491,9 +3524,21 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
   }
 
   Future<void> _chooseBackupFolder() async {
-    final selected = await _chooseDirectoryPath(_backupRoot.text);
-    if (selected != null && mounted) {
-      setState(() => _backupRoot.text = selected);
+    String? selected;
+    try {
+      selected = await _chooseDirectoryPath(_backupRoot.text);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _backupRootError = _displayError(error));
+      }
+      return;
+    }
+    final chosen = selected;
+    if (chosen != null && mounted) {
+      setState(() {
+        _backupRoot.text = chosen;
+        _backupRootError = null;
+      });
     }
   }
 
@@ -3591,9 +3636,11 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
             const SizedBox(height: 12),
             TextField(
               controller: _backupRoot,
+              onChanged: (_) => setState(() => _backupRootError = null),
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
                 labelText: 'Backup folder',
+                errorText: _backupRootError,
                 prefixIcon: const Icon(Icons.folder_outlined),
                 suffixIcon: IconButton(
                   tooltip: 'Choose backup folder',
@@ -3612,6 +3659,13 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
         ),
         FilledButton(
           onPressed: () {
+            final backupRootError = backupRootPathValidationError(
+              _backupRoot.text,
+            );
+            if (backupRootError != null) {
+              setState(() => _backupRootError = backupRootError);
+              return;
+            }
             Navigator.of(context).pop(
               BackupSettings(
                 schedule: BackupSchedule(
@@ -6528,6 +6582,18 @@ Future<String?> _chooseDirectoryPath(
   String prompt = 'Choose backup folder',
 }) async {
   final initial = initialDirectory.trim();
+  if (Platform.isIOS) {
+    final selected = initial.isNotEmpty
+        ? initial
+        : Directory.current.absolute.path;
+    if (!isAbsoluteBackupRootPath(selected)) {
+      throw UnsupportedError(
+        'iPad backup storage must use the app sandbox folder in this build.',
+      );
+    }
+    await Directory(selected).create(recursive: true);
+    return selected;
+  }
   if (Platform.isMacOS) {
     final defaultClause = Directory(initial).existsSync()
         ? ' default location POSIX file "${_escapeAppleScript(initial)}"'
@@ -6567,6 +6633,15 @@ Future<String?> _chooseDirectoryPath(
     }
   }
   return null;
+}
+
+String _displayError(Object error) {
+  final text = '$error';
+  const unsupportedPrefix = 'Unsupported operation: ';
+  if (text.startsWith(unsupportedPrefix)) {
+    return text.substring(unsupportedPrefix.length);
+  }
+  return text;
 }
 
 Future<bool> _openMailDraft({

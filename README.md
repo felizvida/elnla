@@ -3,17 +3,35 @@
 # BenchVault
 
 BenchVault is a macOS-first LabArchives GOV backup and read-only viewer for
-electronic lab notebooks. Eligible notebook owners can use it to preserve the
+electronic lab notebooks. Eligible users can use it to preserve the
 full-size LabArchives archive, verify original attachment files, and browse
 backed-up notebooks without writing anything back to LabArchives.
 
 ## Why It Exists
 
-At NIH and NICHD, lab notebook owners are lab chiefs/PIs. LabArchives full-size
-notebook backup is owner-only: users who can view a notebook are not necessarily
-allowed to download its full backup archive. BenchVault shows that clearly so a
-skipped notebook points to the right next step: the notebook owner should run
-the backup.
+LabArchives is the working notebook system, but there is no trivial way to make
+a complete, local, inspectable backup of the LabArchives notebooks that already
+exist. Vendor assurance that online notebooks are protected is useful, but it
+does not solve the backup problem. A hosted copy is not the same as an
+independent preservation copy: accounts and permissions can change, exports can
+fail, services can be unavailable, and a lab transition or review may need files
+that are already under local or institutional control.
+
+There are also ordinary moments when an offline viewer is the difference between
+having the record and waiting for access: the LabArchives site may be down, the
+Internet may be down, a traveler may be somewhere with no reliable Wi-Fi, or a
+review may happen in a room where network access is limited.
+
+LabArchives' web UI does offer `Create Offline Notebook`, which generates a
+read-only HTML ZIP for offline viewing. That is useful, but it is not the same
+as a full-size preservation backup: LabArchives documents that files larger than
+250 MB are not included in that offline export, and local testing has also found
+attachment edge cases where export behavior matters.
+
+BenchVault fills that gap. It downloads the full-size LabArchives archive when
+the signed-in account is allowed to do so, checks that reported original
+attachments came through, records local file fingerprints, and gives the lab a
+read-only offline viewer for the backed-up copy.
 
 ## For Notebook Owners
 
@@ -203,9 +221,9 @@ python3 scripts/labarchives_auth_flow.py --email your.email@example.gov --open-b
 dart run tool/backup_once.dart
 python3 tool/build_quickstart_pdf.py
 scripts/release_smoke_check.sh
-scripts/package_macos_release.sh 1.0.9
-pwsh scripts/package_windows_release.ps1 1.0.9
-scripts/package_ipados_validation.sh 1.0.9
+scripts/package_macos_release.sh 1.0.10
+pwsh scripts/package_windows_release.ps1 1.0.10
+scripts/package_ipados_validation.sh 1.0.10
 ```
 
 Release automation:

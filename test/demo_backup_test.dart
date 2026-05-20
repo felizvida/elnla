@@ -23,6 +23,18 @@ void main() {
 
     final check = await service.verifyBackupIntegrity(demo.backup);
     expect(check.isVerified, isTrue);
+    expect(
+      await File(
+        '${root.path}/local_credentials/integrity_ledger.jsonl',
+      ).exists(),
+      isFalse,
+    );
+    expect(
+      await File(
+        '${root.path}/local_credentials/demo_integrity_ledger.jsonl',
+      ).exists(),
+      isTrue,
+    );
 
     final notebook = await service.loadRenderNotebook(demo.backup);
     final attachments = notebook.nodes

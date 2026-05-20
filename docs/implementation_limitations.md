@@ -40,7 +40,7 @@ maintainers decide how to use the app responsibly.
 
 ## Permissions And Notebook Eligibility
 
-- Full-size LabArchives notebook backup is owner-only in the NIH/NICHD context.
+- Full-size LabArchives notebook backup is owner-only in the NIH context.
   A notebook that is visible to an account may still fail backup if the account
   is not the owner.
 - BenchVault can report skipped notebooks, but it cannot grant backup rights or
@@ -54,6 +54,11 @@ maintainers decide how to use the app responsibly.
 - Backup depends on LabArchives `notebook_backup` with `json=true`. If
   LabArchives changes the archive layout or omits data from that export,
   BenchVault can only process what the archive contains.
+- BenchVault does not currently import LabArchives web UI `Create Offline
+  Notebook` ZIP/HTML exports. That export is useful for LabArchives' own
+  offline viewing, but it is a different format from the API backup archive and
+  is not full-size preservation: LabArchives documents that files larger than
+  250 MB are not included.
 - BenchVault keeps the `.7z` archive and derived local files. It does not
   currently create a second offsite copy, write-once copy, cloud-object-lock
   copy, or institutional records-management deposit.

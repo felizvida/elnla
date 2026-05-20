@@ -2,7 +2,9 @@
 
 BenchVault backs up LabArchives GOV notebooks that the signed-in account is
 allowed to download, then creates a read-only local viewer and file-integrity
-records for later review.
+records for later review. The local viewer is useful when the LabArchives site
+is unavailable, the Internet is unavailable, or you need notebook access while
+traveling or working somewhere without reliable Wi-Fi.
 
 ## First Launch
 
@@ -12,9 +14,9 @@ records for later review.
 4. Decide whether automatic backups should run while the app is open.
 5. Optionally save an OpenAI API key locally for OpenAI notebook search.
 
-At NIH/NICHD, full-size notebook backup is owner-only. A notebook can be visible
-to an account but still fail full-size backup if that account is not the
-notebook owner.
+At NIH, full-size notebook backup is owner-only. A notebook can be visible to an
+account but still fail full-size backup if that account is not the notebook
+owner.
 
 ## Try the Demo Backup
 

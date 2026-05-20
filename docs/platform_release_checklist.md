@@ -50,7 +50,7 @@ Required before a public macOS build:
 
 Windows now has automated build validation and prerelease zip packaging on
 `windows-latest`. It should stay documented as a prerelease validation target
-until this checklist is completed on real NIH/NICHD Windows workstations:
+until this checklist is completed on real NIH Windows workstations:
 
 - Build with `flutter build windows`.
 - Package with `pwsh scripts/package_windows_release.ps1 <version>`.

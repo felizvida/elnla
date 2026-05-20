@@ -338,7 +338,7 @@ BenchVault surfaces safety status in the UI:
 - read-only LabArchives access status,
 - latest run summary and Notebook Protection cards,
 - per-notebook skipped/success outcomes,
-- owner-permission explanations for NIH/NICHD context,
+- owner-permission explanations for NIH context,
 - integrity status before viewing a selected backup,
 - integrity details for changed, missing, or unexpected files,
 - audit export action,

@@ -10,6 +10,7 @@ import 'backup_parser.dart';
 import 'attachment_format_support.dart';
 import 'evidence_witness_models.dart';
 import 'labarchives_client.dart';
+import 'path_policy.dart';
 import 'preflight_models.dart';
 import 'readable_notebook_exporter.dart';
 import 'search_models.dart';
@@ -79,6 +80,9 @@ class BackupService {
   File get _integrityLedgerFile =>
       File(_join(credentialsDir.path, 'integrity_ledger.jsonl'));
 
+  File get _demoIntegrityLedgerFile =>
+      File(_join(credentialsDir.path, 'demo_integrity_ledger.jsonl'));
+
   File get _backupLockFile => File(_join(credentialsDir.path, 'backup.lock'));
 
   Future<LocalSetupStatus> loadSetupStatus() async {
@@ -105,10 +109,11 @@ class BackupService {
       final json =
           jsonDecode(await _settingsFile.readAsString())
               as Map<String, Object?>;
-      return BackupSettings.fromJson(
+      final settings = BackupSettings.fromJson(
         json,
         defaultBackupRootPath: defaultBackupRootPath,
       );
+      return _safeBackupSettings(settings);
     } catch (_) {
       return BackupSettings.defaults(defaultBackupRootPath);
     }
@@ -126,13 +131,21 @@ class BackupService {
   Future<void> saveBackupSettings(BackupSettings settings) async {
     final backupRootPath = settings.backupRootPath.trim().isEmpty
         ? defaultBackupRootPath
-        : settings.backupRootPath.trim();
+        : requireAbsoluteBackupRootPath(settings.backupRootPath);
     final cleanSettings = settings.copyWith(backupRootPath: backupRootPath);
     await credentialsDir.create(recursive: true);
     await _settingsFile.writeAsString(
       const JsonEncoder.withIndent('  ').convert(cleanSettings.toJson()),
     );
     await _setOwnerOnlyPermissions(_settingsFile);
+  }
+
+  BackupSettings _safeBackupSettings(BackupSettings settings) {
+    final backupRootPath = settings.backupRootPath.trim();
+    if (!isAbsoluteBackupRootPath(backupRootPath)) {
+      return settings.copyWith(backupRootPath: defaultBackupRootPath);
+    }
+    return settings.copyWith(backupRootPath: backupRootPath);
   }
 
   Future<OpenAiSearchSettings?> loadOpenAiSearchSettings() async {
@@ -246,6 +259,15 @@ class BackupService {
         nextAction: 'Choose a protected local backup folder.',
       );
     }
+    if (!isAbsoluteBackupRootPath(cleanPath)) {
+      return const PreflightCheck(
+        id: 'backup_folder',
+        title: 'Backup folder',
+        detail: 'The configured backup folder is a relative path.',
+        status: PreflightStatus.fail,
+        nextAction: 'Choose a full folder path.',
+      );
+    }
     final directory = Directory(cleanPath);
     try {
       await directory.create(recursive: true);
@@ -277,6 +299,15 @@ class BackupService {
         title: 'Backup storage',
         detail: 'Disk space cannot be checked until a backup folder is set.',
         status: PreflightStatus.warning,
+      );
+    }
+    if (!isAbsoluteBackupRootPath(cleanPath)) {
+      return const PreflightCheck(
+        id: 'disk_space',
+        title: 'Backup storage',
+        detail: 'Disk space cannot be checked for a relative backup path.',
+        status: PreflightStatus.warning,
+        nextAction: 'Choose a full backup folder path.',
       );
     }
     if (Platform.isWindows) {
@@ -2299,12 +2330,27 @@ class BackupService {
     required String backupId,
     required String manifestPath,
   }) async {
-    if (!await _integrityLedgerFile.exists()) {
+    final ledgerFile = backupId.startsWith('demo_')
+        ? _demoIntegrityLedgerFile
+        : _integrityLedgerFile;
+    return _findIntegrityLedgerEntryInFile(
+      ledgerFile: ledgerFile,
+      backupId: backupId,
+      manifestPath: manifestPath,
+    );
+  }
+
+  Future<Map<String, Object?>?> _findIntegrityLedgerEntryInFile({
+    required File ledgerFile,
+    required String backupId,
+    required String manifestPath,
+  }) async {
+    if (!await ledgerFile.exists()) {
       return null;
     }
     Map<String, Object?>? found;
     String? previousEntryHash;
-    for (final line in await _integrityLedgerFile.readAsLines()) {
+    for (final line in await ledgerFile.readAsLines()) {
       if (line.trim().isEmpty) {
         continue;
       }
@@ -2528,13 +2574,10 @@ class BackupService {
     final email = input.email.trim();
     final accessId = input.accessId.trim();
     final accessKey = input.accessKey.trim();
-    final backupRootPath = input.backupRootPath.trim();
     if (email.isEmpty || accessId.isEmpty || accessKey.isEmpty) {
       throw StateError('Enter email, access ID, and access key.');
     }
-    if (backupRootPath.isEmpty) {
-      throw StateError('Choose a backup folder.');
-    }
+    final backupRootPath = requireAbsoluteBackupRootPath(input.backupRootPath);
     return LabArchivesSetupInput(
       email: email,
       accessId: accessId,
@@ -3147,12 +3190,27 @@ Directory _findProjectRoot() {
     }
     current = parent;
   }
+  if (Platform.isWindows) {
+    final appData = Platform.environment['APPDATA'];
+    if (appData != null && appData.isNotEmpty) {
+      return Directory(_join(appData, 'BenchVault')).absolute;
+    }
+    final userProfile = Platform.environment['USERPROFILE'];
+    if (userProfile != null && userProfile.isNotEmpty) {
+      return Directory(
+        _join(userProfile, 'AppData', 'Roaming', 'BenchVault'),
+      ).absolute;
+    }
+  }
   final home = Platform.environment['HOME'];
   if (home != null && home.isNotEmpty) {
     if (Platform.isMacOS) {
       return Directory(
         _join(home, 'Library', 'Application Support', 'BenchVault'),
       ).absolute;
+    }
+    if (Platform.isIOS) {
+      return Directory(_join(home, 'Documents', 'BenchVault')).absolute;
     }
     return Directory(_join(home, '.benchvault')).absolute;
   }

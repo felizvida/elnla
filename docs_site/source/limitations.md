@@ -8,6 +8,10 @@ system.
 
 - The app targets LabArchives GOV.
 - Full-size backup depends on what LabArchives includes in `notebook_backup`.
+- The app does not currently import LabArchives web UI `Create Offline
+  Notebook` ZIP/HTML exports. Those exports are useful for offline viewing but
+  are not full-size preservation; LabArchives documents that files larger than
+  250 MB are not included.
 - Backups are full-run copies, not resumable incremental downloads.
 - The app does not back up external systems linked from notebook pages.
 - The viewer is optimized for safe offline review, not pixel-perfect

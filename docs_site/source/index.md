@@ -6,7 +6,7 @@
     <div class="bv-hero__copy">
       <p class="bv-kicker">LabArchives GOV backup and offline review</p>
       <h1>LabArchives GOV backups, offline and verifiable.</h1>
-      <p class="bv-lede">A macOS-first desktop app for full-size LabArchives GOV backups, broad attachment previews, original-file checks, OpenAI search with citations, and certified-copy witness emails.</p>
+      <p class="bv-lede">A macOS-first desktop app for full-size LabArchives GOV backups, offline review when the site or network is unavailable, broad attachment previews, original-file checks, OpenAI search with citations, and certified-copy witness emails.</p>
       <div class="bv-actions" aria-label="Primary documentation links">
         <a class="bv-button bv-button--primary" href="quickstart.html">Quickstart</a>
         <a class="bv-button" href="_static/BenchVault_Quickstart.pdf">Printable PDF</a>
@@ -33,7 +33,7 @@
     <article class="doc-card">
       <span class="doc-card__label">Review</span>
       <h2>Read-only viewer</h2>
-      <p>Read pages, comments, and attachment records offline without offering LabArchives write-back.</p>
+      <p>Read pages, comments, and attachment records offline during outages, travel, or low-connectivity review without offering LabArchives write-back.</p>
     </article>
     <article class="doc-card">
       <span class="doc-card__label">Search</span>

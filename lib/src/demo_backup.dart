@@ -837,7 +837,7 @@ Future<void> _appendIntegrityLedger({
   final credentialsDir = service.credentialsDir;
   await credentialsDir.create(recursive: true);
   final ledgerFile = File(
-    _joinPortable(credentialsDir.path, 'integrity_ledger.jsonl'),
+    _joinPortable(credentialsDir.path, 'demo_integrity_ledger.jsonl'),
   );
   String? previousEntryHash;
   if (await ledgerFile.exists()) {
