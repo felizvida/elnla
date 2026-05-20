@@ -1,6 +1,6 @@
 # BenchVault Implementation Limitations
 
-Last reviewed: May 18, 2026.
+Last reviewed: May 20, 2026.
 
 This document lists what BenchVault does today and where it still has limits.
 It is meant to help notebook owners, records staff, IT/security reviewers, and
@@ -170,6 +170,18 @@ maintainers decide how to use the app responsibly.
 - The current seal uses SHA-256 digital fingerprints and local record chaining.
   It does not timestamp with an external trusted timestamp authority, notarize
   records, or anchor hashes in an external append-only log.
+- Evidence witnessing currently supports a manual email draft only. The user must
+  review and send the message. BenchVault does not connect to an email server,
+  confirm delivery, or retrieve mailbox retention/audit records.
+- Automated external witness routes are planned but not configured. The code
+  reserves route metadata for institution-owned mailbox, trusted timestamp
+  authority, institution API, immutable file-server drop, object-lock storage,
+  retention library, append-only transparency log, and offline write-once media.
+  None of those automated routes submit data today.
+- A local-only seal cannot prevent or disprove tampering by a notebook owner who
+  controls the computer, app installation, backup folder, local clock, and local
+  seal ledger. Misconduct-resistant evidence requires at least one witness record
+  outside that owner's control.
 - Backup metadata paths are treated as untrusted. BenchVault rejects absolute
   paths, drive-letter paths, UNC-style paths, `..` traversal, and symlink targets
   that resolve outside configured backup folders. This protects the viewer and

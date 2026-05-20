@@ -1,6 +1,6 @@
 # BenchVault Strategic Implementation Plan
 
-Last reviewed: May 18, 2026.
+Last reviewed: May 20, 2026.
 
 BenchVault should become the best place to protect, verify, search, and read
 LabArchives GOV notebook backups offline. It should not try to become a second
@@ -128,9 +128,15 @@ Deliverables:
 - Exportable audit summary for a backup run in PDF, JSON, or CSV.
 - Optional external hash export that users can place in institutional records,
   write-once storage, or another append-only system.
+- Skippable `Certify Copy` action that opens a prepared witness email for a
+  verified local backup copy.
+- Future Evidence Witness Mode that can submit only a seal hash or seal JSON to a
+  route controlled outside the notebook owner account.
 - Clear distinction among original archive, derived render JSON, readable
   Markdown, search chunks, original attachment manifest, and integrity manifest.
-- Future path for trusted timestamp authority or institutional notarization.
+- Future routes for institution mailbox, trusted timestamp authority,
+  institution API, immutable file-server drop, object-lock storage, retention
+  library, append-only transparency log, and write-once media.
 
 Definition of done:
 
@@ -332,8 +338,8 @@ Implementation tasks:
 
 - Continue improving backup-run audit report generation.
 - Continue improving JSON/CSV export for manifests and verification summaries.
-- Add external timestamp or institutional submission workflow for exported
-  hashes.
+- Add `evidence_seal.json`, witness receipts, and route-specific external
+  submission workflows for exported hashes or seal packages.
 - Add changed-file comparison view.
 
 Exit criteria:
@@ -357,7 +363,9 @@ explanation, backup folder selection, schedule setup, and a release smoke-test
 script. Signing, notarization, installer work, and non-macOS secure stores
 remain external release tasks. JSON LabArchives archives remain the primary
 path, with SQLite archive parsing now available through the local `sqlite3`
-command when JSON tables are absent.
+command when JSON tables are absent. The app now has a skippable `Certify Copy`
+action that prepares an email draft for witnessing a verified local backup-copy
+fingerprint.
 
 Exit criteria:
 
@@ -396,8 +404,9 @@ Recommended next implementation order:
 - Harden the experimental LaunchAgent path with signed helper packaging, better
   missed-run handling, and user-facing failure notifications.
 - Add richer search result grouping and search-index version migration.
-- Add external timestamp or institutional notarization workflow for exported
-  hashes.
+- Expand Evidence Witness Mode beyond manual email drafts, starting with
+  seal-package export and receipt storage before any automated network submitter
+  is enabled.
 - Continue platform-native secure storage beyond macOS Keychain.
 - Decide whether the experimental LaunchAgent should become a packaged helper or
   remain a developer/support tool.

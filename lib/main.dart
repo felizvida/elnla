@@ -412,6 +412,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
   bool _searchBusy = false;
   bool _preflightBusy = false;
   bool _auditBusy = false;
+  bool _certificationBusy = false;
   bool _openedDemoSchedule = false;
 
   @override
@@ -903,6 +904,177 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
         setState(() => _auditBusy = false);
       }
     }
+  }
+
+  Future<void> _showCertificationEmailDialog() async {
+    final backup = _selectedBackup;
+    if (backup == null || _certificationBusy) {
+      return;
+    }
+    final recipient = await _askCertificationEmailRecipient();
+    if (recipient == null) {
+      return;
+    }
+    setState(() {
+      _certificationBusy = true;
+      _status = 'Preparing certified backup-copy email...';
+    });
+    try {
+      final draft = await _service.createCertificationEmailDraft(backup);
+      final opened = await _openMailDraft(
+        recipient: recipient,
+        subject: draft.subject,
+        body: draft.body,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _integrityCheck = draft.audit.integrityCheck;
+        _status = opened
+            ? 'Certification email draft opened.'
+            : 'Certification email prepared and copied to the clipboard.';
+      });
+      if (!opened) {
+        await Clipboard.setData(
+          ClipboardData(text: 'Subject: ${draft.subject}\n\n${draft.body}'),
+        );
+      }
+      await _showCertificationEmailResult(draft: draft, openedMailApp: opened);
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _status = 'Certification email failed: $error');
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          icon: Icon(
+            Icons.warning_amber_outlined,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          title: const Text('Backup Copy Not Certified'),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Text(
+              'BenchVault only prepares a certification email when the selected local backup copy is verified. $error',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _certificationBusy = false);
+      }
+    }
+  }
+
+  Future<String?> _askCertificationEmailRecipient() async {
+    final controller = TextEditingController();
+    try {
+      return showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          icon: const Icon(Icons.verified_outlined, color: _nihSuccess),
+          title: const Text('Certify This Backup Copy'),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'BenchVault will open an email draft with the selected backup copy fingerprint. Sending it to a colleague, supervisor, SD, records staff, or a shared institutional mailbox creates an outside witness record.',
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'This certifies the local backup copy only. It does not certify the live LabArchives notebook or any later online edits.',
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Recipient email (optional)',
+                    hintText: 'colleague, supervisor, SD, or records mailbox',
+                    prefixIcon: Icon(Icons.alternate_email_outlined),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(null),
+              child: const Text('Skip'),
+            ),
+            FilledButton.icon(
+              onPressed: () =>
+                  Navigator.of(context).pop(controller.text.trim()),
+              icon: const Icon(Icons.outgoing_mail),
+              label: const Text('Open Email Draft'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _showCertificationEmailResult({
+    required BackupCertificationEmailDraft draft,
+    required bool openedMailApp,
+  }) async {
+    if (!mounted) {
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: Icon(
+          openedMailApp ? Icons.mark_email_read_outlined : Icons.content_copy,
+          color: _nihSuccess,
+        ),
+        title: Text(
+          openedMailApp
+              ? 'Certification Email Draft Opened'
+              : 'Certification Email Copied',
+        ),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                openedMailApp
+                    ? 'Review the draft and send it when you are ready. The email contains fingerprints and metadata only, not notebook contents or credentials.'
+                    : 'BenchVault could not open a local mail app, so it copied the subject and body to the clipboard.',
+              ),
+              const SizedBox(height: 12),
+              _IntegrityDetailLine(label: 'Subject', value: draft.subject),
+              _IntegrityDetailLine(
+                label: 'Hash anchor',
+                value: draft.audit.hashAnchorPath,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _selectSearchHit(NotebookSearchHit hit) async {
@@ -1438,6 +1610,22 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                       : const Icon(Icons.archive_outlined),
                   label: const Text('Check & Back Up Notebooks'),
                 ),
+              ),
+              IconButton(
+                tooltip: 'Certify selected backup copy by email',
+                onPressed:
+                    _busy ||
+                        _setupBusy ||
+                        _certificationBusy ||
+                        _selectedBackup == null
+                    ? null
+                    : _showCertificationEmailDialog,
+                icon: _certificationBusy
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.verified_outlined),
               ),
               const SizedBox(width: 12),
             ],
@@ -2129,7 +2317,7 @@ class _BackupHealthStrip extends StatelessWidget {
       if (retryableCount > 0)
         '$retryableCount retryable issue${retryableCount == 1 ? '' : 's'}',
     ];
-    return '${pieces.join(', ')}. Verified selected copies remain local tamper-evidence, not legal certification.';
+    return '${pieces.join(', ')}. Certification applies to selected local backup copies, not the live LabArchives notebook.';
   }
 }
 
@@ -6412,6 +6600,38 @@ Future<String?> _chooseDirectoryPath(
     }
   }
   return null;
+}
+
+Future<bool> _openMailDraft({
+  required String recipient,
+  required String subject,
+  required String body,
+}) async {
+  final uri = Uri(
+    scheme: 'mailto',
+    path: recipient.trim(),
+    queryParameters: {'subject': subject, 'body': body},
+  );
+  try {
+    if (Platform.isMacOS) {
+      final result = await Process.run('open', [uri.toString()]);
+      return result.exitCode == 0;
+    }
+    if (Platform.isWindows) {
+      final result = await Process.run('rundll32', [
+        'url.dll,FileProtocolHandler',
+        uri.toString(),
+      ]);
+      return result.exitCode == 0;
+    }
+    if (Platform.isLinux) {
+      final result = await Process.run('xdg-open', [uri.toString()]);
+      return result.exitCode == 0;
+    }
+  } catch (_) {
+    return false;
+  }
+  return false;
 }
 
 String _escapeAppleScript(String value) {

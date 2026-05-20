@@ -8,6 +8,9 @@ Most notebook owners should start with the Quickstart PDF. The rest of this
 folder is mainly for records staff, IT/security review, release review, and
 maintainers.
 
+The public Sphinx documentation site is deployed through GitHub Pages at
+`https://felizvida.github.io/elnla/`. Its source lives in `docs_site/`.
+
 ## Start Here
 
 - `user/BenchVault_Quickstart.pdf`: printable quickstart for notebook owners and
@@ -21,6 +24,10 @@ maintainers.
   scheduling, and platform support.
 - `trust_safety_and_correctness.md`: how BenchVault checks backups, warns about
   changed local files, and avoids writing to LabArchives.
+- `evidence_witness_architecture.md`: future design for institution-controlled
+  witness routes such as retained mailbox, trusted timestamping, immutable file
+  servers, object-lock storage, retention libraries, append-only logs, and
+  write-once media.
 
 ## Product And Release Planning
 

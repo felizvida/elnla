@@ -79,6 +79,8 @@ Start with the [Quickstart PDF](docs/user/BenchVault_Quickstart.pdf).
   viewer if any protected backup file changes later.
 - Exports local audit summaries for backup runs as Markdown, JSON, CSV, and a
   short external hash record without exposing credentials.
+- Offers a skippable `Certify Copy` action that opens a prepared witness email
+  for a verified local backup-copy fingerprint.
 - Stores credentials, notebook access records, notebook IDs, schedules, and
   backups locally or in the user-selected backup folder.
 - Supports manual backup plus daily or weekly scheduled backup while the app is
@@ -131,6 +133,7 @@ tool/
 
 - [Quickstart PDF](docs/user/BenchVault_Quickstart.pdf)
 - [Quickstart source](docs/user/quickstart.md)
+- [GitHub Pages documentation site](https://felizvida.github.io/elnla/)
 - [Trust, safety, and correctness model](docs/trust_safety_and_correctness.md)
 - [Strategic implementation plan](docs/strategic_plan.md)
 - [Implementation limitations](docs/implementation_limitations.md)

@@ -166,6 +166,24 @@ BenchVault writes four local report files under the selected backup run's
 Like the viewer warning, the audit export helps show whether local backup files
 changed after backup. It is not a legal certification by itself.
 
+## Certify A Backup Copy By Email
+
+After a backup copy is verified, you can choose `Certify Copy`. BenchVault opens
+a prepared email draft with the backup copy's fingerprint.
+
+Send the email to someone outside your own mailbox, such as a colleague,
+supervisor, SD, records staff, or a shared institutional mailbox. The email can
+serve as a witness record that this backup-copy fingerprint existed when the
+recipient's mail system received it.
+
+The email does not include notebook contents, attachments, credentials, or local
+absolute paths. It includes only the notebook name, backup ID, backup time, file
+counts, and digital fingerprints.
+
+This certifies the local backup copy. It does not certify the live LabArchives
+notebook, and it does not say anything about later edits made online after the
+backup was created.
+
 ## Supported Attachments
 
 LabArchives can attach documents of any file type and format. BenchVault

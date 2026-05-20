@@ -572,6 +572,20 @@ class BackupAuditExport {
   };
 }
 
+class BackupCertificationEmailDraft {
+  const BackupCertificationEmailDraft({
+    required this.generatedAt,
+    required this.subject,
+    required this.body,
+    required this.audit,
+  });
+
+  final DateTime generatedAt;
+  final String subject;
+  final String body;
+  final BackupAuditExport audit;
+}
+
 class BackupContentVerification {
   const BackupContentVerification({
     required this.archiveBytes,

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:benchvault/src/backup_models.dart';
 import 'package:benchvault/src/backup_service.dart';
+import 'package:benchvault/src/evidence_witness_models.dart';
 import 'package:benchvault/src/notebook_search_service.dart';
 import 'package:benchvault/src/preflight_models.dart';
 import 'package:benchvault/src/search_models.dart';
@@ -11,6 +12,26 @@ import 'package:benchvault/src/setup_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('future evidence witness plan documents external route options', () {
+    final plan = EvidenceWitnessPlan.futureImplementationPlan();
+    final routeIds = plan.routes.map((route) => route.route.id).toSet();
+
+    expect(plan.status, 'manual_email_available');
+    expect(routeIds, contains('manual_email_witness'));
+    expect(routeIds, contains('institution_mailbox'));
+    expect(routeIds, contains('trusted_timestamp_authority'));
+    expect(routeIds, contains('immutable_file_server_drop'));
+    expect(routeIds, contains('object_lock_storage'));
+    expect(routeIds, contains('retention_library'));
+    expect(routeIds, contains('transparency_log'));
+    expect(
+      plan.routes
+          .where((route) => route.payload.includesNotebookContent)
+          .map((route) => route.route.id),
+      contains('object_lock_storage'),
+    );
+  });
+
   test('backup settings persist schedule and selected backup root', () async {
     final root = await Directory.systemTemp.createTemp(
       'benchvault_settings_test_',
@@ -779,6 +800,10 @@ void main() {
     expect(tampered.isVerified, isFalse);
     expect(tampered.changedFiles, contains(sealed.archivePath));
     expect(tampered.statusTitle, 'Backup contents changed');
+    await expectLater(
+      service.createCertificationEmailDraft(sealed),
+      throwsA(isA<StateError>()),
+    );
   });
 
   test('integrity seal rejects broken local ledger chain', () async {
@@ -906,7 +931,23 @@ void main() {
     );
 
     final sealed = await service.sealBackupIntegrity(record);
+    final integrityManifest =
+        jsonDecode(
+              await File(
+                '${root.path}/backups/${sealed.integrityManifestPath}',
+              ).readAsString(),
+            )
+            as Map<String, Object?>;
+    expect(
+      (integrityManifest['evidenceWitnessPlan']
+          as Map<String, Object?>)['status'],
+      'manual_email_available',
+    );
+
     final audit = await service.exportAuditSummary(sealed);
+    final certificationDraft = await service.createCertificationEmailDraft(
+      sealed,
+    );
 
     expect(audit.markdownPath, isNot(startsWith(root.path)));
     expect(audit.jsonPath, isNot(startsWith(root.path)));
@@ -937,10 +978,25 @@ void main() {
             )
             as Map<String, Object?>;
     final diagnostics = auditJson['archiveDiagnostics'] as Map<String, Object?>;
+    final evidenceWitnessPlan =
+        auditJson['evidenceWitnessPlan'] as Map<String, Object?>;
     expect(diagnostics['sourceLayout'], 'sqlite');
     expect(diagnostics['attachmentCount'], 1);
     expect(diagnostics['attachmentThumbnailCount'], 1);
     expect(diagnostics['attachmentVersionCount'], 1);
+    expect(evidenceWitnessPlan['status'], 'manual_email_available');
+    expect(evidenceWitnessPlan['note'], contains('certification email draft'));
+    expect(certificationDraft.subject, contains('Audit Demo'));
+    expect(
+      certificationDraft.body,
+      contains('certifies the local BenchVault backup copy'),
+    );
+    expect(
+      certificationDraft.body,
+      contains('does not certify the live LabArchives notebook'),
+    );
+    expect(certificationDraft.body, contains('Manifest SHA-256'));
+    expect(certificationDraft.body, isNot(contains(root.path)));
 
     final afterExport = await service.verifyBackupIntegrity(sealed);
     expect(afterExport.isVerified, isTrue);

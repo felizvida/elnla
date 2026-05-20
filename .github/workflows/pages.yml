@@ -1,0 +1,71 @@
+name: Documentation Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'README.md'
+      - 'docs/**'
+      - 'docs_site/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Sphinx Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: docs_site/requirements.txt
+
+      - name: Install documentation dependencies
+        run: python -m pip install -r docs_site/requirements.txt
+
+      - name: Prepare documentation assets
+        run: python docs_site/prepare_assets.py
+
+      - name: Build Sphinx HTML
+        run: sphinx-build -b html -W --keep-going docs_site/source docs_site/_build/html
+
+      - name: Disable Jekyll processing
+        run: touch docs_site/_build/html/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs_site/_build/html
+
+  deploy:
+    name: Deploy GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

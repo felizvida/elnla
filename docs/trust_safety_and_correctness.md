@@ -1,6 +1,6 @@
 # BenchVault Trust, Safety, And Correctness Model
 
-Last reviewed: May 18, 2026.
+Last reviewed: May 20, 2026.
 
 This document explains how BenchVault works, what evidence it creates, how it
 checks backup correctness, and how it avoids changing the original LabArchives
@@ -26,6 +26,15 @@ make files impossible to change. A person or system with enough access to the
 computer or storage location could still change local files. Stronger evidence
 requires storing the exported fingerprint record, or the backup itself, in a
 separate controlled or write-once records system.
+
+For misconduct-resistant evidence against the notebook owner, a local seal alone
+is not enough. BenchVault needs a witness record the notebook owner cannot edit
+or delete. The first implementation is a skippable `Certify Copy` action that
+opens a prepared email draft for a colleague, supervisor, SD, records staff, or
+shared institutional mailbox. Stronger future routes include retained
+institution mailbox, trusted timestamp authority, institution API, immutable file
+server, object-lock storage, retention library, append-only log, or write-once
+media under separate custody.
 
 ## What This Means For Notebook Owners And Reviewers
 
@@ -192,6 +201,10 @@ attachments, BenchVault rejects paths that point outside the selected backup
 folder. This helps prevent malformed local backup metadata from tricking the
 viewer into opening unrelated files.
 
+The current integrity manifest also records an `evidenceWitnessPlan` field. It is
+marked `manual_email_available` today. It documents the implemented manual email
+witness route and the supported future automated witness routes.
+
 ## What This Does And Does Not Guarantee
 
 BenchVault can detect later changes to protected backup files as long as the
@@ -215,6 +228,36 @@ The strongest current local practice is:
 5. Protect the backup folder with operating-system permissions, full-disk
    encryption, institutional storage controls, and access logging where
    available.
+
+## Future Evidence Witness Mode
+
+BenchVault should leave room for a later Evidence Witness Mode. The mode should
+create a canonical evidence seal from the integrity manifest, then send only the
+seal hash or seal JSON to a destination controlled outside the notebook owner's
+account. Notebook contents should stay local unless an institution explicitly
+configures full-backup custody storage.
+
+The current implemented route is manual email witnessing. The app opens an email
+draft with the backup-copy fingerprint and clear scope language. Sending the
+email creates a practical outside timestamped record, but BenchVault cannot prove
+that the user actually sent the message unless a future route returns a receipt.
+
+Future automated witness routes should include:
+
+- institution-owned mailbox with retention or compliance controls,
+- trusted timestamp authority,
+- institution-controlled API with institutional signing key,
+- immutable file-server drop folder,
+- object-lock or WORM storage,
+- records-managed retention library,
+- append-only transparency log,
+- offline write-once media under separate custody.
+
+The viewer should eventually distinguish `Local seal`, `Certification email
+prepared`, `Witness pending`, `Witnessed`, `Institution archived`, and `Warning`.
+When the app says `certified backup copy`, the copy must explain that the
+certification applies to the local backup copy, not the live LabArchives
+notebook.
 
 ## How BenchVault Avoids Writing To Original Notebooks
 

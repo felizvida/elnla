@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'backup_models.dart';
 import 'backup_parser.dart';
 import 'attachment_format_support.dart';
+import 'evidence_witness_models.dart';
 import 'labarchives_client.dart';
 import 'preflight_models.dart';
 import 'readable_notebook_exporter.dart';
@@ -831,6 +832,8 @@ class BackupService {
       'backup': record.toJson(),
       'integrityCheck': check.toJson(),
       'archiveDiagnostics': archiveDiagnostics,
+      'evidenceWitnessPlan': EvidenceWitnessPlan.futureImplementationPlan()
+          .toJson(),
       'exports': {
         'markdownPath': markdownPath,
         'jsonPath': jsonPath,
@@ -852,6 +855,7 @@ class BackupService {
         hashAnchorPath: hashAnchorPath,
         manifestEntries: manifestEntries,
         archiveDiagnostics: archiveDiagnostics,
+        evidenceWitnessPlan: EvidenceWitnessPlan.futureImplementationPlan(),
       ),
     );
     await csvFile.writeAsString(_auditCsv(manifestEntries));
@@ -860,6 +864,7 @@ class BackupService {
         record: record,
         check: check,
         generatedAt: generatedAt,
+        evidenceWitnessPlan: EvidenceWitnessPlan.futureImplementationPlan(),
       ),
     );
 
@@ -870,6 +875,25 @@ class BackupService {
       csvPath: csvPath,
       hashAnchorPath: hashAnchorPath,
       integrityCheck: check,
+    );
+  }
+
+  Future<BackupCertificationEmailDraft> createCertificationEmailDraft(
+    BackupRecord record,
+  ) async {
+    final audit = await exportAuditSummary(record);
+    final check = audit.integrityCheck;
+    if (!check.isVerified) {
+      throw StateError(
+        'This backup copy cannot be certified because its local integrity check is not verified: ${check.summary}',
+      );
+    }
+    final subject = 'BenchVault certified backup copy: ${record.notebookName}';
+    return BackupCertificationEmailDraft(
+      generatedAt: audit.generatedAt,
+      subject: subject,
+      body: _certificationEmailBody(record: record, audit: audit),
+      audit: audit,
     );
   }
 
@@ -947,6 +971,7 @@ class BackupService {
     required String hashAnchorPath,
     required List<Map<String, Object?>> manifestEntries,
     required Map<String, Object?> archiveDiagnostics,
+    required EvidenceWitnessPlan evidenceWitnessPlan,
   }) {
     final buffer = StringBuffer()
       ..writeln('# BenchVault Backup Audit Summary')
@@ -972,6 +997,7 @@ class BackupService {
       ..writeln('- Machine-readable JSON: `$jsonPath`')
       ..writeln('- Integrity file CSV: `$csvPath`')
       ..writeln('- External hash anchor: `$hashAnchorPath`')
+      ..writeln('- External witness status: `${evidenceWitnessPlan.status}`')
       ..writeln()
       ..writeln('## Original Attachment Verification');
     final verification = record.contentVerification;
@@ -1052,6 +1078,18 @@ class BackupService {
     _auditPathSection(buffer, 'Unexpected files', check.extraFiles);
     buffer
       ..writeln()
+      ..writeln('## Future Evidence Witness Routes')
+      ..writeln()
+      ..writeln(evidenceWitnessPlan.note)
+      ..writeln();
+    for (final route in evidenceWitnessPlan.routes) {
+      buffer
+        ..writeln('- `${route.route.label}`: ${route.implementationNote}')
+        ..writeln('  Payload: `${route.payload.label}`')
+        ..writeln('  Control: ${route.controlRequirement}');
+    }
+    buffer
+      ..writeln()
       ..writeln('## Protected Files')
       ..writeln()
       ..writeln(
@@ -1103,6 +1141,7 @@ class BackupService {
     required BackupRecord record,
     required BackupIntegrityCheck check,
     required DateTime generatedAt,
+    required EvidenceWitnessPlan evidenceWitnessPlan,
   }) {
     final buffer = StringBuffer()
       ..writeln('BenchVault external hash anchor')
@@ -1116,9 +1155,62 @@ class BackupService {
       ..writeln(
         'Sealed manifest SHA-256: ${check.sealedManifestSha256 ?? 'unavailable'}',
       )
+      ..writeln('External witness status: ${evidenceWitnessPlan.status}')
       ..writeln()
       ..writeln(
-        'Store this text or just the manifest SHA-256 in an institutional records system, WORM storage, S3 Object Lock bucket, or another append-only location to strengthen later originality review.',
+        'Future witness routes include institution-owned mailbox, trusted timestamp authority, institution API, immutable file-server drop, object-lock storage, retention library, append-only transparency log, or write-once media. Store this text or just the manifest SHA-256 in a location the notebook owner cannot rewrite to strengthen later originality review.',
+      );
+    return buffer.toString();
+  }
+
+  String _certificationEmailBody({
+    required BackupRecord record,
+    required BackupAuditExport audit,
+  }) {
+    final check = audit.integrityCheck;
+    final buffer = StringBuffer()
+      ..writeln('BenchVault certified backup copy witness')
+      ..writeln()
+      ..writeln(
+        'I am sending this backup fingerprint so this email can serve as an independent witness record for the sealed local backup copy below.',
+      )
+      ..writeln()
+      ..writeln('Scope')
+      ..writeln(
+        '- This certifies the local BenchVault backup copy listed in this email.',
+      )
+      ..writeln(
+        '- It does not certify the live LabArchives notebook or any later online edits.',
+      )
+      ..writeln(
+        '- This email includes fingerprints and metadata only; it does not include notebook contents, attachments, credentials, or local absolute paths.',
+      )
+      ..writeln()
+      ..writeln('Certified backup copy')
+      ..writeln('- Notebook: ${record.notebookName}')
+      ..writeln('- Backup ID: ${record.id}')
+      ..writeln('- Backup created: ${record.createdAt.toIso8601String()}')
+      ..writeln(
+        '- Certification email generated: ${audit.generatedAt.toIso8601String()}',
+      )
+      ..writeln('- Integrity status: ${check.statusTitle}')
+      ..writeln('- Integrity summary: ${check.summary}')
+      ..writeln('- Protected files checked: ${check.checkedFileCount}')
+      ..writeln('- Protected bytes checked: ${check.checkedBytes}')
+      ..writeln('- Integrity manifest: ${check.manifestPath ?? 'missing'}')
+      ..writeln('- Manifest SHA-256: ${check.manifestSha256 ?? 'unavailable'}')
+      ..writeln(
+        '- Sealed manifest SHA-256: ${check.sealedManifestSha256 ?? 'unavailable'}',
+      )
+      ..writeln()
+      ..writeln('Audit files saved under the selected BenchVault backup folder')
+      ..writeln('- Markdown summary: ${audit.markdownPath}')
+      ..writeln('- JSON summary: ${audit.jsonPath}')
+      ..writeln('- Integrity CSV: ${audit.csvPath}')
+      ..writeln('- Hash anchor: ${audit.hashAnchorPath}')
+      ..writeln()
+      ..writeln(
+        'Please keep this email if you are willing to act as a witness that this backup-copy fingerprint existed when your mail system received it.',
       );
     return buffer.toString();
   }
@@ -2123,6 +2215,8 @@ class BackupService {
       'totalBytes': totalBytes,
       'note':
           'Tamper-evident SHA-256 seal for this local backup. It detects later byte changes to protected files, but it is not a legal certification by itself.',
+      'evidenceWitnessPlan': EvidenceWitnessPlan.futureImplementationPlan()
+          .toJson(),
       'files': files,
     };
   }

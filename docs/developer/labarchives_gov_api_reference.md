@@ -504,6 +504,15 @@ Append notes here as coding work reveals practical behavior.
 - BenchVault backup storage convention: the user-selected backup folder contains `notebooks/<notebook>/<year>/<month>/<day>/<run>/` for archives, extracted JSON, render sidecars, and per-notebook records; `runs/<year>/<month>/<day>/` stores run manifests.
 - Readable/search sidecar convention: each successful backup run also contains `readable/notebook.md` and `readable/search_chunks.jsonl`. These are derived from `render_notebook.json`, use backup-folder-relative attachment paths, and are regenerated for older backups on first search if missing.
 - Integrity seal convention: after the archive, extracted files, render JSON, readable sidecars, original manifest, and backup record are written, create `integrity_manifest.json` with SHA-256 hashes for every protected backup-run file except the integrity manifest itself. Append the manifest hash to ignored `local_credentials/integrity_ledger.jsonl` as a local hash-chain ledger. The viewer verifies both the file hashes and the local seal before displaying the backup status; this is tamper-evidence, not a standalone legal certification.
+- Evidence witness convention: local-only seals cannot defeat a notebook owner who
+  controls the app, backup folder, local clock, and local ledger. Keep witness
+  code route-based and explicit. The implemented first route is manual email
+  witnessing: `Certify Copy` prepares a mail draft with the verified backup-copy
+  fingerprint and scope note. Future automated routes include institution
+  mailbox, trusted timestamp authority, institution API, immutable file-server
+  drop, object-lock storage, retention library, append-only transparency log, and
+  write-once media. Write `evidenceWitnessPlan` with status
+  `manual_email_available` until an automated route can return a receipt.
 - NIH visual convention: use an NIH/HHS-aligned blue-first palette for the app and public assets. Primary blue `#005ea2`, dark blue `#162e51`, light blue `#e5faff`, gold accent `#face00`, and cool neutral surfaces keep the app close to the NIH/HHS web environment while preserving semantic status colors.
 - Setup wizard convention: first-launch setup should stay a short `Authorize`,
   `Store`, `Search`, `Review` flow. Keep the read-only/owner-only warning

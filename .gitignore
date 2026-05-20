@@ -28,6 +28,7 @@ secrets/
 # Python local artifacts
 __pycache__/
 *.py[cod]
+.venv*/
 .DS_Store
 
 # Flutter/Dart local artifacts
@@ -41,3 +42,6 @@ dist/
 
 # App-created local backups
 backups/
+
+# Sphinx local build output
+docs_site/_build/

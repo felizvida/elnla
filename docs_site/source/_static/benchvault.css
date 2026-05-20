@@ -1,0 +1,122 @@
+:root {
+  --benchvault-blue: #005ea2;
+  --benchvault-blue-dark: #162e51;
+  --benchvault-blue-light: #e5faff;
+  --benchvault-gold: #face00;
+  --benchvault-mist: #eef6f8;
+  --benchvault-border: #d5dee3;
+  --benchvault-success: #0f6460;
+  --benchvault-text: #1c1d1f;
+}
+
+body {
+  color: var(--benchvault-text);
+}
+
+div.document {
+  max-width: 1180px;
+}
+
+div.body h1,
+div.body h2,
+div.body h3,
+div.body h4 {
+  color: var(--benchvault-blue-dark);
+  letter-spacing: 0;
+}
+
+div.body h1 {
+  border-bottom: 3px solid var(--benchvault-gold);
+  padding-bottom: 0.25rem;
+}
+
+a,
+a.reference {
+  color: var(--benchvault-blue);
+}
+
+a:hover {
+  color: var(--benchvault-blue-dark);
+}
+
+div.sphinxsidebar {
+  font-size: 0.95rem;
+}
+
+div.sphinxsidebar h3,
+div.sphinxsidebar h4 {
+  color: var(--benchvault-blue-dark);
+}
+
+div.sphinxsidebarwrapper p.logo {
+  text-align: left;
+}
+
+div.sphinxsidebarwrapper p.logo img {
+  max-width: 84px;
+}
+
+div.admonition,
+div.note,
+div.warning {
+  border-radius: 6px;
+  border: 1px solid var(--benchvault-border);
+  box-shadow: none;
+}
+
+div.admonition p.admonition-title,
+div.note p.admonition-title {
+  background: var(--benchvault-blue-light);
+  color: var(--benchvault-blue-dark);
+  border-bottom: 1px solid var(--benchvault-border);
+}
+
+div.warning p.admonition-title {
+  background: #fff5c2;
+  color: #5c3b00;
+}
+
+.hero {
+  margin: 0 0 1.6rem;
+  border: 1px solid var(--benchvault-border);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff, var(--benchvault-mist));
+  overflow: hidden;
+}
+
+.hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin: 1rem 0 1.5rem;
+}
+
+.doc-card {
+  border: 1px solid var(--benchvault-border);
+  border-radius: 8px;
+  padding: 1rem;
+  background: #fff;
+}
+
+.doc-card strong {
+  color: var(--benchvault-blue-dark);
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(15, 100, 96, 0.12);
+  color: var(--benchvault-success);
+  border: 1px solid rgba(15, 100, 96, 0.28);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
