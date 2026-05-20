@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 
+import 'ai_api_error_formatter.dart';
 import 'backup_service.dart';
 import 'search_models.dart';
 
@@ -255,33 +256,56 @@ class HelpSearchService {
     required List<HelpSearchHit> hits,
     required OpenAiSearchSettings settings,
   }) async {
+    final requestedModel = settings.model.trim().isEmpty
+        ? OpenAiSearchSettings.defaultModel
+        : settings.model.trim();
+    final candidateModels = _candidateModels(requestedModel);
+    Object? lastError;
+    for (final model in candidateModels) {
+      try {
+        return await _postOpenAi(
+          query: query,
+          hits: hits,
+          settings: settings,
+          model: model,
+        );
+      } catch (error) {
+        lastError = error;
+        if (!isLikelyModelAvailabilityError(error)) {
+          rethrow;
+        }
+      }
+    }
+    throw lastError ?? StateError('AI-assisted help failed.');
+  }
+
+  Future<String> _postOpenAi({
+    required String query,
+    required List<HelpSearchHit> hits,
+    required OpenAiSearchSettings settings,
+    required String model,
+  }) async {
     final client = HttpClient();
     try {
       final request = await client
           .postUrl(Uri.https('api.openai.com', '/v1/responses'))
           .timeout(const Duration(seconds: 20));
       request.headers
-        ..set(HttpHeaders.authorizationHeader, 'Bearer ${settings.apiKey}')
+        ..set(
+          HttpHeaders.authorizationHeader,
+          'Bearer ${settings.apiKey.trim()}',
+        )
         ..set(HttpHeaders.contentTypeHeader, ContentType.json.mimeType);
       request.write(
         jsonEncode({
-          'model': settings.model.trim().isEmpty
-              ? OpenAiSearchSettings.defaultModel
-              : settings.model.trim(),
+          'model': model,
+          'store': false,
           'reasoning': {'effort': 'low'},
           'text': {'verbosity': 'low'},
-          'input': [
-            {
-              'role': 'system',
-              'content':
-                  'Answer BenchVault help questions using only the supplied project documentation excerpts. Use numbered source references like [1]. Be direct and practical. Do not ask for or reveal credentials.',
-            },
-            {
-              'role': 'user',
-              'content':
-                  'Question: $query\n\nBenchVault project documentation excerpts:\n${_openAiContext(hits)}',
-            },
-          ],
+          'instructions':
+              'Answer BenchVault help questions using only the supplied project documentation excerpts. Use numbered source references like [1]. Be direct and practical. Do not ask for or reveal credentials.',
+          'input':
+              'Question: $query\n\nBenchVault project documentation excerpts:\n${_openAiContext(hits)}',
         }),
       );
       final response = await request.close().timeout(
@@ -289,9 +313,7 @@ class HelpSearchService {
       );
       final responseBody = await utf8.decoder.bind(response).join();
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw StateError(
-          'HTTP ${response.statusCode}: ${_redact(responseBody)}',
-        );
+        throw AiApiHttpException(response.statusCode, responseBody);
       }
       final decoded = jsonDecode(responseBody);
       if (decoded is! Map<String, Object?>) {
@@ -301,6 +323,13 @@ class HelpSearchService {
     } finally {
       client.close(force: true);
     }
+  }
+
+  List<String> _candidateModels(String requestedModel) {
+    if (requestedModel != OpenAiSearchSettings.defaultModel) {
+      return [requestedModel];
+    }
+    return const [OpenAiSearchSettings.defaultModel, 'gpt-5'];
   }
 
   String _openAiContext(List<HelpSearchHit> hits) {
@@ -415,12 +444,6 @@ String _fallbackTitle(String path) {
       .where((part) => part.isNotEmpty)
       .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
       .join(' ');
-}
-
-String _redact(String value) {
-  return value
-      .replaceAll(RegExp(r'sk-[A-Za-z0-9_-]+'), 'sk-...')
-      .replaceAll(RegExp(r'Bearer\s+[A-Za-z0-9._-]+'), 'Bearer ...');
 }
 
 String _join(String first, String second) {

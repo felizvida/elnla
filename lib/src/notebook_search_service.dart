@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'ai_api_error_formatter.dart';
 import 'backup_service.dart';
 import 'search_models.dart';
 
@@ -466,32 +467,55 @@ class NotebookSearchService {
     required List<NotebookSearchHit> hits,
     required OpenAiSearchSettings settings,
   }) async {
+    final requestedModel = settings.model.trim().isEmpty
+        ? OpenAiSearchSettings.defaultModel
+        : settings.model.trim();
+    final candidateModels = _candidateModels(requestedModel);
+    Object? lastError;
+    for (final model in candidateModels) {
+      try {
+        return await _postOpenAi(
+          query: query,
+          hits: hits,
+          settings: settings,
+          model: model,
+        );
+      } catch (error) {
+        lastError = error;
+        if (!isLikelyModelAvailabilityError(error)) {
+          rethrow;
+        }
+      }
+    }
+    throw lastError ?? StateError('AI-assisted search failed.');
+  }
+
+  Future<String> _postOpenAi({
+    required String query,
+    required List<NotebookSearchHit> hits,
+    required OpenAiSearchSettings settings,
+    required String model,
+  }) async {
     final client = HttpClient();
     try {
       final request = await client
           .postUrl(Uri.https('api.openai.com', '/v1/responses'))
           .timeout(const Duration(seconds: 20));
       request.headers
-        ..set(HttpHeaders.authorizationHeader, 'Bearer ${settings.apiKey}')
+        ..set(
+          HttpHeaders.authorizationHeader,
+          'Bearer ${settings.apiKey.trim()}',
+        )
         ..set(HttpHeaders.contentTypeHeader, ContentType.json.mimeType);
       final body = jsonEncode({
-        'model': settings.model.trim().isEmpty
-            ? OpenAiSearchSettings.defaultModel
-            : settings.model.trim(),
+        'model': model,
+        'store': false,
         'reasoning': {'effort': 'low'},
         'text': {'verbosity': 'low'},
-        'input': [
-          {
-            'role': 'system',
-            'content':
-                'Answer questions about backed-up lab notebooks using only the supplied excerpts. Use numbered source references like [1]. If the excerpts do not contain the answer, say what is missing. Never ask for or reveal credentials.',
-          },
-          {
-            'role': 'user',
-            'content':
-                'Question: $query\n\nBacked-up notebook excerpts:\n${_openAiContext(hits)}',
-          },
-        ],
+        'instructions':
+            'Answer questions about backed-up lab notebooks using only the supplied excerpts. Use numbered source references like [1]. If the excerpts do not contain the answer, say what is missing. Never ask for or reveal credentials.',
+        'input':
+            'Question: $query\n\nBacked-up notebook excerpts:\n${_openAiContext(hits)}',
       });
       request.write(body);
       final response = await request.close().timeout(
@@ -499,7 +523,7 @@ class NotebookSearchService {
       );
       final responseBody = await utf8.decoder.bind(response).join();
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw StateError('HTTP ${response.statusCode}: $_redact(responseBody)');
+        throw AiApiHttpException(response.statusCode, responseBody);
       }
       final json = jsonDecode(responseBody);
       if (json is! Map<String, Object?>) {
@@ -509,6 +533,13 @@ class NotebookSearchService {
     } finally {
       client.close(force: true);
     }
+  }
+
+  List<String> _candidateModels(String requestedModel) {
+    if (requestedModel != OpenAiSearchSettings.defaultModel) {
+      return [requestedModel];
+    }
+    return const [OpenAiSearchSettings.defaultModel, 'gpt-5'];
   }
 
   String _openAiContext(List<NotebookSearchHit> hits) {
@@ -566,7 +597,7 @@ class NotebookSearchService {
   }
 
   String _redact(String value) {
-    return value.replaceAll(RegExp(r'sk-[A-Za-z0-9_-]+'), 'sk-...');
+    return redactAiApiSensitiveText(value);
   }
 
   String _briefError(Object error) {
