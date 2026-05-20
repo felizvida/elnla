@@ -29,6 +29,9 @@
   --bv-note-text: #36414d;
   --bv-label-bg: rgba(0, 94, 162, 0.08);
   --bv-lede: #31404e;
+  --bv-key-bg: #f4f7fb;
+  --bv-key-text: #162e51;
+  --bv-key-border: #aab8c6;
   --pst-color-primary: #005ea2;
   --pst-color-secondary: #0f6460;
   --pst-color-accent: #face00;
@@ -77,6 +80,9 @@ html[data-theme="dark"] {
   --bv-note-text: #f4e7b1;
   --bv-label-bg: rgba(142, 208, 255, 0.14);
   --bv-lede: #c8d8e4;
+  --bv-key-bg: #26384b;
+  --bv-key-text: #f4f9ff;
+  --bv-key-border: #6e859b;
   --pst-color-background: var(--bv-page-bg);
   --pst-color-surface: var(--bv-surface);
   --pst-color-on-background: var(--bv-text);
@@ -131,6 +137,42 @@ a:hover {
 .bd-header .navbar-nav .nav-link:hover,
 .bd-header .navbar-icon-links .nav-link:hover {
   color: var(--bv-link) !important;
+}
+
+.search-button-field {
+  background: var(--bv-card-bg) !important;
+  border-color: var(--bv-border) !important;
+  color: var(--bv-heading) !important;
+}
+
+.search-button-field:hover,
+.search-button-field:focus {
+  border-color: var(--bv-link) !important;
+  color: var(--bv-link) !important;
+}
+
+.search-button__default-text {
+  color: inherit;
+}
+
+.search-button__kbd-shortcut {
+  color: var(--bv-muted) !important;
+  font-weight: 700;
+}
+
+.search-button__kbd-shortcut kbd,
+kbd.kbd-shortcut__modifier {
+  min-width: 1.45rem;
+  padding: 0.13rem 0.35rem;
+  border: 1px solid var(--bv-key-border) !important;
+  border-radius: 5px;
+  background: var(--bv-key-bg) !important;
+  box-shadow: none !important;
+  color: var(--bv-key-text) !important;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .navbar-header-items,
