@@ -506,18 +506,20 @@ class NotebookSearchService {
           HttpHeaders.authorizationHeader,
           'Bearer ${settings.apiKey.trim()}',
         )
-        ..set(HttpHeaders.contentTypeHeader, ContentType.json.mimeType);
+        ..set(HttpHeaders.contentTypeHeader, ContentType.json.toString());
       final body = jsonEncode({
         'model': model,
         'store': false,
         'reasoning': {'effort': 'low'},
         'text': {'verbosity': 'low'},
-        'instructions':
-            'Answer questions about backed-up lab notebooks using only the supplied excerpts. Use numbered source references like [1]. If the excerpts do not contain the answer, say what is missing. Never ask for or reveal credentials.',
-        'input':
-            'Question: $query\n\nBacked-up notebook excerpts:\n${_openAiContext(hits)}',
+        'instructions': sanitizeAiApiText(
+          'Answer questions about backed-up lab notebooks using only the supplied excerpts. Use numbered source references like [1]. If the excerpts do not contain the answer, say what is missing. Never ask for or reveal credentials.',
+        ),
+        'input': sanitizeAiApiText(
+          'Question: $query\n\nBacked-up notebook excerpts:\n${_openAiContext(hits)}',
+        ),
       });
-      request.write(body);
+      request.add(utf8.encode(body));
       final response = await request.close().timeout(
         const Duration(seconds: 90),
       );

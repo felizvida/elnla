@@ -295,19 +295,20 @@ class HelpSearchService {
           HttpHeaders.authorizationHeader,
           'Bearer ${settings.apiKey.trim()}',
         )
-        ..set(HttpHeaders.contentTypeHeader, ContentType.json.mimeType);
-      request.write(
-        jsonEncode({
-          'model': model,
-          'store': false,
-          'reasoning': {'effort': 'low'},
-          'text': {'verbosity': 'low'},
-          'instructions':
-              'Answer BenchVault help questions using only the supplied project documentation excerpts. Use numbered source references like [1]. Be direct and practical. Do not ask for or reveal credentials.',
-          'input':
-              'Question: $query\n\nBenchVault project documentation excerpts:\n${_openAiContext(hits)}',
-        }),
-      );
+        ..set(HttpHeaders.contentTypeHeader, ContentType.json.toString());
+      final body = jsonEncode({
+        'model': model,
+        'store': false,
+        'reasoning': {'effort': 'low'},
+        'text': {'verbosity': 'low'},
+        'instructions': sanitizeAiApiText(
+          'Answer BenchVault help questions using only the supplied project documentation excerpts. Use numbered source references like [1]. Be direct and practical. Do not ask for or reveal credentials.',
+        ),
+        'input': sanitizeAiApiText(
+          'Question: $query\n\nBenchVault project documentation excerpts:\n${_openAiContext(hits)}',
+        ),
+      });
+      request.add(utf8.encode(body));
       final response = await request.close().timeout(
         const Duration(seconds: 90),
       );

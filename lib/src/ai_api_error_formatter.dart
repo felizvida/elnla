@@ -55,6 +55,37 @@ String redactAiApiSensitiveText(String value) {
   return redacted;
 }
 
+String sanitizeAiApiText(String value) {
+  final buffer = StringBuffer();
+  for (var index = 0; index < value.length; index++) {
+    final codeUnit = value.codeUnitAt(index);
+    if (_isHighSurrogate(codeUnit)) {
+      if (index + 1 < value.length) {
+        final next = value.codeUnitAt(index + 1);
+        if (_isLowSurrogate(next)) {
+          final codePoint =
+              0x10000 + ((codeUnit - 0xD800) << 10) + (next - 0xDC00);
+          buffer.writeCharCode(codePoint);
+          index++;
+          continue;
+        }
+      }
+      buffer.write('?');
+      continue;
+    }
+    if (_isLowSurrogate(codeUnit)) {
+      buffer.write('?');
+      continue;
+    }
+    buffer.writeCharCode(codeUnit);
+  }
+  return buffer.toString();
+}
+
+bool _isHighSurrogate(int codeUnit) => codeUnit >= 0xD800 && codeUnit <= 0xDBFF;
+
+bool _isLowSurrogate(int codeUnit) => codeUnit >= 0xDC00 && codeUnit <= 0xDFFF;
+
 String? _messageFromDecodedJson(Object? decoded) {
   if (decoded is String) {
     return decoded;

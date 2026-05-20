@@ -40,4 +40,12 @@ void main() {
 
     expect(isLikelyModelAvailabilityError(error), isFalse);
   });
+
+  test('sanitizes lone surrogate code units before JSON encoding', () {
+    final sanitized = sanitizeAiApiText('valid \uD83D\uDC1F bad \uD800 tail');
+
+    expect(sanitized, contains('valid'));
+    expect(sanitized, contains('bad ? tail'));
+    expect(sanitized.runes, isNot(contains(0xD800)));
+  });
 }
