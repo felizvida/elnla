@@ -2,79 +2,70 @@
 
 # BenchVault
 
-BenchVault is a macOS-first LabArchives backup and read-only viewer for
-electronic lab notebooks. Eligible users can use it to preserve the
-full-size LabArchives archive, verify original attachment files, and browse
-backed-up notebooks without writing anything back to LabArchives.
+**Public beta:** BenchVault helps LabArchives notebook owners make full-size
+local backup copies, review them offline, verify preserved attachments, and get
+a warning if protected local backup files change later.
 
-This build is for the FedRAMP-authorized LabArchives environment used at NIH.
-BenchVault uses the shorter name `LabArchives` in the app and user documents.
+It is built for labs that need more than a lightweight web export: local access
+during outages or travel, readable review copies, original attachment
+preservation, integrity checks, and search that works even when the notebook
+website is unavailable.
 
-## Why It Exists
+[Download the latest beta](https://github.com/felizvida/elnla/releases/latest)
+· [Read the Quickstart PDF](docs/user/BenchVault_Quickstart.pdf)
+· [Open the documentation site](https://felizvida.github.io/elnla/)
 
-LabArchives is the working notebook system, but there is no trivial way to make
-a complete, local, inspectable backup of the LabArchives notebooks that already
-exist. Vendor assurance that online notebooks are protected is useful, but it
-does not solve the backup problem. A hosted copy is not the same as an
-independent preservation copy: accounts and permissions can change, exports can
-fail, services can be unavailable, and a lab transition or review may need files
-that are already under local or institutional control.
+This build targets the FedRAMP-authorized LabArchives environment used at NIH.
+The app and user-facing docs use the shorter name `LabArchives`.
 
-There are also ordinary moments when an offline viewer is the difference between
-having the record and waiting for access: the LabArchives site may be down, the
-Internet may be down, a traveler may be somewhere with no reliable Wi-Fi, or a
-review may happen in a room where network access is limited.
+## Why Try It
 
-LabArchives' web UI does offer `Create Offline Notebook`, which generates a
-read-only HTML ZIP for offline viewing. That is useful, but it is not the same
-as a full-size preservation backup: LabArchives documents that files larger than
-250 MB are not included in that offline export, and local testing has also found
-attachment edge cases where export behavior matters.
+- **Full-size backup workflow.** BenchVault downloads the full-size
+  LabArchives archive when the signed-in account is allowed to do so.
+- **Offline read-only viewer.** Browse backed-up pages, comments, attachments,
+  and readable search copies without writing anything back to LabArchives.
+- **Attachment confidence.** Check whether reported original files were
+  preserved, then preview common lab formats such as PDF, Office, CSV, FASTA,
+  Sanger traces, Jupyter notebooks, TIFF, ZIP, images, and media.
+- **Tamper-evidence for local copies.** Each successful backup receives local
+  file fingerprints; the viewer warns if protected files change later.
+- **Optional AI-assisted search.** Save an AI API key locally to ask questions
+  over selected backed-up excerpts, with links back to source pages. Local
+  search works without an AI key.
 
-BenchVault fills that gap. It downloads the full-size LabArchives archive when
-the signed-in account is allowed to do so, checks that reported original
-attachments came through, records local file fingerprints, and gives the lab a
-read-only offline viewer for the backed-up copy.
+## Who It Is For
 
-## For Notebook Owners
+BenchVault is useful for notebook owners, lab managers, research integrity
+staff, data stewards, and scientific IT teams who need local review copies of
+LabArchives notebooks.
 
-Use BenchVault when you need a local, read-only preservation copy of LabArchives
-notebooks you own. The app helps you:
+At NIH, full-size LabArchives backup is generally owner-only. A notebook may be
+visible to an account but still fail full-size backup if that account is not the
+notebook owner.
 
-- Choose where backups should be stored.
-- Back up eligible notebooks.
-- See which notebooks were backed up, skipped, or need owner action.
-- Confirm expected original attachment files were preserved.
-- Read and search backed-up notebooks offline.
-- Get a warning if a protected local backup file changes later.
+## Try The Demo First
 
-Start with the [Quickstart PDF](docs/user/BenchVault_Quickstart.pdf).
+BenchVault ships with a synthetic notebook copy that opens before any
+LabArchives setup. Use it to evaluate the viewer without credentials.
 
-## macOS Beta Warning
+The demo shows:
+
+- A broad preview gallery: CSV, FASTA, Sanger trace, SnapGene-style DNA, SDF
+  chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and media attachments.
+- A verified local integrity seal and `Certify Copy` witness-email draft.
+- AI-assisted search behavior plus the local fallback search path.
+
+## Public Beta Status
+
+macOS is the primary beta target. Windows and iPadOS builds are generated by CI
+for validation, but still need broader platform testing before they should be
+treated as production-ready.
 
 Current macOS beta builds are unsigned and not notarized yet. macOS may say it
-cannot verify `BenchVault.app` and may offer to move it to the Trash. Only
-bypass that warning for a release you intentionally downloaded from this GitHub
-repository. When the release includes `SHA256SUMS-macOS.txt`, compare the
-downloaded zip checksum before opening it.
-
-To launch an unsigned beta on macOS: unzip the release, move `BenchVault.app` to
-`Applications` or another folder you control, then use `System Settings` >
-`Privacy & Security` > `Open Anyway`. If that button is not visible,
-Control-click `BenchVault.app`, choose `Open`, then confirm.
-
-## Try The Demo Backup
-
-BenchVault includes a synthetic NICHD-style notebook copy that can be opened
-before LabArchives setup. The demo is designed to show the product at full
-strength:
-
-- A preview gallery with CSV, FASTA, Sanger trace, SnapGene-style DNA, SDF
-  chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and media attachments.
-- A verified local integrity seal so `Certify Copy` can prepare the same
-  witness-email draft used for real backup copies.
-- An AI-assisted search showcase with links back to source pages, plus the local
-  fallback search path that works without an AI key.
+cannot verify `BenchVault.app` and may offer to move it to the Trash. Download
+only from this GitHub repository, compare the release checksum when possible,
+then use `System Settings` > `Privacy & Security` > `Open Anyway` or
+Control-click `BenchVault.app` > `Open` if you decide to run the beta.
 
 ## Screenshots
 

@@ -239,7 +239,8 @@ kbd.kbd-shortcut__modifier {
   line-height: 1.58;
 }
 
-.bd-article > section#benchvault-documentation > h1 {
+.bd-article > section#benchvault-documentation > h1,
+.bd-article > section#benchvault-public-beta > h1 {
   display: none;
 }
 
@@ -249,7 +250,7 @@ kbd.kbd-shortcut__modifier {
 
 .bv-hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(460px, 1.32fr);
+  grid-template-columns: minmax(360px, 1fr) minmax(420px, 1.05fr);
   align-items: center;
   gap: clamp(1.6rem, 4vw, 3rem);
   padding: clamp(2rem, 4vw, 3.4rem);
@@ -327,9 +328,48 @@ kbd.kbd-shortcut__modifier {
   color: var(--bv-note-text);
 }
 
+.bv-beta-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 1.35rem 0 1.5rem;
+}
+
+.bv-beta-strip > div {
+  min-height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--bv-border);
+  border-radius: 8px;
+  background: var(--bv-card-bg);
+}
+
+.bv-beta-strip__number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--benchvault-blue);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.bv-beta-strip strong {
+  color: var(--bv-heading);
+}
+
+.bv-beta-strip p {
+  margin: 0.55rem 0 0;
+  color: var(--bv-muted);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
 .bv-feature-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.9rem;
   margin: 1.5rem 0;
 }
@@ -470,6 +510,7 @@ table.docutils {
   }
 
   .bv-feature-grid,
+  .bv-beta-strip,
   .bv-paths,
   .bv-screenshot-row {
     grid-template-columns: 1fr;

@@ -1,16 +1,16 @@
-# BenchVault Documentation
+# BenchVault Public Beta
 
 ```{raw} html
 <div class="bv-landing">
   <section class="bv-hero">
     <div class="bv-hero__copy">
-      <p class="bv-kicker">LabArchives GOV backup and offline review</p>
-      <h1>LabArchives GOV backups, offline and verifiable.</h1>
-      <p class="bv-lede">A macOS-first desktop app for full-size LabArchives GOV backups, offline review when the site or network is unavailable, broad attachment previews, original-file checks, OpenAI search with citations, and certified-copy witness emails.</p>
+      <p class="bv-kicker">Public beta · macOS first</p>
+      <h1>BenchVault public beta</h1>
+      <p class="bv-lede">Full-size LabArchives backups you can read offline. Preserve original attachments, preview research files, search local readable copies, and get warnings if protected backup files change later.</p>
       <div class="bv-actions" aria-label="Primary documentation links">
-        <a class="bv-button bv-button--primary" href="quickstart.html">Quickstart</a>
+        <a class="bv-button bv-button--primary" href="https://github.com/felizvida/elnla/releases/latest">Download Beta</a>
+        <a class="bv-button" href="quickstart.html">Quickstart</a>
         <a class="bv-button" href="_static/BenchVault_Quickstart.pdf">Printable PDF</a>
-        <a class="bv-button" href="certified_copies.html">Certified Copies</a>
         <a class="bv-button" href="https://github.com/felizvida/elnla">GitHub</a>
       </div>
     </div>
@@ -21,14 +21,32 @@
   </section>
 
   <section class="bv-note">
-    <strong>Scope:</strong> BenchVault certifies the local backup copy, not the live LabArchives notebook. Later online edits are outside the scope of a backup-copy certification.
+    <strong>Beta note:</strong> macOS prerelease builds are unsigned and not notarized yet. Download only from the GitHub release page and compare the checksum when possible. This project is built for the FedRAMP-authorized LabArchives environment used at NIH, but the app uses the shorter name LabArchives.
+  </section>
+
+  <section class="bv-beta-strip" aria-label="Public beta path">
+    <div>
+      <span class="bv-beta-strip__number">1</span>
+      <strong>Open the demo</strong>
+      <p>Try the bundled synthetic notebook before entering credentials.</p>
+    </div>
+    <div>
+      <span class="bv-beta-strip__number">2</span>
+      <strong>Choose a backup folder</strong>
+      <p>Keep local backups outside the source repository.</p>
+    </div>
+    <div>
+      <span class="bv-beta-strip__number">3</span>
+      <strong>Back up owned notebooks</strong>
+      <p>Full-size backup is generally owner-only at NIH.</p>
+    </div>
   </section>
 
   <section class="bv-feature-grid" aria-label="BenchVault feature summary">
     <article class="doc-card">
       <span class="doc-card__label">Backup</span>
-      <h2>Full-size archives</h2>
-      <p>Download eligible LabArchives backup archives and keep the original attachment files.</p>
+      <h2>Full-size local copies</h2>
+      <p>Download eligible LabArchives backup archives and preserve original attachment files.</p>
     </article>
     <article class="doc-card">
       <span class="doc-card__label">Review</span>
@@ -36,19 +54,19 @@
       <p>Read pages, comments, and attachment records offline during outages, travel, or low-connectivity review without offering LabArchives write-back.</p>
     </article>
     <article class="doc-card">
+      <span class="doc-card__label">Preview</span>
+      <h2>Lab file previews</h2>
+      <p>Inspect CSV, FASTA, Sanger traces, chemistry files, PDFs, Office files, notebooks, images, archives, and media from the local copy.</p>
+    </article>
+    <article class="doc-card">
       <span class="doc-card__label">Search</span>
-      <h2>OpenAI Search</h2>
-      <p>Search readable backups locally, then use optional OpenAI answers with citations when a key is saved locally.</p>
+      <h2>Local plus AI-assisted</h2>
+      <p>Search locally by default. Add an AI API key locally for answers that link back to source pages.</p>
     </article>
     <article class="doc-card">
       <span class="doc-card__label">Evidence</span>
-      <h2>Certified copy email</h2>
-      <p>Prepare a witness email for a verified local backup-copy fingerprint.</p>
-    </article>
-    <article class="doc-card">
-      <span class="doc-card__label">Demo</span>
-      <h2>Try it first</h2>
-      <p>Open the bundled synthetic notebook to see preview breadth, Certify Copy, and cited search before setup.</p>
+      <h2>Tamper-evident copy</h2>
+      <p>Seal protected local backup files and warn if the copy changes after backup.</p>
     </article>
   </section>
 
@@ -75,8 +93,8 @@
 
   <section class="bv-screenshot-row">
     <figure class="screenshot-frame">
-      <img src="_static/screenshots/benchvault-ai-search.png" alt="BenchVault notebook search with OpenAI option and local fallback controls">
-      <figcaption>Search uses the local readable backup first. OpenAI search is optional and shows cited results.</figcaption>
+      <img src="_static/screenshots/benchvault-ai-search.png" alt="BenchVault notebook search with AI-assisted option and local fallback controls">
+      <figcaption>Search uses the local readable backup first. AI-assisted search is optional and links back to source pages.</figcaption>
     </figure>
     <figure class="screenshot-frame">
       <img src="_static/screenshots/benchvault-schedule.png" alt="BenchVault automatic backup schedule settings">
