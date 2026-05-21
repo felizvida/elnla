@@ -24,6 +24,10 @@
     <strong>Beta note:</strong> macOS prerelease builds are unsigned and not notarized yet. Download only from the GitHub release page and compare the checksum when possible. This project is built for the FedRAMP-authorized LabArchives environment used at NIH, but the app uses the shorter name LabArchives.
   </section>
 
+  <section class="bv-note bv-note--quiet">
+    <strong>Software archive:</strong> BenchVault releases are archived on Zenodo. Stable DOI: <a href="https://doi.org/10.5281/zenodo.20329338">10.5281/zenodo.20329338</a>.
+  </section>
+
   <section class="bv-beta-strip" aria-label="Public beta path">
     <div>
       <span class="bv-beta-strip__number">1</span>

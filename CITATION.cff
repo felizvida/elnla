@@ -4,6 +4,7 @@ title: "BenchVault"
 version: "1.0.17"
 date-released: "2026-05-21"
 type: software
+doi: "10.5281/zenodo.20329339"
 abstract: >-
   BenchVault is a public-beta desktop app for full-size LabArchives backup,
   offline read-only notebook review, attachment previews, local integrity

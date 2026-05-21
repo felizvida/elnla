@@ -5,6 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/felizvida/elnla?include_prereleases&label=public%20beta)](https://github.com/felizvida/elnla/releases/latest)
 [![Documentation](https://github.com/felizvida/elnla/actions/workflows/pages.yml/badge.svg)](https://felizvida.github.io/elnla/)
 [![CI](https://github.com/felizvida/elnla/actions/workflows/ci.yml/badge.svg)](https://github.com/felizvida/elnla/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20329338.svg)](https://doi.org/10.5281/zenodo.20329338)
 [![License](https://img.shields.io/github/license/felizvida/elnla)](LICENSE)
 
 **Public beta:** BenchVault helps LabArchives notebook owners make full-size
@@ -201,7 +202,9 @@ archiving:
 - [CITATION.cff](CITATION.cff) for GitHub citation support.
 - [codemeta.json](codemeta.json) for structured software metadata.
 - [.zenodo.json](.zenodo.json) so Zenodo can archive releases with useful
-  metadata after the GitHub-Zenodo integration is enabled.
+  metadata.
+- Zenodo all-versions DOI:
+  [10.5281/zenodo.20329338](https://doi.org/10.5281/zenodo.20329338).
 
 ## Current Limitations
 

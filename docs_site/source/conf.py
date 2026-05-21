@@ -13,6 +13,8 @@ version = release
 site_url = "https://felizvida.github.io/elnla/"
 repo_url = "https://github.com/felizvida/elnla"
 release_url = f"{repo_url}/releases/latest"
+zenodo_doi = "10.5281/zenodo.20329338"
+zenodo_doi_url = f"https://doi.org/{zenodo_doi}"
 site_description = (
     "BenchVault is a public-beta desktop app for full-size LabArchives backup, "
     "offline read-only notebook review, attachment previews, local integrity "
@@ -69,6 +71,8 @@ html_context = {
     "site_description": site_description,
     "site_keywords": ", ".join(site_keywords),
     "software_version": release,
+    "zenodo_doi": zenodo_doi,
+    "zenodo_doi_url": zenodo_doi_url,
 }
 html_meta = {
     "description": site_description,

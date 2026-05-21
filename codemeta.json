@@ -3,9 +3,13 @@
   "@type": "SoftwareSourceCode",
   "name": "BenchVault",
   "version": "1.0.17",
+  "identifier": "https://doi.org/10.5281/zenodo.20329338",
   "description": "BenchVault is a public-beta desktop app for full-size LabArchives backup, offline read-only notebook review, attachment previews, local integrity checks, and optional AI-assisted search over backed-up content.",
   "codeRepository": "https://github.com/felizvida/elnla",
   "url": "https://felizvida.github.io/elnla/",
+  "sameAs": [
+    "https://doi.org/10.5281/zenodo.20329338"
+  ],
   "downloadUrl": "https://github.com/felizvida/elnla/releases/latest",
   "issueTracker": "https://github.com/felizvida/elnla/issues",
   "license": "https://spdx.org/licenses/Apache-2.0",

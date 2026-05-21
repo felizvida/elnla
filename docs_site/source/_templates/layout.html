@@ -46,8 +46,10 @@
       "operatingSystem": ["macOS", "Windows", "iPadOS"],
       "softwareVersion": "{{ software_version }}",
       "description": "{{ site_description }}",
+      "identifier": "{{ zenodo_doi_url }}",
       "url": "{{ site_url }}",
       "downloadUrl": "{{ release_url }}",
+      "sameAs": ["{{ repo_url }}", "{{ zenodo_doi_url }}"],
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "isAccessibleForFree": true,
       "softwareRequirements": "A LabArchives account with owner-level access is required for full-size notebook backup.",
@@ -70,7 +72,9 @@
       "programmingLanguage": ["Dart", "Swift", "C++", "CMake"],
       "runtimePlatform": ["macOS", "Windows", "iPadOS"],
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "identifier": "{{ zenodo_doi_url }}",
       "url": "{{ repo_url }}",
+      "sameAs": ["{{ zenodo_doi_url }}"],
       "version": "{{ software_version }}",
       "isPartOf": {
         "@id": "{{ site_url }}#software"
