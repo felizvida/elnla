@@ -43,4 +43,4 @@ teal as foreground text on light surfaces.
 Screenshots must use demo data only. Do not expose real notebook names, IDs,
 credentials, local absolute paths, or raw backup contents. Prefer screenshots
 that show the product's trust model: backup readiness, selected-copy integrity,
-attachment preservation, and search results with source references.
+attachment preservation, and search results with source-page links.

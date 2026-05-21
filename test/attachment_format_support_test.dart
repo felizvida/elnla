@@ -10,7 +10,11 @@ void main() {
     );
     expect(
       _support('vector.svg', contentType: 'image/svg+xml').previewMode,
-      AttachmentPreviewMode.inlineText,
+      AttachmentPreviewMode.generatedPreview,
+    );
+    expect(
+      _support('qpcr_results.csv', contentType: 'text/csv').previewMode,
+      AttachmentPreviewMode.inlineTable,
     );
     expect(
       _support('raw_image.tif').previewMode,
@@ -36,11 +40,11 @@ void main() {
     );
     expect(
       _support('amplicon.fasta').previewMode,
-      AttachmentPreviewMode.inlineText,
+      AttachmentPreviewMode.sequenceViewer,
     );
     expect(
       _support('compound.sdf').previewMode,
-      AttachmentPreviewMode.inlineText,
+      AttachmentPreviewMode.chemistrySketch,
     );
     expect(
       _support('compound.cdx').previewMode,

@@ -107,7 +107,8 @@ maintainers decide how to use the app responsibly.
   simplified.
 - HTML anchors are preserved as `label (URL)` text, but active HTML behavior is
   not run.
-- HTML and SVG attachments are shown as source text for safety.
+- HTML and SVG attachments use a rendered platform preview when available. The
+  viewer does not run embedded scripts or remote resources.
 - The parser currently labels known part types for headings, rich text, plain
   text, and attachments. Unknown entry-part types are preserved as generic entry
   parts when possible, but they may not receive specialized rendering.
@@ -123,24 +124,28 @@ maintainers decide how to use the app responsibly.
 
 ## Attachments
 
-- BenchVault preserves original files when the full-size backup
-  archive includes them, and records attachment version and thumbnail paths when
-  the backup exposes them. It previews every LabArchives-viewable attachment
-  family with inline content, a local thumbnail, or a local summary, and can save
-  originals to a chosen local folder.
-- Office documents, PDFs, TIFF images, SnapGene/Geneious files, Sanger traces,
-  chemical drawings, media, archives, and custom instrument exports get local
-  thumbnails or summaries when a safe full renderer is not available.
+- BenchVault preserves original files when the full-size backup archive includes
+  them, and records attachment version and thumbnail paths when the backup
+  exposes them. It previews LabArchives-viewable attachment families with visual
+  or domain-specific renderers where possible, and can save originals to a
+  chosen local folder.
+- Current specialized previews include images, CSV/TSV-style tables,
+  FASTA/FASTQ/GenBank sequence viewers, MOL/SDF molecule sketches, Jupyter cell
+  cards, XLSX worksheet tables, archive/package file lists, and macOS Quick Look
+  thumbnails for supported PDF, Office, TIFF, media, HTML, SVG, and similar
+  files. Sanger traces, SnapGene/Geneious binaries, media, archives, and custom
+  instrument exports still use metadata views when a safe full renderer is not
+  available.
 - The app does not parse text out of Office documents, PDFs, images, SnapGene
   binaries, media, compressed archives, or proprietary instrument files for
   search.
-- Jupyter notebooks receive a lightweight cell summary, not a full notebook
+- Jupyter notebooks receive a lightweight cell-card preview, not a full notebook
   execution environment.
 - The viewer does not execute scripts, macros, embedded HTML, remote resources,
   notebooks, or instrument workflows from backed-up attachments.
 - Generated thumbnail previews are macOS-first through the system Quick Look
-  service. Windows and iPad keep the local summary fallback until platform-native
-  thumbnail generation is implemented.
+  service. Windows and iPad keep the domain-specific preview or metadata
+  fallback until platform-native thumbnail generation is implemented.
 - Saved original filenames are sanitized and made unique in the selected
   destination folder, so the local filename may differ slightly from the
   original path when needed to avoid overwriting.
@@ -152,7 +157,7 @@ maintainers decide how to use the app responsibly.
 - AI-assisted search uses selected notebook excerpts and attachment metadata
   when an API key is configured. Users should not enable it for content that
   policy forbids using with external AI services.
-- The AI-assisted response is an aid for finding relevant backed-up pages.
+- The AI-assisted answer is an aid for finding relevant backed-up pages.
   It is not a scientific, legal, or records-management determination.
 - Search is built from the readable backup copy. Attachment contents that are
   not converted into text are not searched beyond their names, paths, sizes, and

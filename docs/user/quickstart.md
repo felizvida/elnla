@@ -35,7 +35,7 @@ by the agency. The app uses the shorter name `LabArchives` throughout.
 - Records digital fingerprints for each backup and warns if files change later.
 - Creates an easy-to-read copy and search data for each backup.
 - Lets you search backed-up notebooks locally, with optional AI-assisted
-  responses when you add an AI API key.
+  answers when you add an AI API key.
 - Includes a synthetic demo backup so you can try the viewer before connecting
   LabArchives.
 - Lets you schedule routine backups while the app is open.
@@ -57,7 +57,7 @@ The demo notebook is built to show the parts that matter most during review:
   chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and media attachments.
 - A verified local-copy fingerprint so `Certify Copy` can prepare a witness
   email draft.
-- An AI-assisted search example with source references, with local fallback
+- An AI-assisted search example with links back to source pages, with local fallback
   search still available when no AI key is configured.
 
 ## Before You Start
@@ -129,15 +129,16 @@ a LabArchives authorization code. In BenchVault, go to `Review`, click
 
 ## Run a Manual Backup
 
-1. Review the Notebook Protection status bar at the top of the window.
-2. Open `Details` if it says backup is blocked or a copy needs review.
+1. Review the backup status bar at the top of the window.
+2. Open `View Details` if it says backup is blocked or a copy needs review.
 3. Resolve blocking checks before backup.
-4. Click `Check & Back Up Notebooks`.
-5. Keep the app open while the backup is running.
-6. Watch the status messages in the backup log.
-7. When backup finishes, select a backup from the left pane.
-8. Browse pages in the notebook tree.
-9. Select a page to read its backed-up contents.
+4. Select the notebooks you want to back up.
+5. Click `Back Up Selected`.
+6. Keep the app open while the backup is running.
+7. Watch the status messages in `Recent Activity`.
+8. When backup finishes, select a copy under `Saved Backup Copies`.
+9. Browse pages in `Notebook Pages`.
+10. Select a page to read its backed-up contents.
 
 Before downloading notebooks, BenchVault checks that it has the information and
 local storage it needs. If something important is missing, the app stops and
@@ -196,7 +197,7 @@ folder before previewing or copying files.
 
 ## Export An Audit Summary
 
-When a backup is selected, the Notebook Protection status bar includes
+When a backup is selected, the backup status bar includes
 `Export Audit`. Use it when you need a local review packet for records staff,
 IT/security review, or your lab's archive process.
 
@@ -250,16 +251,16 @@ The read-only viewer recognizes the major LabArchives attachment families:
 
 BenchVault should preview every format LabArchives can preview, and it also
 adds safe local previews for additional research formats. Current previews
-include common images, text files, sequence text, chemical text files, Jupyter
-notebook summaries, PDF details, Office package summaries, TIFF image details,
-Sanger trace summaries, molecular biology file summaries, media details, and
-archive/package file lists. On macOS, BenchVault also tries to create local
-thumbnail previews for PDFs, Office files, TIFF images, media, and other files
-that Quick Look can render.
+include common images, CSV/TSV-style tables, FASTA/FASTQ/GenBank sequence
+viewers, MOL/SDF molecule sketches, Jupyter notebook cell cards, XLSX worksheet
+tables, PDF/Office/TIFF/media thumbnails on macOS when Quick Look can render
+them, Sanger trace metadata, molecular biology file metadata, media details, and
+archive/package file lists.
 
 Some proprietary formats still need their original application for full visual
-inspection. HTML and SVG attachments are shown as source text; the viewer does
-not run embedded scripts.
+inspection. HTML and SVG attachments use a rendered platform preview when
+available. The viewer does not run embedded scripts, macros, notebooks, remote
+resources, or instrument workflows.
 
 Attachment cards show whether the original file was preserved in the backup,
 whether the format is usually viewable in LabArchives, the reported byte size,
@@ -280,7 +281,7 @@ backup text on your computer using word matching, phrase matching, and
 typo-tolerant matching.
 
 If you add an AI API key, BenchVault can use selected matching excerpts to
-return a response with source references back to the local backup pages. Enable
+return an answer with links back to the local backup pages. Enable
 this only for content that your local policy allows to be used with AI-assisted
 search. On macOS app launches, the AI key is stored in macOS Keychain when
 available.
@@ -327,9 +328,8 @@ Current practical limits:
 - Auto backups run only while the app is open.
 - Integrity checks can warn about changed local backup files, but they do not
   make files impossible to change and are not legal certification.
-- The viewer previews every LabArchives-viewable attachment family with either
-  inline content, a local thumbnail, or a local summary. Some proprietary files
-  still need their original application for full inspection.
+- The viewer uses visual or domain-specific previews where possible. Some
+  proprietary files still need their original application for full inspection.
 - Search does not read inside most Office, PDF, image, media, archive, or
   proprietary instrument files. AI-assisted search uses only selected excerpts
   when an AI key is configured; otherwise BenchVault uses local search.
@@ -388,7 +388,7 @@ Use the viewer to:
 - Click the `Copy Original` button on an attachment card to copy the
   backed-up original file into a folder you choose.
 - Open the backup folder when you need to inspect the preservation archive.
-- Watch the Notebook Protection status bar before relying on a backup copy.
+- Watch the backup status bar before relying on a backup copy.
 - Open the integrity details button to review whether any protected backup file
   changed, went missing, or unexpectedly appeared.
 - Click `Export Audit` in the status bar to export a local Markdown summary,
@@ -419,14 +419,14 @@ full-size original attachment or the file sizes did not match. Run backup again.
 If it still fails, save the run details or screenshot the error, then contact
 your BenchVault, LabArchives, or IT support contact.
 
-`No protected notebook backups yet`: Click `Check & Back Up Notebooks`, or
+`No saved notebook backups yet`: Click `Back Up Selected`, or
 check that the backup folder is available.
 
 ## Quick Checklist
 
 - Connect credentials.
 - Choose backup folder.
-- Click `Check & Back Up Notebooks`.
+- Select notebooks and click `Back Up Selected`.
 - Confirm the backup appears in the viewer.
 - Check that original attachment verification passed.
 - Enable routine backups.

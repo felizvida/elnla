@@ -9,11 +9,6 @@ class MainFlutterWindow: NSWindow {
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
-    if ProcessInfo.processInfo.environment["BENCHVAULT_DEMO_WINDOW"] == "1" {
-      let demoFrame = NSRect(x: 220, y: 120, width: 1120, height: 820)
-      self.setFrame(demoFrame, display: true)
-    }
-
     RegisterGeneratedPlugins(registry: flutterViewController)
     nativeMenuChannel = FlutterMethodChannel(
       name: "benchvault/native_menu",
@@ -55,6 +50,23 @@ class MainFlutterWindow: NSWindow {
     }
 
     super.awakeFromNib()
+    applyDemoWindowFrameIfNeeded()
+  }
+
+  private func applyDemoWindowFrameIfNeeded() {
+    guard ProcessInfo.processInfo.environment["BENCHVAULT_DEMO_WINDOW"] == "1" else {
+      return
+    }
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self else { return }
+      let visibleFrame = self.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
+      let width = min(1280, max(1120, visibleFrame.width - 80))
+      let height = min(860, max(760, visibleFrame.height - 80))
+      let x = visibleFrame.midX - width / 2
+      let y = visibleFrame.midY - height / 2
+      let demoFrame = NSRect(x: x, y: y, width: width, height: height)
+      self.setFrame(demoFrame, display: true, animate: false)
+    }
   }
 
   private func configureHelpMenu() {

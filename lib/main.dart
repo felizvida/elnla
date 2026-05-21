@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -33,7 +35,9 @@ const _nativeFolderPickerChannel = MethodChannel(
 );
 const _nativeMenuChannel = MethodChannel('benchvault/native_menu');
 const _openAiDisclosureCopy =
-    'When enabled, BenchVault uses selected backed-up excerpts and shows source references back to the local backup records. Verify the referenced records before relying on the response.';
+    'When enabled, BenchVault uses selected backed-up excerpts and links answers back to the local backup pages. Check the source pages before relying on an answer.';
+
+enum _HomeMenuAction { setup, schedule, aiSearch, certify, refresh }
 
 void main() {
   runApp(const BenchVaultApp());
@@ -467,6 +471,41 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
         return;
       case 'openDocumentation':
         await _openDocumentationSite();
+        return;
+    }
+  }
+
+  void _openSetupPanel() {
+    setState(() {
+      _productDemoActive = false;
+      _setupStatus = const LocalSetupStatus(
+        hasCredentials: false,
+        hasUserAccess: false,
+        hasNotebookIndex: false,
+        notebookCount: 0,
+      );
+      _status = 'Setup needed: connect LabArchives credentials.';
+    });
+  }
+
+  Future<void> _handleHomeMenuAction(_HomeMenuAction action) async {
+    switch (action) {
+      case _HomeMenuAction.setup:
+        _openSetupPanel();
+        return;
+      case _HomeMenuAction.schedule:
+        await _showScheduleDialog();
+        return;
+      case _HomeMenuAction.aiSearch:
+        await _showSearchSettingsDialog();
+        return;
+      case _HomeMenuAction.certify:
+        if (_selectedBackup != null) {
+          await _showCertificationEmailDialog();
+        }
+        return;
+      case _HomeMenuAction.refresh:
+        setState(() => _loader = _refresh());
         return;
     }
   }
@@ -1537,16 +1576,13 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
 
   String get _backupButtonLabel {
     if (_notebooks.isEmpty) {
-      return 'Check & Back Up Notebooks';
+      return 'Back Up Notebooks';
     }
     final selectedCount = _effectiveSelectedNotebookNbids.length;
     if (selectedCount == 0) {
       return 'Select Notebooks to Back Up';
     }
-    if (_selectedNotebookNbids == null || selectedCount == _notebooks.length) {
-      return 'Check & Back Up Notebooks';
-    }
-    return 'Check & Back Up $selectedCount Selected';
+    return 'Back Up $selectedCount Selected';
   }
 
   Future<void> _updateNotebookBackupSelection(
@@ -1730,13 +1766,23 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
       return null;
     }
     if (!_schedule.enabled) {
-      return 'Backup folder: $_backupRootPath';
+      return 'Backup folder: $_backupFolderLabel';
     }
     final next = _nextAutomaticBackup;
     if (next == null) {
       return 'Auto backup waits for setup.';
     }
-    return 'Auto backup while app is open: ${_formatDateTime(next)} · $_backupRootPath';
+    return 'Auto backup while app is open: ${_formatDateTime(next)} · $_backupFolderLabel';
+  }
+
+  String get _backupFolderLabel {
+    final parts = _backupRootPath
+        .trim()
+        .replaceAll('\\', '/')
+        .split('/')
+        .where((part) => part.trim().isNotEmpty)
+        .toList();
+    return parts.isEmpty ? 'selected backup folder' : parts.last;
   }
 
   @override
@@ -1754,69 +1800,31 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
             title: const _AppTitle(),
             centerTitle: false,
             actions: [
-              IconButton(
-                tooltip: 'LabArchives setup',
-                onPressed: _busy || _setupBusy
-                    ? null
-                    : () {
-                        setState(() {
-                          _productDemoActive = false;
-                          _setupStatus = const LocalSetupStatus(
-                            hasCredentials: false,
-                            hasUserAccess: false,
-                            hasNotebookIndex: false,
-                            notebookCount: 0,
-                          );
-                          _status =
-                              'Setup needed: connect LabArchives credentials.';
-                        });
-                      },
-                icon: const Icon(Icons.manage_accounts_outlined),
-              ),
-              IconButton(
-                tooltip: 'Auto backup while app is open',
-                onPressed: _busy || _setupBusy ? null : _showScheduleDialog,
-                icon: const Icon(Icons.schedule_outlined),
-              ),
-              IconButton(
-                tooltip: 'Search local backup',
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
                 onPressed: _busy || _setupBusy
                     ? null
                     : () =>
                           setState(() => _searchPanelOpen = !_searchPanelOpen),
-                icon: Icon(
-                  _searchPanelOpen ? Icons.search_off : Icons.search_outlined,
-                ),
+                icon: Icon(_searchPanelOpen ? Icons.search_off : Icons.search),
+                label: const Text('Search'),
               ),
-              IconButton(
-                tooltip: 'AI-assisted search settings',
-                onPressed: _busy || _setupBusy || _searchBusy
-                    ? null
-                    : _showSearchSettingsDialog,
-                icon: Icon(
-                  _openAiSearchReady
-                      ? Icons.manage_search
-                      : Icons.manage_search_outlined,
-                ),
-              ),
-              IconButton(
-                tooltip: 'BenchVault help',
+              const SizedBox(width: 4),
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
                 onPressed: _busy || _setupBusy ? null : _showHelpDialog,
                 icon: const Icon(Icons.help_outline),
+                label: const Text('Help'),
               ),
-              IconButton(
-                tooltip: 'Refresh local backups',
-                onPressed: _busy || _setupBusy
-                    ? null
-                    : () {
-                        setState(() => _loader = _refresh());
-                      },
-                icon: const Icon(Icons.refresh),
-              ),
+              const SizedBox(width: 8),
               Tooltip(
-                message: 'Check backup rights and back up visible notebooks',
+                message: 'Back up the selected visible notebooks',
                 child: FilledButton.icon(
-                  onPressed: _busy || _setupBusy || _notebooks.isEmpty
+                  onPressed:
+                      _busy ||
+                          _setupBusy ||
+                          _notebooks.isEmpty ||
+                          _effectiveSelectedNotebookNbids.isEmpty
                       ? null
                       : () => _runBackup(),
                   icon: _busy
@@ -1828,21 +1836,87 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                   label: Text(_backupButtonLabel),
                 ),
               ),
-              IconButton(
-                tooltip: 'Certify selected backup copy by email',
-                onPressed:
-                    _busy ||
-                        _setupBusy ||
-                        _certificationBusy ||
-                        _selectedBackup == null
-                    ? null
-                    : _showCertificationEmailDialog,
-                icon: _certificationBusy
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.verified_outlined),
+              const SizedBox(width: 6),
+              PopupMenuButton<_HomeMenuAction>(
+                tooltip: 'Tools',
+                onSelected: (action) =>
+                    unawaited(_handleHomeMenuAction(action)),
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: _HomeMenuAction.setup,
+                    child: ListTile(
+                      dense: true,
+                      leading: Icon(Icons.manage_accounts_outlined),
+                      title: Text('LabArchives Setup'),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: _HomeMenuAction.schedule,
+                    child: ListTile(
+                      dense: true,
+                      leading: Icon(Icons.schedule_outlined),
+                      title: Text('Automatic Backup'),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: _HomeMenuAction.aiSearch,
+                    child: ListTile(
+                      dense: true,
+                      leading: Icon(Icons.psychology_alt_outlined),
+                      title: Text('AI Search Settings'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: _HomeMenuAction.certify,
+                    enabled:
+                        !_busy &&
+                        !_setupBusy &&
+                        !_certificationBusy &&
+                        _selectedBackup != null,
+                    child: ListTile(
+                      dense: true,
+                      leading: _certificationBusy
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.verified_outlined),
+                      title: const Text('Certify Selected Copy'),
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem(
+                    value: _HomeMenuAction.refresh,
+                    child: ListTile(
+                      dense: true,
+                      leading: Icon(Icons.refresh),
+                      title: Text('Refresh Local Data'),
+                    ),
+                  ),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  child: IconTheme.merge(
+                    data: const IconThemeData(color: Colors.white, size: 20),
+                    child: DefaultTextStyle.merge(
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.tune_outlined),
+                          SizedBox(width: 6),
+                          Text('Tools'),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
             ],
@@ -2350,9 +2424,7 @@ class _BackupHealthStrip extends StatelessWidget {
       icon = retryableCount > 0
           ? Icons.report_problem_outlined
           : Icons.admin_panel_settings_outlined;
-      title = retryableCount > 0
-          ? 'Latest backup run has exceptions'
-          : 'Some visible notebooks need PI/owner action';
+      title = 'Backup status';
       message = _latestRunExceptionMessage(
         latestRun,
         ownerSkipCount: ownerSkipCount,
@@ -2452,7 +2524,7 @@ class _BackupHealthStrip extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onDetails,
                       icon: const Icon(Icons.fact_check_outlined),
-                      label: const Text('Details'),
+                      label: const Text('View Details'),
                     ),
                     OutlinedButton.icon(
                       onPressed: auditBusy ? null : onExportAudit,
@@ -2500,7 +2572,7 @@ class _BackupHealthStrip extends StatelessWidget {
 
   String _verifiedLocalCopyTitle(BackupRecord? backup) {
     final record = backup;
-    final pieces = <String>['Verified local copy'];
+    final pieces = <String>['Selected local copy verified'];
     if (record != null) {
       pieces.add('Last backup ${record.createdAtLabel}');
       final verification = record.contentVerification;
@@ -2510,7 +2582,6 @@ class _BackupHealthStrip extends StatelessWidget {
         );
       }
     }
-    pieces.add('Tamper-evidence active');
     return pieces.join(' · ');
   }
 
@@ -2527,7 +2598,7 @@ class _BackupHealthStrip extends StatelessWidget {
       if (retryableCount > 0)
         '$retryableCount retryable issue${retryableCount == 1 ? '' : 's'}',
     ];
-    return '${pieces.join(', ')}. Certification applies to selected local backup copies, not the live LabArchives notebook.';
+    return '${pieces.join(', ')}.';
   }
 }
 
@@ -4276,7 +4347,7 @@ class _HelpDialogState extends State<_HelpDialog> {
                     const SizedBox(width: 7),
                     Text(
                       result.usedOpenAi
-                          ? 'AI-assisted response from project docs'
+                          ? 'AI-assisted help'
                           : 'Local documentation search',
                       style: textTheme.labelLarge?.copyWith(
                         color: colors.primary,
@@ -4415,9 +4486,11 @@ class _SearchPanel extends StatelessWidget {
         searchResult != null &&
         !searchResult.usedOpenAi &&
         searchResult.warning != null;
-    final maxPanelHeight = (MediaQuery.sizeOf(context).height * 0.34).clamp(
-      230.0,
-      360.0,
+    final filtersActive =
+        scope != NotebookSearchScope.all || exactPhrase || verifiedOnly;
+    final maxPanelHeight = (MediaQuery.sizeOf(context).height * 0.42).clamp(
+      260.0,
+      460.0,
     );
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxPanelHeight),
@@ -4450,22 +4523,6 @@ class _SearchPanel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Tooltip(
-                    message: demoMode
-                        ? 'Demo includes an AI-assisted source-reference example; normal demo searches use the local index'
-                        : openAiReady
-                        ? 'AI-assisted search is enabled'
-                        : 'Add AI key for AI-assisted search',
-                    child: IconButton.filledTonal(
-                      onPressed: busy ? null : onSettings,
-                      icon: Icon(
-                        openAiReady
-                            ? Icons.psychology_alt
-                            : Icons.psychology_alt_outlined,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
                   FilledButton.icon(
                     onPressed: busy ? null : onSearch,
                     icon: busy
@@ -4478,60 +4535,124 @@ class _SearchPanel extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _SearchModeBadge(
-                    openAiReady: openAiReady,
-                    demoMode: demoMode,
+              const SizedBox(height: 6),
+              Theme(
+                data: Theme.of(context).copyWith(
+                  dividerColor: Colors.transparent,
+                  visualDensity: VisualDensity.compact,
+                ),
+                child: ExpansionTile(
+                  key: const PageStorageKey<String>('notebook-search-filters'),
+                  initiallyExpanded: filtersActive,
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.filter_alt_outlined,
+                    color: filtersActive ? colors.primary : null,
+                    size: 18,
                   ),
-                  SegmentedButton<NotebookSearchScope>(
-                    segments: const [
-                      ButtonSegment(
-                        value: NotebookSearchScope.all,
-                        icon: Icon(Icons.all_inbox_outlined, size: 16),
-                        label: Text('All'),
+                  title: Row(
+                    children: [
+                      Text(
+                        'Filters',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: filtersActive ? colors.primary : null,
+                        ),
                       ),
-                      ButtonSegment(
-                        value: NotebookSearchScope.pageText,
-                        icon: Icon(Icons.notes_outlined, size: 16),
-                        label: Text('Text'),
-                      ),
-                      ButtonSegment(
-                        value: NotebookSearchScope.attachments,
-                        icon: Icon(Icons.attach_file, size: 16),
-                        label: Text('Files'),
-                      ),
-                      ButtonSegment(
-                        value: NotebookSearchScope.comments,
-                        icon: Icon(Icons.comment_outlined, size: 16),
-                        label: Text('Comments'),
-                      ),
+                      if (filtersActive) ...[
+                        const SizedBox(width: 8),
+                        _StatusPill(
+                          label: _searchFilterSummary(
+                            scope: scope,
+                            exactPhrase: exactPhrase,
+                            verifiedOnly: verifiedOnly,
+                          ),
+                          color: colors.primary,
+                        ),
+                      ],
                     ],
-                    selected: {scope},
-                    onSelectionChanged: busy
-                        ? null
-                        : (selection) => onScopeChanged(selection.first),
-                    style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact,
+                  ),
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          _SearchModeBadge(
+                            openAiReady: openAiReady,
+                            demoMode: demoMode,
+                          ),
+                          SegmentedButton<NotebookSearchScope>(
+                            segments: const [
+                              ButtonSegment(
+                                value: NotebookSearchScope.all,
+                                icon: Icon(Icons.all_inbox_outlined, size: 16),
+                                label: Text('All'),
+                              ),
+                              ButtonSegment(
+                                value: NotebookSearchScope.pageText,
+                                icon: Icon(Icons.notes_outlined, size: 16),
+                                label: Text('Text'),
+                              ),
+                              ButtonSegment(
+                                value: NotebookSearchScope.attachments,
+                                icon: Icon(Icons.attach_file, size: 16),
+                                label: Text('Files'),
+                              ),
+                              ButtonSegment(
+                                value: NotebookSearchScope.comments,
+                                icon: Icon(Icons.comment_outlined, size: 16),
+                                label: Text('Comments'),
+                              ),
+                            ],
+                            selected: {scope},
+                            onSelectionChanged: busy
+                                ? null
+                                : (selection) =>
+                                      onScopeChanged(selection.first),
+                            style: const ButtonStyle(
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                          FilterChip(
+                            avatar: const Icon(
+                              Icons.format_quote_outlined,
+                              size: 16,
+                            ),
+                            label: const Text('Exact phrase'),
+                            selected: exactPhrase,
+                            onSelected: busy ? null : onExactPhraseChanged,
+                          ),
+                          FilterChip(
+                            avatar: const Icon(
+                              Icons.verified_outlined,
+                              size: 16,
+                            ),
+                            label: const Text('Verified only'),
+                            selected: verifiedOnly,
+                            onSelected: busy ? null : onVerifiedOnlyChanged,
+                          ),
+                          TextButton.icon(
+                            onPressed: busy ? null : onSettings,
+                            icon: Icon(
+                              openAiReady
+                                  ? Icons.psychology_alt
+                                  : Icons.psychology_alt_outlined,
+                              size: 18,
+                            ),
+                            label: Text(
+                              openAiReady
+                                  ? 'AI-assisted summary on'
+                                  : 'AI search settings',
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  FilterChip(
-                    avatar: const Icon(Icons.format_quote_outlined, size: 16),
-                    label: const Text('Exact phrase'),
-                    selected: exactPhrase,
-                    onSelected: busy ? null : onExactPhraseChanged,
-                  ),
-                  FilterChip(
-                    avatar: const Icon(Icons.verified_outlined, size: 16),
-                    label: const Text('Verified backups only'),
-                    selected: verifiedOnly,
-                    onSelected: busy ? null : onVerifiedOnlyChanged,
-                  ),
-                ],
+                  ],
+                ),
               ),
               if (searchResult != null) ...[
                 const SizedBox(height: 10),
@@ -4549,9 +4670,9 @@ class _SearchPanel extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       searchResult.usedOpenAi
-                          ? 'AI-assisted response from selected excerpts'
+                          ? 'AI-assisted answer'
                           : isFallback
-                          ? 'Local search fallback'
+                          ? 'Showing local search results'
                           : 'Local search results',
                       style: textTheme.labelMedium?.copyWith(
                         color: colors.primary,
@@ -4586,41 +4707,111 @@ class _SearchPanel extends StatelessWidget {
                 if (searchResult.usedOpenAi) ...[
                   const SizedBox(height: 5),
                   Text(
-                    'Verify the referenced backup records before relying on the response.',
+                    'Check the source pages before relying on this answer.',
                     style: textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                   ),
                 ],
                 if (searchResult.hits.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: searchResult.hits
-                        .take(6)
-                        .map(
-                          (hit) => ActionChip(
-                            avatar: const Icon(
-                              Icons.article_outlined,
-                              size: 16,
-                            ),
-                            label: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 240),
-                              child: Text(
-                                hit.chunk.path,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            onPressed: () => onSelectHit(hit),
-                          ),
-                        )
-                        .toList(),
-                  ),
+                  const SizedBox(height: 10),
+                  Text('Source pages', style: textTheme.labelLarge),
+                  const SizedBox(height: 6),
+                  for (final hit in searchResult.hits.take(6)) ...[
+                    _SearchSourceResultTile(
+                      hit: hit,
+                      onOpen: () => onSelectHit(hit),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                 ],
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+String _searchFilterSummary({
+  required NotebookSearchScope scope,
+  required bool exactPhrase,
+  required bool verifiedOnly,
+}) {
+  final pieces = <String>[
+    if (scope != NotebookSearchScope.all) scope.label,
+    if (exactPhrase) 'Exact phrase',
+    if (verifiedOnly) 'Verified only',
+  ];
+  return pieces.join(' · ');
+}
+
+class _SearchSourceResultTile extends StatelessWidget {
+  const _SearchSourceResultTile({required this.hit, required this.onOpen});
+
+  final NotebookSearchHit hit;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final title = hit.chunk.pageTitle.trim().isEmpty
+        ? 'Untitled page'
+        : hit.chunk.pageTitle.trim();
+    final path = hit.chunk.path.trim().isEmpty ? title : hit.chunk.path.trim();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.article_outlined, size: 20, color: colors.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${hit.chunk.notebookName} / $path',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    hit.snippet,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton.icon(
+              onPressed: onOpen,
+              icon: const Icon(Icons.open_in_new, size: 16),
+              label: const Text('Open'),
+            ),
+          ],
         ),
       ),
     );
@@ -4658,7 +4849,7 @@ class _SearchModeBadge extends StatelessWidget {
               demoMode
                   ? 'Demo search'
                   : openAiReady
-                  ? 'AI: uses selected excerpts'
+                  ? 'AI-assisted summary'
                   : 'Local search',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: color,
@@ -4848,7 +5039,7 @@ class _NarrowLayout extends StatelessWidget {
         children: [
           const TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.inventory_2_outlined), text: 'Protected'),
+              Tab(icon: Icon(Icons.inventory_2_outlined), text: 'Backups'),
               Tab(icon: Icon(Icons.account_tree_outlined), text: 'Pages'),
               Tab(icon: Icon(Icons.article_outlined), text: 'Viewer'),
             ],
@@ -4937,7 +5128,7 @@ class _BackupList extends StatelessWidget {
       children: [
         const _PaneHeader(
           icon: Icons.inventory_2_outlined,
-          title: 'Protected Notebooks',
+          title: 'Notebooks to Back Up',
         ),
         Expanded(
           child:
@@ -4948,7 +5139,7 @@ class _BackupList extends StatelessWidget {
               ? const _EmptyState(
                   icon: Icons.archive_outlined,
                   text:
-                      'No protected notebook backups yet. Use Check & Back Up Notebooks to create local read-only copies.',
+                      'No saved notebook backups yet. Choose notebooks, then use Back Up Selected to create local read-only copies.',
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
@@ -4961,6 +5152,21 @@ class _BackupList extends StatelessWidget {
                       const SizedBox(height: 8),
                     ],
                     if (notebooks.isNotEmpty) ...[
+                      const _BackupSectionLabel(
+                        'Choose notebooks for the next backup',
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                        child: Text(
+                          'Changing this selection only affects future backups. Existing local copies are not deleted.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ),
                       _NotebookSelectionControls(
                         selectedCount: effectiveSelectedIds.length,
                         totalCount: notebooks.length,
@@ -4971,7 +5177,6 @@ class _BackupList extends StatelessWidget {
                       const SizedBox(height: 8),
                     ],
                     if (notebookStatuses.isNotEmpty) ...[
-                      const _BackupSectionLabel('Notebook Protection'),
                       for (final status in notebookStatuses) ...[
                         _NotebookBackupStatusCard(
                           status: status,
@@ -5005,7 +5210,7 @@ class _BackupList extends StatelessWidget {
                     ],
                     if (backups.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      const _BackupSectionLabel('Backup Copies'),
+                      const _BackupSectionLabel('Saved Backup Copies'),
                       for (final backup in backups)
                         _BackupRecordTile(
                           backup: backup,
@@ -5023,7 +5228,7 @@ class _BackupList extends StatelessWidget {
                       const SizedBox(height: 10),
                       const Divider(height: 1),
                       const SizedBox(height: 8),
-                      const _BackupSectionLabel('Run Log'),
+                      const _BackupSectionLabel('Recent Activity'),
                       for (final item in log.take(80))
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -5334,15 +5539,15 @@ class _NotebookBackupStatus {
     final outcome = latestOutcome;
     if (outcome != null) {
       if (outcome.isSuccess) {
-        return 'Protected latest run';
+        return 'Backed up latest run';
       }
       if (outcome.category == BackupFailureCategory.notOwner) {
-        return latestRecord == null ? 'Owner action needed' : 'Skipped latest';
+        return latestRecord == null ? 'Owner action needed' : 'Needs owner';
       }
       return latestRecord == null ? 'Needs attention' : 'Previous copy only';
     }
     if (latestRecord != null) {
-      return 'Protected previously';
+      return 'Saved previously';
     }
     return 'Not backed up';
   }
@@ -5837,7 +6042,7 @@ class _NotebookTree extends StatelessWidget {
       children: [
         _PaneHeader(
           icon: Icons.account_tree_outlined,
-          title: 'Pages',
+          title: 'Notebook Pages',
           trailing: _StatusPill(
             label: '$pageCount page${pageCount == 1 ? '' : 's'}',
             color: Theme.of(context).colorScheme.primary,
@@ -5971,6 +6176,7 @@ class _EntryViewer extends StatelessWidget {
         : null;
     final attachmentCount = _attachmentCount(selected);
     final hasAttachmentGuide = attachmentCount > 0;
+    final attachmentPreviewParts = _previewSampleParts(selected.parts);
     final unverified = integrityCheck?.needsWarning == true;
     final blockUnverified = unverified && !allowUnverifiedCopy;
     return Column(
@@ -6009,16 +6215,19 @@ class _EntryViewer extends StatelessWidget {
                       selected.parts.length + 1 + (hasAttachmentGuide ? 1 : 0),
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return _ViewerContentWidth(
-                        child: _PageOutline(parts: selected.parts),
-                      );
-                    }
-                    if (hasAttachmentGuide && index == 1) {
+                    if (hasAttachmentGuide && index == 0) {
                       return _ViewerContentWidth(
                         child: _AttachmentPreviewGuide(
+                          service: service,
+                          backup: backup,
                           attachmentCount: attachmentCount,
+                          previewParts: attachmentPreviewParts,
                         ),
+                      );
+                    }
+                    if (index == (hasAttachmentGuide ? 1 : 0)) {
+                      return _ViewerContentWidth(
+                        child: _PageOutline(parts: selected.parts),
                       );
                     }
                     final partIndex = index - 1 - (hasAttachmentGuide ? 1 : 0);
@@ -6354,9 +6563,17 @@ class _PageOutline extends StatelessWidget {
 }
 
 class _AttachmentPreviewGuide extends StatelessWidget {
-  const _AttachmentPreviewGuide({required this.attachmentCount});
+  const _AttachmentPreviewGuide({
+    required this.service,
+    required this.backup,
+    required this.attachmentCount,
+    required this.previewParts,
+  });
 
+  final BackupService service;
+  final BackupRecord? backup;
   final int attachmentCount;
+  final List<RenderPart> previewParts;
 
   @override
   Widget build(BuildContext context) {
@@ -6383,9 +6600,24 @@ class _AttachmentPreviewGuide extends StatelessWidget {
                     '$attachmentCount attachment preview${attachmentCount == 1 ? '' : 's'} below',
                     style: textTheme.labelLarge?.copyWith(color: _nihBlueDark),
                   ),
-                  const SizedBox(height: 3),
+                  if (previewParts.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (final part in previewParts)
+                          _AttachmentPreviewSample(
+                            service: service,
+                            backup: backup,
+                            part: part,
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 8),
                   Text(
-                    'Each attachment card keeps the original file intact, then shows the safest local preview or summary BenchVault can produce.',
+                    'Each attachment card keeps the original file intact, then shows a visual or domain-specific preview when BenchVault can produce one.',
                     style: textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -6394,6 +6626,108 @@ class _AttachmentPreviewGuide extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+List<RenderPart> _previewSampleParts(List<RenderPart> parts) {
+  final attachments = parts.where((part) => part.isAttachment).toList();
+  final selected = <RenderPart>[];
+  const preferredModes = [
+    AttachmentPreviewMode.chemistrySketch,
+    AttachmentPreviewMode.jupyterSummary,
+    AttachmentPreviewMode.generatedPreview,
+    AttachmentPreviewMode.sequenceViewer,
+    AttachmentPreviewMode.inlineTable,
+    AttachmentPreviewMode.structuredSummary,
+    AttachmentPreviewMode.archiveSummary,
+    AttachmentPreviewMode.inlineImage,
+  ];
+  for (final mode in preferredModes) {
+    RenderPart? match;
+    for (final part in attachments) {
+      if (!selected.contains(part) &&
+          attachmentFormatSupport(part).previewMode == mode) {
+        match = part;
+        break;
+      }
+    }
+    if (match != null) {
+      selected.add(match);
+    }
+    if (selected.length == 2) {
+      return selected;
+    }
+  }
+  for (final part in attachments) {
+    if (!selected.contains(part)) {
+      selected.add(part);
+    }
+    if (selected.length == 2) {
+      break;
+    }
+  }
+  return selected;
+}
+
+class _AttachmentPreviewSample extends StatelessWidget {
+  const _AttachmentPreviewSample({
+    required this.service,
+    required this.backup,
+    required this.part,
+  });
+
+  final BackupService service;
+  final BackupRecord? backup;
+  final RenderPart part;
+
+  @override
+  Widget build(BuildContext context) {
+    final support = attachmentFormatSupport(part);
+    final colors = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 285,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: colors.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(_attachmentOutlineIcon(support), size: 17),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      part.attachmentName ?? 'Attachment',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 160,
+                child: SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: _AttachmentPreview(
+                    service: service,
+                    backup: backup,
+                    part: part,
+                    support: support,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -6641,7 +6975,10 @@ class _EntryPartView extends StatelessWidget {
     return switch (support.previewMode) {
       AttachmentPreviewMode.inlineImage => Icons.image_outlined,
       AttachmentPreviewMode.inlineText => Icons.description_outlined,
+      AttachmentPreviewMode.inlineTable => Icons.table_chart_outlined,
+      AttachmentPreviewMode.sequenceViewer => Icons.biotech_outlined,
       AttachmentPreviewMode.jupyterSummary => Icons.data_object_outlined,
+      AttachmentPreviewMode.chemistrySketch => Icons.hub_outlined,
       AttachmentPreviewMode.generatedPreview => Icons.preview_outlined,
       AttachmentPreviewMode.structuredSummary => Icons.fact_check_outlined,
       AttachmentPreviewMode.archiveSummary => Icons.inventory_2_outlined,
@@ -6793,7 +7130,10 @@ IconData _attachmentOutlineIcon(AttachmentFormatSupport support) {
   return switch (support.previewMode) {
     AttachmentPreviewMode.inlineImage => Icons.image_outlined,
     AttachmentPreviewMode.inlineText => Icons.description_outlined,
+    AttachmentPreviewMode.inlineTable => Icons.table_chart_outlined,
+    AttachmentPreviewMode.sequenceViewer => Icons.biotech_outlined,
     AttachmentPreviewMode.jupyterSummary => Icons.data_object_outlined,
+    AttachmentPreviewMode.chemistrySketch => Icons.hub_outlined,
     AttachmentPreviewMode.generatedPreview => Icons.preview_outlined,
     AttachmentPreviewMode.structuredSummary => Icons.fact_check_outlined,
     AttachmentPreviewMode.archiveSummary => Icons.inventory_2_outlined,
@@ -6930,7 +7270,22 @@ class _AttachmentPreview extends StatelessWidget {
             record: record,
             part: part,
           ),
+          AttachmentPreviewMode.inlineTable => _InlineTablePreview(
+            service: service,
+            record: record,
+            part: part,
+          ),
+          AttachmentPreviewMode.sequenceViewer => _InlineSequencePreview(
+            service: service,
+            record: record,
+            part: part,
+          ),
           AttachmentPreviewMode.jupyterSummary => _InlineJupyterPreview(
+            service: service,
+            record: record,
+            part: part,
+          ),
+          AttachmentPreviewMode.chemistrySketch => _InlineChemistryPreview(
             service: service,
             record: record,
             part: part,
@@ -6940,6 +7295,7 @@ class _AttachmentPreview extends StatelessWidget {
               service: service,
               record: record,
               part: part,
+              originalFile: file,
             ),
           AttachmentPreviewMode.structuredSummary ||
           AttachmentPreviewMode.archiveSummary => _InlineStructuredPreview(
@@ -6989,11 +7345,13 @@ class _InlineGeneratedAttachmentPreview extends StatelessWidget {
     required this.service,
     required this.record,
     required this.part,
+    required this.originalFile,
   });
 
   final BackupService service;
   final BackupRecord record;
   final RenderPart part;
+  final File originalFile;
 
   @override
   Widget build(BuildContext context) {
@@ -7017,6 +7375,8 @@ class _InlineGeneratedAttachmentPreview extends StatelessWidget {
               ),
             if (previewFile != null && previewFile.existsSync())
               _InlineImagePreview(file: previewFile),
+            if (_isSpreadsheetPreview(part))
+              _InlineSpreadsheetPreview(file: originalFile),
             _InlineStructuredPreview(
               service: service,
               record: record,
@@ -7061,9 +7421,123 @@ class _InlineStructuredPreview extends StatelessWidget {
                 'No local preview summary is available for this attachment.',
           );
         }
-        return _AttachmentTextBox(text: text);
+        return _StructuredPreviewCard(text: text);
       },
     );
+  }
+}
+
+class _StructuredPreviewCard extends StatelessWidget {
+  const _StructuredPreviewCard({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = const LineSplitter().convert(text).toList();
+    final title = lines.isEmpty ? 'Local preview' : lines.first;
+    final details = lines.skip(1).where((line) => !line.startsWith(' - '));
+    final files = lines
+        .skip(1)
+        .where((line) => line.startsWith(' - '))
+        .map((line) => line.replaceFirst(RegExp(r'^\s*-\s*'), ''))
+        .toList();
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
+      constraints: const BoxConstraints(maxHeight: 300),
+      decoration: BoxDecoration(
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(6),
+        color: colors.surface,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Icon(Icons.preview_outlined, color: colors.primary, size: 18),
+                Text(title, style: textTheme.labelLarge),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final detail in details) ...[
+              _StructuredPreviewLine(line: detail),
+              const SizedBox(height: 5),
+            ],
+            if (files.isNotEmpty) ...[
+              const SizedBox(height: 5),
+              Text('Contained files', style: textTheme.labelMedium),
+              const SizedBox(height: 5),
+              for (final file in files.take(16))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.insert_drive_file_outlined,
+                        size: 15,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          file,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StructuredPreviewLine extends StatelessWidget {
+  const _StructuredPreviewLine({required this.line});
+
+  final String line;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final index = line.indexOf(':');
+    if (index > 0 && index < 42) {
+      final label = line.substring(0, index).trim();
+      final value = line.substring(index + 1).trim();
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 150,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(value, style: Theme.of(context).textTheme.bodySmall),
+          ),
+        ],
+      );
+    }
+    return Text(line, style: Theme.of(context).textTheme.bodySmall);
   }
 }
 
@@ -7101,6 +7575,1099 @@ class _InlineTextPreview extends StatelessWidget {
   }
 }
 
+class _InlineTablePreview extends StatelessWidget {
+  const _InlineTablePreview({
+    required this.service,
+    required this.record,
+    required this.part,
+  });
+
+  final BackupService service;
+  final BackupRecord record;
+  final RenderPart part;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: service.loadAttachmentTextPreview(record: record, part: part),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: LinearProgressIndicator(),
+          );
+        }
+        final table = _DelimitedPreviewTable.fromText(
+          snapshot.data,
+          part: part,
+        );
+        if (table == null) {
+          return const _AttachmentPreviewMessage(
+            message: 'No table rows were readable in this attachment.',
+          );
+        }
+        return _TablePreviewCard(table: table);
+      },
+    );
+  }
+}
+
+class _TablePreviewCard extends StatelessWidget {
+  const _TablePreviewCard({required this.table});
+
+  final _DelimitedPreviewTable table;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final shownHeaders = table.headers.take(table.shownColumnCount).toList();
+    final shownRows = table.rows.take(table.shownRowCount).toList();
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      constraints: const BoxConstraints(maxHeight: 300),
+      decoration: BoxDecoration(
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(6),
+        color: colors.surface,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            color: colors.primaryContainer.withValues(alpha: 0.45),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'Table preview',
+                  style: textTheme.labelLarge?.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+                _StatusPill(
+                  label: '${table.totalRows} rows',
+                  color: colors.primary,
+                ),
+                _StatusPill(
+                  label: '${table.totalColumns} columns',
+                  color: colors.primary,
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SingleChildScrollView(
+                child: DataTable(
+                  headingRowColor: WidgetStatePropertyAll(
+                    colors.surfaceContainerHighest.withValues(alpha: 0.65),
+                  ),
+                  dataRowMinHeight: 34,
+                  dataRowMaxHeight: 46,
+                  headingTextStyle: textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colors.onSurface,
+                  ),
+                  columns: [
+                    for (final header in shownHeaders)
+                      DataColumn(
+                        label: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 150),
+                          child: Text(
+                            header,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                  ],
+                  rows: [
+                    for (final row in shownRows)
+                      DataRow(
+                        cells: [
+                          for (
+                            var index = 0;
+                            index < shownHeaders.length;
+                            index++
+                          )
+                            DataCell(
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 170,
+                                ),
+                                child: Text(
+                                  index < row.length ? row[index] : '',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (table.hasMore)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+              child: Text(
+                'Showing the first ${table.shownRowCount} rows and ${table.shownColumnCount} columns. Copy Original for the complete table.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DelimitedPreviewTable {
+  const _DelimitedPreviewTable({
+    required this.headers,
+    required this.rows,
+    required this.totalRows,
+    required this.totalColumns,
+  });
+
+  final List<String> headers;
+  final List<List<String>> rows;
+  final int totalRows;
+  final int totalColumns;
+
+  int get shownColumnCount => math.min(totalColumns, 8);
+  int get shownRowCount => math.min(rows.length, 18);
+  bool get hasMore =>
+      totalRows > shownRowCount || totalColumns > shownColumnCount;
+
+  static _DelimitedPreviewTable? fromText(
+    String? raw, {
+    required RenderPart part,
+  }) {
+    if (raw == null || raw.trim().isEmpty) {
+      return null;
+    }
+    final extension = attachmentExtension(part.attachmentName);
+    final meaningfulLines = const LineSplitter()
+        .convert(raw)
+        .where((line) => line.trim().isNotEmpty)
+        .where((line) => !line.startsWith('##'))
+        .take(120)
+        .toList();
+    if (meaningfulLines.isEmpty) {
+      return null;
+    }
+    final delimiter = _tableDelimiter(extension, meaningfulLines.first);
+    final records = meaningfulLines
+        .map((line) => _parseDelimitedRow(line, delimiter))
+        .where((row) => row.any((cell) => cell.trim().isNotEmpty))
+        .toList();
+    return fromRecords(records, forceHeader: extension == '.vcf');
+  }
+
+  static _DelimitedPreviewTable? fromRecords(
+    List<List<String>> records, {
+    bool forceHeader = false,
+  }) {
+    if (records.isEmpty) {
+      return null;
+    }
+    final first = records.first
+        .map((cell) => cell.replaceFirst(RegExp(r'^#'), '').trim())
+        .toList();
+    final firstIsHeader =
+        forceHeader ||
+        first.any((cell) => RegExp(r'[A-Za-z_]').hasMatch(cell)) &&
+            records.length > 1;
+    final headers = firstIsHeader
+        ? first
+        : [
+            for (var index = 0; index < records.first.length; index++)
+              'Column ${index + 1}',
+          ];
+    final rows = firstIsHeader ? records.skip(1).toList() : records;
+    final totalColumns = math.max(
+      headers.length,
+      rows.fold<int>(0, (maxColumns, row) => math.max(maxColumns, row.length)),
+    );
+    if (totalColumns == 0 || rows.isEmpty && !firstIsHeader) {
+      return null;
+    }
+    final normalizedHeaders = [
+      for (var index = 0; index < totalColumns; index++)
+        index < headers.length && headers[index].trim().isNotEmpty
+            ? headers[index].trim()
+            : 'Column ${index + 1}',
+    ];
+    return _DelimitedPreviewTable(
+      headers: normalizedHeaders,
+      rows: rows.map((row) => row.map((cell) => cell.trim()).toList()).toList(),
+      totalRows: rows.length,
+      totalColumns: totalColumns,
+    );
+  }
+
+  static String _tableDelimiter(String extension, String firstLine) {
+    if (extension == '.csv') {
+      return ',';
+    }
+    if (firstLine.contains('\t')) {
+      return '\t';
+    }
+    if (firstLine.contains(',')) {
+      return ',';
+    }
+    return '\t';
+  }
+
+  static List<String> _parseDelimitedRow(String line, String delimiter) {
+    if (delimiter != ',') {
+      return line.split(delimiter);
+    }
+    final cells = <String>[];
+    final buffer = StringBuffer();
+    var inQuotes = false;
+    for (var index = 0; index < line.length; index++) {
+      final char = line[index];
+      if (char == '"') {
+        if (inQuotes && index + 1 < line.length && line[index + 1] == '"') {
+          buffer.write('"');
+          index += 1;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char == ',' && !inQuotes) {
+        cells.add(buffer.toString());
+        buffer.clear();
+      } else {
+        buffer.write(char);
+      }
+    }
+    cells.add(buffer.toString());
+    return cells;
+  }
+}
+
+bool _isSpreadsheetPreview(RenderPart part) {
+  final extension = attachmentExtension(part.attachmentName);
+  return extension == '.xlsx' || extension == '.xlsm';
+}
+
+class _InlineSpreadsheetPreview extends StatelessWidget {
+  const _InlineSpreadsheetPreview({required this.file});
+
+  final File file;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<_DelimitedPreviewTable?>(
+      future: _loadSpreadsheetPreview(file),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: LinearProgressIndicator(),
+          );
+        }
+        final table = snapshot.data;
+        if (table == null) {
+          return const _AttachmentPreviewMessage(
+            message:
+                'Spreadsheet table preview was not readable locally. The original spreadsheet is preserved.',
+          );
+        }
+        return _TablePreviewCard(table: table);
+      },
+    );
+  }
+}
+
+Future<_DelimitedPreviewTable?> _loadSpreadsheetPreview(File file) async {
+  if (!await file.exists()) {
+    return null;
+  }
+  final bytes = await file.readAsBytes();
+  final entries = _zipEntryMap(bytes);
+  if (entries.isEmpty) {
+    return null;
+  }
+  final sharedStringsXml = _zipTextEntry(
+    bytes,
+    entries['xl/sharedStrings.xml'],
+  );
+  final sharedStrings = _parseSharedStrings(sharedStringsXml);
+  final sheetEntry =
+      entries.keys
+          .where(
+            (name) => RegExp(r'^xl/worksheets/sheet\d+\.xml$').hasMatch(name),
+          )
+          .toList()
+        ..sort();
+  if (sheetEntry.isEmpty) {
+    return null;
+  }
+  final sheetXml = _zipTextEntry(bytes, entries[sheetEntry.first]);
+  if (sheetXml == null) {
+    return null;
+  }
+  final rows = _parseWorksheetRows(sheetXml, sharedStrings);
+  return _DelimitedPreviewTable.fromRecords(rows);
+}
+
+class _ZipPreviewEntry {
+  const _ZipPreviewEntry({
+    required this.name,
+    required this.method,
+    required this.compressedSize,
+    required this.uncompressedSize,
+    required this.localHeaderOffset,
+  });
+
+  final String name;
+  final int method;
+  final int compressedSize;
+  final int uncompressedSize;
+  final int localHeaderOffset;
+}
+
+Map<String, _ZipPreviewEntry> _zipEntryMap(Uint8List bytes) {
+  if (bytes.length < 22) {
+    return const {};
+  }
+  final data = ByteData.sublistView(bytes);
+  var eocd = -1;
+  for (
+    var offset = bytes.length - 22;
+    offset >= math.max(0, bytes.length - 1024 * 1024);
+    offset--
+  ) {
+    if (data.getUint32(offset, Endian.little) == 0x06054b50) {
+      eocd = offset;
+      break;
+    }
+  }
+  if (eocd < 0 || eocd + 22 > bytes.length) {
+    return const {};
+  }
+  final centralDirectorySize = data.getUint32(eocd + 12, Endian.little);
+  final centralDirectoryOffset = data.getUint32(eocd + 16, Endian.little);
+  if (centralDirectoryOffset + centralDirectorySize > bytes.length) {
+    return const {};
+  }
+  final entries = <String, _ZipPreviewEntry>{};
+  var offset = centralDirectoryOffset;
+  final end = centralDirectoryOffset + centralDirectorySize;
+  while (offset + 46 <= end &&
+      offset + 46 <= bytes.length &&
+      data.getUint32(offset, Endian.little) == 0x02014b50) {
+    final method = data.getUint16(offset + 10, Endian.little);
+    final compressedSize = data.getUint32(offset + 20, Endian.little);
+    final uncompressedSize = data.getUint32(offset + 24, Endian.little);
+    final nameLength = data.getUint16(offset + 28, Endian.little);
+    final extraLength = data.getUint16(offset + 30, Endian.little);
+    final commentLength = data.getUint16(offset + 32, Endian.little);
+    final localHeaderOffset = data.getUint32(offset + 42, Endian.little);
+    final nameStart = offset + 46;
+    final nameEnd = nameStart + nameLength;
+    if (nameEnd > bytes.length) {
+      break;
+    }
+    final name = utf8.decode(
+      bytes.sublist(nameStart, nameEnd),
+      allowMalformed: true,
+    );
+    if (name.isNotEmpty && !name.endsWith('/')) {
+      entries[name] = _ZipPreviewEntry(
+        name: name,
+        method: method,
+        compressedSize: compressedSize,
+        uncompressedSize: uncompressedSize,
+        localHeaderOffset: localHeaderOffset,
+      );
+    }
+    offset = nameEnd + extraLength + commentLength;
+  }
+  return entries;
+}
+
+String? _zipTextEntry(Uint8List zipBytes, _ZipPreviewEntry? entry) {
+  final bytes = _zipEntryBytes(zipBytes, entry);
+  if (bytes == null) {
+    return null;
+  }
+  return utf8.decode(bytes, allowMalformed: true);
+}
+
+List<int>? _zipEntryBytes(Uint8List zipBytes, _ZipPreviewEntry? entry) {
+  if (entry == null ||
+      entry.localHeaderOffset < 0 ||
+      entry.localHeaderOffset + 30 > zipBytes.length) {
+    return null;
+  }
+  final data = ByteData.sublistView(zipBytes);
+  final offset = entry.localHeaderOffset;
+  if (data.getUint32(offset, Endian.little) != 0x04034b50) {
+    return null;
+  }
+  final nameLength = data.getUint16(offset + 26, Endian.little);
+  final extraLength = data.getUint16(offset + 28, Endian.little);
+  final start = offset + 30 + nameLength + extraLength;
+  final end = start + entry.compressedSize;
+  if (start < 0 || end > zipBytes.length || end < start) {
+    return null;
+  }
+  final compressed = zipBytes.sublist(start, end);
+  try {
+    if (entry.method == 0) {
+      return compressed;
+    }
+    if (entry.method == 8) {
+      final inflated = ZLibDecoder(raw: true).convert(compressed);
+      if (entry.uncompressedSize > 0 &&
+          inflated.length > entry.uncompressedSize + 1024) {
+        return null;
+      }
+      return inflated;
+    }
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+List<String> _parseSharedStrings(String? xml) {
+  if (xml == null || xml.isEmpty) {
+    return const [];
+  }
+  final strings = <String>[];
+  for (final match in RegExp(
+    r'<si[^>]*>(.*?)</si>',
+    dotAll: true,
+  ).allMatches(xml)) {
+    final itemXml = match.group(1) ?? '';
+    final text = RegExp(r'<t[^>]*>(.*?)</t>', dotAll: true)
+        .allMatches(itemXml)
+        .map((textMatch) => _xmlText(textMatch.group(1) ?? ''))
+        .join();
+    strings.add(text);
+  }
+  return strings;
+}
+
+List<List<String>> _parseWorksheetRows(String xml, List<String> sharedStrings) {
+  final rows = <List<String>>[];
+  for (final rowMatch in RegExp(
+    r'<row[^>]*>(.*?)</row>',
+    dotAll: true,
+  ).allMatches(xml).take(40)) {
+    final rowXml = rowMatch.group(1) ?? '';
+    final valuesByColumn = <int, String>{};
+    var sequentialColumn = 0;
+    for (final cellMatch in RegExp(
+      r'<c\b([^>]*)>(.*?)</c>',
+      dotAll: true,
+    ).allMatches(rowXml)) {
+      final attrs = cellMatch.group(1) ?? '';
+      final cellXml = cellMatch.group(2) ?? '';
+      final ref = RegExp(r'\br="([A-Z]+)\d+"').firstMatch(attrs)?.group(1);
+      final column = ref == null ? sequentialColumn : _columnIndex(ref);
+      sequentialColumn = column + 1;
+      final type = RegExp(r'\bt="([^"]+)"').firstMatch(attrs)?.group(1);
+      final rawValue =
+          RegExp(
+            r'<v[^>]*>(.*?)</v>',
+            dotAll: true,
+          ).firstMatch(cellXml)?.group(1) ??
+          RegExp(
+            r'<t[^>]*>(.*?)</t>',
+            dotAll: true,
+          ).firstMatch(cellXml)?.group(1) ??
+          '';
+      var value = _xmlText(rawValue);
+      if (type == 's') {
+        final index = int.tryParse(value);
+        if (index != null && index >= 0 && index < sharedStrings.length) {
+          value = sharedStrings[index];
+        }
+      }
+      valuesByColumn[column] = value;
+    }
+    if (valuesByColumn.isNotEmpty) {
+      final maxColumn = valuesByColumn.keys.reduce(math.max);
+      rows.add([
+        for (var column = 0; column <= maxColumn; column++)
+          valuesByColumn[column] ?? '',
+      ]);
+    }
+  }
+  return rows;
+}
+
+int _columnIndex(String letters) {
+  var value = 0;
+  for (final codeUnit in letters.codeUnits) {
+    value = value * 26 + (codeUnit - 64);
+  }
+  return math.max(0, value - 1);
+}
+
+String _xmlText(String value) {
+  return value
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&apos;', "'")
+      .trim();
+}
+
+class _InlineSequencePreview extends StatelessWidget {
+  const _InlineSequencePreview({
+    required this.service,
+    required this.record,
+    required this.part,
+  });
+
+  final BackupService service;
+  final BackupRecord record;
+  final RenderPart part;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: service.loadAttachmentTextPreview(record: record, part: part),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: LinearProgressIndicator(),
+          );
+        }
+        final preview = _SequencePreview.fromText(snapshot.data);
+        if (preview == null) {
+          return const _AttachmentPreviewMessage(
+            message: 'No sequence record was readable in this attachment.',
+          );
+        }
+        return _SequencePreviewCard(preview: preview);
+      },
+    );
+  }
+}
+
+class _SequencePreviewCard extends StatelessWidget {
+  const _SequencePreviewCard({required this.preview});
+
+  final _SequencePreview preview;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final shown = preview.sequence.length > 360
+        ? preview.sequence.substring(0, 360)
+        : preview.sequence;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(6),
+        color: colors.surface,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(Icons.biotech_outlined, color: colors.primary, size: 18),
+              Text(
+                preview.title,
+                style: textTheme.labelLarge?.copyWith(color: colors.onSurface),
+              ),
+              _StatusPill(
+                label: '${preview.length} bases',
+                color: colors.primary,
+              ),
+              _StatusPill(
+                label: 'GC ${preview.gcPercent.toStringAsFixed(1)}%',
+                color: _nihSuccess,
+              ),
+              if (preview.recordCount > 1)
+                _StatusPill(
+                  label: '${preview.recordCount} records',
+                  color: colors.secondary,
+                ),
+            ],
+          ),
+          if (preview.description.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              preview.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 2,
+            runSpacing: 2,
+            children: [
+              for (final base in shown.characters)
+                _BaseTile(base: base.toUpperCase()),
+            ],
+          ),
+          if (preview.sequence.length > shown.length) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Showing the first ${shown.length} bases. Copy Original for the full sequence.',
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _BaseTile extends StatelessWidget {
+  const _BaseTile({required this.base});
+
+  final String base;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _baseColor(base, Theme.of(context).colorScheme);
+    return Container(
+      width: 15,
+      height: 20,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
+      ),
+      child: Text(
+        base,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: _strongTone(color),
+          fontWeight: FontWeight.w800,
+          fontFamily: 'monospace',
+        ),
+      ),
+    );
+  }
+}
+
+Color _baseColor(String base, ColorScheme colors) {
+  return switch (base) {
+    'A' => _nihSuccess,
+    'C' => colors.primary,
+    'G' => _nihWarning,
+    'T' => colors.error,
+    'U' => colors.tertiary,
+    _ => colors.onSurfaceVariant,
+  };
+}
+
+class _SequencePreview {
+  const _SequencePreview({
+    required this.title,
+    required this.description,
+    required this.sequence,
+    required this.recordCount,
+  });
+
+  final String title;
+  final String description;
+  final String sequence;
+  final int recordCount;
+
+  int get length => sequence.length;
+  double get gcPercent {
+    final gc = RegExp('[GC]', caseSensitive: false).allMatches(sequence).length;
+    final acgt = RegExp(
+      '[ACGT]',
+      caseSensitive: false,
+    ).allMatches(sequence).length;
+    return acgt == 0 ? 0 : (gc / acgt) * 100;
+  }
+
+  static _SequencePreview? fromText(String? raw) {
+    if (raw == null || raw.trim().isEmpty) {
+      return null;
+    }
+    final lines = const LineSplitter().convert(raw);
+    if (lines.isEmpty) {
+      return null;
+    }
+    final trimmedFirst = lines.first.trim();
+    if (trimmedFirst.startsWith('>')) {
+      final records = lines.where((line) => line.trim().startsWith('>')).length;
+      final title = trimmedFirst.substring(1).trim();
+      final buffer = StringBuffer();
+      for (final line in lines.skip(1)) {
+        if (line.trim().startsWith('>')) {
+          break;
+        }
+        buffer.write(line.trim());
+      }
+      final sequence = _cleanSequence(buffer.toString());
+      return sequence.isEmpty
+          ? null
+          : _SequencePreview(
+              title: 'FASTA sequence',
+              description: title,
+              sequence: sequence,
+              recordCount: math.max(records, 1),
+            );
+    }
+    if (trimmedFirst.startsWith('@') && lines.length >= 2) {
+      final sequence = _cleanSequence(lines[1]);
+      return sequence.isEmpty
+          ? null
+          : _SequencePreview(
+              title: 'FASTQ sequence',
+              description: trimmedFirst.substring(1).trim(),
+              sequence: sequence,
+              recordCount: 1,
+            );
+    }
+    final originIndex = lines.indexWhere(
+      (line) => line.trimLeft().toUpperCase().startsWith('ORIGIN'),
+    );
+    if (originIndex >= 0) {
+      final sequence = _cleanSequence(lines.skip(originIndex + 1).join());
+      final locus = lines.firstWhere(
+        (line) => line.trimLeft().toUpperCase().startsWith('LOCUS'),
+        orElse: () => '',
+      );
+      return sequence.isEmpty
+          ? null
+          : _SequencePreview(
+              title: 'GenBank sequence',
+              description: locus.trim(),
+              sequence: sequence,
+              recordCount: 1,
+            );
+    }
+    final sequence = _cleanSequence(raw);
+    if (sequence.length < 12) {
+      return null;
+    }
+    return _SequencePreview(
+      title: 'Sequence preview',
+      description: '',
+      sequence: sequence,
+      recordCount: 1,
+    );
+  }
+
+  static String _cleanSequence(String value) {
+    return value.toUpperCase().replaceAll(RegExp(r'[^ACGTUNRYKMSWBDHV]'), '');
+  }
+}
+
+class _InlineChemistryPreview extends StatelessWidget {
+  const _InlineChemistryPreview({
+    required this.service,
+    required this.record,
+    required this.part,
+  });
+
+  final BackupService service;
+  final BackupRecord record;
+  final RenderPart part;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: service.loadAttachmentTextPreview(record: record, part: part),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: LinearProgressIndicator(),
+          );
+        }
+        final sketch = _MoleculeSketch.fromMolText(snapshot.data);
+        if (sketch == null) {
+          return _InlineStructuredPreview(
+            service: service,
+            record: record,
+            part: part,
+          );
+        }
+        return _MoleculePreviewCard(sketch: sketch);
+      },
+    );
+  }
+}
+
+class _MoleculePreviewCard extends StatelessWidget {
+  const _MoleculePreviewCard({required this.sketch});
+
+  final _MoleculeSketch sketch;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(Icons.hub_outlined, size: 18, color: colors.primary),
+              Text(
+                'Molecule sketch',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              _StatusPill(
+                label: '${sketch.atoms.length} atoms',
+                color: colors.primary,
+              ),
+              _StatusPill(
+                label: '${sketch.bonds.length} bonds',
+                color: _nihSuccess,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 240,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _MoleculePainter(sketch: sketch, colors: colors),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MoleculeSketch {
+  const _MoleculeSketch({required this.atoms, required this.bonds});
+
+  final List<_MoleculeAtom> atoms;
+  final List<_MoleculeBond> bonds;
+
+  static _MoleculeSketch? fromMolText(String? raw) {
+    if (raw == null || raw.trim().isEmpty) {
+      return null;
+    }
+    final lines = const LineSplitter().convert(raw);
+    var countsIndex = -1;
+    var atomCount = 0;
+    var bondCount = 0;
+    for (var index = 0; index < math.min(lines.length, 20); index++) {
+      final pieces = lines[index].trim().split(RegExp(r'\s+'));
+      if (pieces.length < 2) {
+        continue;
+      }
+      final atoms = int.tryParse(pieces[0]);
+      final bonds = int.tryParse(pieces[1]);
+      if (atoms != null && bonds != null && atoms > 0) {
+        countsIndex = index;
+        atomCount = atoms;
+        bondCount = bonds;
+        break;
+      }
+    }
+    if (countsIndex < 0 || countsIndex + atomCount >= lines.length) {
+      return null;
+    }
+    final atoms = <_MoleculeAtom>[];
+    for (var index = 0; index < atomCount; index++) {
+      final pieces = lines[countsIndex + 1 + index].trim().split(
+        RegExp(r'\s+'),
+      );
+      if (pieces.length < 4) {
+        return null;
+      }
+      final x = double.tryParse(pieces[0]);
+      final y = double.tryParse(pieces[1]);
+      final symbol = pieces[3].replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+      if (x == null || y == null || symbol.isEmpty) {
+        return null;
+      }
+      atoms.add(_MoleculeAtom(x: x, y: y, symbol: symbol));
+    }
+    final bonds = <_MoleculeBond>[];
+    for (var index = 0; index < bondCount; index++) {
+      final lineIndex = countsIndex + 1 + atomCount + index;
+      if (lineIndex >= lines.length) {
+        break;
+      }
+      final pieces = lines[lineIndex].trim().split(RegExp(r'\s+'));
+      if (pieces.length < 3) {
+        continue;
+      }
+      final start = int.tryParse(pieces[0]);
+      final end = int.tryParse(pieces[1]);
+      final order = int.tryParse(pieces[2]) ?? 1;
+      if (start != null &&
+          end != null &&
+          start >= 1 &&
+          end >= 1 &&
+          start <= atoms.length &&
+          end <= atoms.length) {
+        bonds.add(_MoleculeBond(start: start - 1, end: end - 1, order: order));
+      }
+    }
+    return _MoleculeSketch(atoms: atoms, bonds: bonds);
+  }
+}
+
+class _MoleculeAtom {
+  const _MoleculeAtom({required this.x, required this.y, required this.symbol});
+
+  final double x;
+  final double y;
+  final String symbol;
+}
+
+class _MoleculeBond {
+  const _MoleculeBond({
+    required this.start,
+    required this.end,
+    required this.order,
+  });
+
+  final int start;
+  final int end;
+  final int order;
+}
+
+class _MoleculePainter extends CustomPainter {
+  const _MoleculePainter({required this.sketch, required this.colors});
+
+  final _MoleculeSketch sketch;
+  final ColorScheme colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (sketch.atoms.isEmpty) {
+      return;
+    }
+    final minX = sketch.atoms.map((atom) => atom.x).reduce(math.min);
+    final maxX = sketch.atoms.map((atom) => atom.x).reduce(math.max);
+    final minY = sketch.atoms.map((atom) => atom.y).reduce(math.min);
+    final maxY = sketch.atoms.map((atom) => atom.y).reduce(math.max);
+    final width = math.max(maxX - minX, 1);
+    final height = math.max(maxY - minY, 1);
+    final scale = math.min(
+      (size.width - 40) / width,
+      (size.height - 40) / height,
+    );
+    final center = Offset(size.width / 2, size.height / 2);
+    Offset point(_MoleculeAtom atom) {
+      final x = (atom.x - minX - width / 2) * scale + center.dx;
+      final y = -(atom.y - minY - height / 2) * scale + center.dy;
+      return Offset(x, y);
+    }
+
+    final bondPaint = Paint()
+      ..color = colors.onSurface.withValues(alpha: 0.72)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (final bond in sketch.bonds) {
+      final a = point(sketch.atoms[bond.start]);
+      final b = point(sketch.atoms[bond.end]);
+      if (bond.order <= 1) {
+        canvas.drawLine(a, b, bondPaint);
+      } else {
+        final delta = b - a;
+        final length = delta.distance == 0 ? 1 : delta.distance;
+        final normal = Offset(-delta.dy / length, delta.dx / length) * 3;
+        canvas.drawLine(a + normal, b + normal, bondPaint);
+        canvas.drawLine(a - normal, b - normal, bondPaint);
+      }
+    }
+
+    for (final atom in sketch.atoms) {
+      final position = point(atom);
+      final elementColor = _elementColor(atom.symbol, colors);
+      canvas.drawCircle(
+        position,
+        14,
+        Paint()..color = elementColor.withValues(alpha: 0.16),
+      );
+      canvas.drawCircle(
+        position,
+        14,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = elementColor.withValues(alpha: 0.78),
+      );
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: atom.symbol,
+          style: TextStyle(
+            color: _strongTone(elementColor),
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      textPainter.paint(
+        canvas,
+        position - Offset(textPainter.width / 2, textPainter.height / 2),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MoleculePainter oldDelegate) {
+    return oldDelegate.sketch != sketch || oldDelegate.colors != colors;
+  }
+}
+
+Color _elementColor(String symbol, ColorScheme colors) {
+  return switch (symbol.toUpperCase()) {
+    'C' => colors.onSurfaceVariant,
+    'N' => colors.primary,
+    'O' => colors.error,
+    'S' => _nihWarning,
+    'P' => colors.tertiary,
+    'CL' => _nihSuccess,
+    'F' => _nihSuccess,
+    _ => colors.secondary,
+  };
+}
+
 class _InlineJupyterPreview extends StatelessWidget {
   const _InlineJupyterPreview({
     required this.service,
@@ -7123,51 +8690,207 @@ class _InlineJupyterPreview extends StatelessWidget {
             child: LinearProgressIndicator(),
           );
         }
-        final summary = _jupyterSummary(snapshot.data);
-        return _AttachmentTextBox(text: summary);
+        final preview = _JupyterPreview.fromJsonText(snapshot.data);
+        if (preview == null) {
+          return const _AttachmentPreviewMessage(
+            message:
+                'Jupyter notebook file could not be parsed locally. Copy Original to inspect it in Jupyter or a compatible viewer.',
+          );
+        }
+        return _JupyterPreviewCard(preview: preview);
       },
     );
   }
+}
 
-  String _jupyterSummary(String? raw) {
+class _JupyterPreviewCard extends StatelessWidget {
+  const _JupyterPreviewCard({required this.preview});
+
+  final _JupyterPreview preview;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
+      constraints: const BoxConstraints(maxHeight: 340),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Icon(
+                  Icons.data_object_outlined,
+                  color: colors.primary,
+                  size: 18,
+                ),
+                Text('Notebook preview', style: textTheme.labelLarge),
+                _StatusPill(label: preview.language, color: colors.primary),
+                _StatusPill(
+                  label: '${preview.markdownCells} markdown',
+                  color: _nihSuccess,
+                ),
+                _StatusPill(
+                  label: '${preview.codeCells} code',
+                  color: _nihWarning,
+                ),
+              ],
+            ),
+            if (preview.title.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                preview.title,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            for (final cell in preview.cells.take(6)) ...[
+              _NotebookCellPreview(cell: cell),
+              const SizedBox(height: 8),
+            ],
+            if (preview.cells.length > 6)
+              Text(
+                'Showing the first 6 cells. Copy Original for the complete notebook.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NotebookCellPreview extends StatelessWidget {
+  const _NotebookCellPreview({required this.cell});
+
+  final _JupyterCellPreview cell;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isCode = cell.type == 'code';
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isCode
+            ? colors.surfaceContainerHighest.withValues(alpha: 0.36)
+            : colors.primaryContainer.withValues(alpha: 0.26),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _StatusPill(
+              label: isCode ? 'code cell' : 'markdown cell',
+              color: isCode ? _nihWarning : colors.primary,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              cell.source,
+              maxLines: isCode ? 6 : 4,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontFamily: isCode ? 'monospace' : null,
+                fontWeight: !isCode && cell.source.startsWith('#')
+                    ? FontWeight.w800
+                    : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _JupyterPreview {
+  const _JupyterPreview({
+    required this.language,
+    required this.title,
+    required this.markdownCells,
+    required this.codeCells,
+    required this.cells,
+  });
+
+  final String language;
+  final String title;
+  final int markdownCells;
+  final int codeCells;
+  final List<_JupyterCellPreview> cells;
+
+  static _JupyterPreview? fromJsonText(String? raw) {
     if (raw == null || raw.trim().isEmpty) {
-      return 'Jupyter notebook file is empty or unavailable.';
+      return null;
     }
     final Object? decoded;
     try {
       decoded = jsonDecode(raw);
     } catch (_) {
-      return 'Jupyter notebook file could not be parsed locally. Save the original .ipynb for inspection.';
+      return null;
     }
     if (decoded is! Map<String, Object?>) {
-      return 'Jupyter notebook file is not a recognized notebook object.';
+      return null;
     }
     final cells = (decoded['cells'] as List<Object?>? ?? const []);
     var markdownCells = 0;
     var codeCells = 0;
-    String? title;
+    var title = '';
+    final previews = <_JupyterCellPreview>[];
     for (final cell in cells.whereType<Map<String, Object?>>()) {
       final sourceText = _cellSourceText(cell['source']);
       final cellType = cell['cell_type'];
       if (cellType == 'markdown') {
         markdownCells += 1;
-        title ??= _firstMarkdownHeading(sourceText);
+        title = title.isEmpty ? _firstMarkdownHeading(sourceText) ?? '' : title;
+        previews.add(
+          _JupyterCellPreview(
+            type: 'markdown',
+            source: sourceText.trim().isEmpty
+                ? '(empty markdown cell)'
+                : sourceText.trim(),
+          ),
+        );
       } else if (cellType == 'code') {
         codeCells += 1;
+        previews.add(
+          _JupyterCellPreview(
+            type: 'code',
+            source: sourceText.trim().isEmpty
+                ? '(empty code cell)'
+                : sourceText.trim(),
+          ),
+        );
       }
     }
     final language = _notebookLanguage(decoded);
-    final pieces = [
-      'Jupyter notebook summary',
-      'Language: $language',
-      'Markdown cells: $markdownCells',
-      'Code cells: $codeCells',
-      if (title != null && title.isNotEmpty) 'First heading: $title',
-    ];
-    return pieces.join('\n');
+    return _JupyterPreview(
+      language: language,
+      title: title,
+      markdownCells: markdownCells,
+      codeCells: codeCells,
+      cells: previews,
+    );
   }
 
-  String _cellSourceText(Object? source) {
+  static String _cellSourceText(Object? source) {
     if (source is String) {
       return source;
     }
@@ -7177,7 +8900,7 @@ class _InlineJupyterPreview extends StatelessWidget {
     return '';
   }
 
-  String? _firstMarkdownHeading(String sourceText) {
+  static String? _firstMarkdownHeading(String sourceText) {
     for (final line in const LineSplitter().convert(sourceText)) {
       final trimmed = line.trimLeft();
       if (trimmed.startsWith('#')) {
@@ -7190,7 +8913,7 @@ class _InlineJupyterPreview extends StatelessWidget {
     return null;
   }
 
-  String _notebookLanguage(Map<String, Object?> notebook) {
+  static String _notebookLanguage(Map<String, Object?> notebook) {
     final metadata = notebook['metadata'];
     if (metadata is Map<String, Object?>) {
       final languageInfo = metadata['language_info'];
@@ -7210,6 +8933,13 @@ class _InlineJupyterPreview extends StatelessWidget {
     }
     return 'unknown';
   }
+}
+
+class _JupyterCellPreview {
+  const _JupyterCellPreview({required this.type, required this.source});
+
+  final String type;
+  final String source;
 }
 
 class _AttachmentTextBox extends StatelessWidget {

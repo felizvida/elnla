@@ -3,7 +3,10 @@ import 'backup_models.dart';
 enum AttachmentPreviewMode {
   inlineImage,
   inlineText,
+  inlineTable,
+  sequenceViewer,
   jupyterSummary,
+  chemistrySketch,
   generatedPreview,
   structuredSummary,
   archiveSummary,
@@ -28,7 +31,10 @@ class AttachmentFormatSupport {
   bool get hasInlinePreview =>
       previewMode == AttachmentPreviewMode.inlineImage ||
       previewMode == AttachmentPreviewMode.inlineText ||
+      previewMode == AttachmentPreviewMode.inlineTable ||
+      previewMode == AttachmentPreviewMode.sequenceViewer ||
       previewMode == AttachmentPreviewMode.jupyterSummary ||
+      previewMode == AttachmentPreviewMode.chemistrySketch ||
       previewMode == AttachmentPreviewMode.generatedPreview ||
       previewMode == AttachmentPreviewMode.structuredSummary ||
       previewMode == AttachmentPreviewMode.archiveSummary;
@@ -95,17 +101,16 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       labArchivesDirectView: true,
     );
   }
-  if (_textPreviewExtensions.contains(extension) ||
-      contentType.startsWith('text/') ||
-      contentType.contains('json') ||
-      contentType.contains('xml')) {
+  if (_tablePreviewExtensions.contains(extension) ||
+      contentType.contains('csv') ||
+      contentType.contains('tab-separated-values')) {
     return const AttachmentFormatSupport(
-      family: 'Text or tabular file',
+      family: 'Tabular data',
       labArchivesSupport:
-          'LabArchives can directly view and index supported text files under the attachment size threshold.',
+          'LabArchives can directly view and index supported text and tabular files under the attachment size threshold.',
       benchvaultSupport:
-          'BenchVault previews the text inline and can save the original file locally.',
-      previewMode: AttachmentPreviewMode.inlineText,
+          'BenchVault previews this file as a table and can save the original file locally.',
+      previewMode: AttachmentPreviewMode.inlineTable,
       labArchivesDirectView: true,
     );
   }
@@ -115,8 +120,8 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       labArchivesSupport:
           'LabArchives SnapGene/Geneious integrations support common sequence formats such as FASTA, GenBank, and EMBL.',
       benchvaultSupport:
-          'BenchVault previews text-based sequence content inline and can save the original file locally.',
-      previewMode: AttachmentPreviewMode.inlineText,
+          'BenchVault previews sequence content as a compact sequence viewer and can save the original file locally.',
+      previewMode: AttachmentPreviewMode.sequenceViewer,
       labArchivesDirectView: true,
     );
   }
@@ -137,11 +142,40 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       labArchivesSupport:
           'LabArchives Inventory accepts chemical file formats including CDX, CDXML, MOL, SDF, and SKC.',
       benchvaultSupport: _chemicalTextExtensions.contains(extension)
-          ? 'BenchVault previews this text-based chemical file inline and can save the original file locally.'
+          ? 'BenchVault previews supported structure coordinates as a molecule sketch and can save the original file locally.'
           : 'BenchVault shows a local chemical-file summary and can save the original file locally for a chemical drawing or structure tool.',
       previewMode: _chemicalTextExtensions.contains(extension)
-          ? AttachmentPreviewMode.inlineText
+          ? AttachmentPreviewMode.chemistrySketch
           : AttachmentPreviewMode.structuredSummary,
+      labArchivesDirectView: true,
+    );
+  }
+  if (extension == '.svg' ||
+      contentType == 'image/svg+xml' ||
+      extension == '.html' ||
+      extension == '.htm' ||
+      contentType == 'text/html') {
+    return const AttachmentFormatSupport(
+      family: 'Rendered document',
+      labArchivesSupport:
+          'LabArchives can directly view browser-rendered attachment families such as HTML and SVG when policy and browser controls allow.',
+      benchvaultSupport:
+          'BenchVault uses a local rendered preview when the platform can render this file and preserves the original for review.',
+      previewMode: AttachmentPreviewMode.generatedPreview,
+      labArchivesDirectView: true,
+    );
+  }
+  if (_textPreviewExtensions.contains(extension) ||
+      contentType.startsWith('text/') ||
+      contentType.contains('json') ||
+      contentType.contains('xml')) {
+    return const AttachmentFormatSupport(
+      family: 'Text or tabular file',
+      labArchivesSupport:
+          'LabArchives can directly view and index supported text files under the attachment size threshold.',
+      benchvaultSupport:
+          'BenchVault previews the text inline and can save the original file locally.',
+      previewMode: AttachmentPreviewMode.inlineText,
       labArchivesDirectView: true,
     );
   }
@@ -210,20 +244,20 @@ const _officeExtensions = {
 
 const _textPreviewExtensions = {
   '.txt',
-  '.csv',
-  '.tsv',
   '.md',
   '.json',
   '.xml',
   '.yaml',
   '.yml',
-  '.html',
-  '.htm',
   '.log',
   '.ini',
   '.conf',
   '.rtf',
-  '.svg',
+};
+
+const _tablePreviewExtensions = {
+  '.csv',
+  '.tsv',
   '.bed',
   '.vcf',
   '.gff',

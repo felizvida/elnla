@@ -13,7 +13,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('BenchVault'), findsOneWidget);
-    expect(find.byTooltip('BenchVault help'), findsOneWidget);
+    expect(find.text('Help'), findsOneWidget);
     expect(find.textContaining('Back Up'), findsWidgets);
   });
 }

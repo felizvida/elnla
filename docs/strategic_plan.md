@@ -56,7 +56,7 @@ Deliverables:
 - Failure messages for common cases: not owner, API credentials missing,
   authorization expired, extractor missing, disk full, attachment verification
   failed, network interrupted, unknown API error.
-- A single primary action: `Check & Back Up Notebooks`.
+- A single primary action: `Back Up Selected`.
 
 Definition of done:
 
@@ -104,8 +104,8 @@ Deliverables:
 - Local search with filters for notebook, date, attachment family,
   verified/unverified backup state, page/comment/attachment scope, and exact
   phrase mode.
-- Optional AI-assisted response mode with clear consent language, visible
-  model state, source references, and automatic local fallback.
+- Optional AI-assisted answer mode with clear consent language, visible
+  model state, source-page links, and automatic local fallback.
 - Result landing that jumps to the matching page and visually highlights the
   relevant part or attachment.
 - Search index versioning so older backups can be upgraded or regenerated.
@@ -113,7 +113,7 @@ Deliverables:
 Definition of done:
 
 - Common lab queries return useful local results without an AI key.
-- AI-assisted responses always show source references back to backed-up
+- AI-assisted answers always show source-page links back to backed-up
   pages.
 - Search makes clear when binary attachment contents were not text-indexed.
 
@@ -279,9 +279,9 @@ part/comment/attachment counts, and a compact page outline. The viewer also
 exposes an integrity detail dialog. The parser now records attachment
 uploaded/original version metadata and preserved thumbnail paths when those are
 present in the backup. BenchVault now previews LabArchives-viewable attachment
-families with inline content, a local thumbnail, or a local summary, and adds
-safe summaries for additional formats such as archives, Sanger traces, TIFFs,
-media, and binary molecular/chemical files.
+families with visual or domain-specific renderers where possible, including
+tables, sequence viewers, molecule sketches, Jupyter cell cards, spreadsheet
+tables, Quick Look thumbnails, and structured package/file views.
 
 Implementation tasks:
 
@@ -303,7 +303,7 @@ Exit criteria:
 Target outcome: search becomes the fastest way to retrieve evidence.
 
 Status: implemented for the first production slice. Local search and
-AI-assisted response mode are available, with filters for all content, page
+AI-assisted answer mode is available, with filters for all content, page
 text, attachments, comments, exact phrase, and verified backups only. Search
 result selection lands on the matching backed-up page and highlights likely
 matching entry parts.

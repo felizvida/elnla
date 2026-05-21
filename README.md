@@ -73,7 +73,7 @@ strength:
   chemistry, PDF, Excel, Jupyter, TIFF, PNG, ZIP, and media attachments.
 - A verified local integrity seal so `Certify Copy` can prepare the same
   witness-email draft used for real backup copies.
-- An AI-assisted search showcase with source references, plus the local
+- An AI-assisted search showcase with links back to source pages, plus the local
   fallback search path that works without an AI key.
 
 ## Screenshots
@@ -104,17 +104,17 @@ strength:
 - Writes a separate easy-to-read copy and search data for every successful
   backup.
 - Provides notebook search with local matching by default and optional
-  AI-assisted responses when the user saves an AI API key locally,
+  AI-assisted answers when the user saves an AI API key locally,
   including filters for text, attachments, comments, exact phrase, and verified
   backups.
 - Recognizes LabArchives attachment families in the viewer, including browser
   images, text/tabular files, PDFs, Office documents, Jupyter notebooks,
   SnapGene/sequence files, chemical structure files, media, archives, and
   unknown custom formats.
-- Previews every LabArchives-viewable attachment family with inline content,
-  a local thumbnail, or a local summary, and adds summaries for additional
-  research formats such as archives, Sanger traces, TIFFs, media, and
-  instrument-style files.
+- Previews LabArchives-viewable attachment families with visual or
+  domain-specific views where possible: image previews, table previews,
+  sequence viewers, molecule sketches, Jupyter cell cards, spreadsheet table
+  previews, Quick Look thumbnails, and structured file lists for packages.
 - Shows attachment preservation evidence in the viewer, including original file
   preservation, LabArchives-viewable status, BenchVault preview status, byte
   size, and a Copy Original action.

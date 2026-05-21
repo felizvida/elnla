@@ -45,7 +45,7 @@ The public Sphinx documentation site is deployed through GitHub Pages at
 - `developer/reference_project_lessons.md`: reference-project lessons and the
   rules BenchVault follows before borrowing those ideas.
 - `releases/`: tracked release notes used for GitHub release entries.
-  Latest local notes: `releases/v1.0.10.md`.
+  Latest local notes: `releases/v1.0.14.md`.
 - Backup reading/search files are generated locally under each backup run in
   `readable/`; they are not tracked repository documents.
 

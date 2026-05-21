@@ -85,13 +85,13 @@ class NotebookSearchService {
         answer: _localAnswer(
           localHits,
           filters: filters,
-          fallbackReason: 'AI-assisted search unavailable',
+          fallbackReason: 'AI-assisted summary unavailable',
         ),
         hits: localHits,
         usedOpenAi: false,
         filters: filters,
         warning:
-            'AI-assisted search unavailable; showing local search fallback. ${_briefError(error)}',
+            'AI-assisted summary unavailable; showing local search results. ${_briefError(error)}',
       );
     }
   }
@@ -439,7 +439,7 @@ class NotebookSearchService {
       buffer.write('Local search found ${hits.length} likely match');
     } else {
       buffer.write(
-        '$fallbackReason. Local search fallback found ${hits.length} likely match',
+        '$fallbackReason. Local search found ${hits.length} likely match',
       );
     }
     if (hits.length != 1) {
