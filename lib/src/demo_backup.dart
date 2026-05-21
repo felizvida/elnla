@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -192,10 +193,8 @@ List<_DemoAttachment> _demoAttachments() {
       pageId: 5,
       name: 'sanger_trace.ab1',
       contentType: 'application/octet-stream',
-      note: 'Sanger trace summary with ABIF markers',
-      bytes: latin1.encode(
-        'ABIF synthetic trace PBAS PLOC DATA SMPL MCHN Demo_Sanger_Run_042',
-      ),
+      note: 'Sanger trace preview with synthetic ABIF base calls',
+      bytes: _syntheticSangerTraceBytes(),
     ),
     _DemoAttachment.binary(
       id: 104,
@@ -316,7 +315,11 @@ List<_DemoAttachment> _demoAttachments() {
       contentType: 'image/png',
       note: 'Inline browser-image preview',
       bytes: base64Decode(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
+        'iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAIAAADbtmxLAAAAxElEQVR42t3WywmAMBAE0CnYejxb'
+        'jEV4sAZv3lUQ/CWYSbLjIuwtITxlFgbjNAen7YfgWN+HK816BFeaAOhbzR30ueYC8qA5QE40O8iP'
+        'ZgMVvo6me06JHhmaICI27PvgbjOUGOvlawWas+k1CdBontmK5QwyTcx03xKlJmUHUXenKBBRPy4p'
+        'swHl9yELUFEfqg6q0IdkGqIPaTRcHxJo6D5krcnsQxV36qd9yPQ+XGm4PqT5l3ClSe1DypzBlSap'
+        'D4lTvwBuMNfFZxGpRwAAAABJRU5ErkJggg==',
       ),
     ),
     _DemoAttachment.binary(
@@ -1078,6 +1081,183 @@ class _DemoAttachment {
       attachmentOriginalVersion: 1,
     );
   }
+}
+
+List<int> _syntheticSangerTraceBytes() {
+  const bases = 'ATGCGTACGATCGTACGCTA';
+  const channelOrder = 'GATC';
+  final positions = [
+    for (var index = 0; index < bases.length; index++) 12 + index * 12,
+  ];
+  final traceLength = positions.last + 28;
+  final entries = <_DemoAbifEntry>[
+    _DemoAbifEntry.text('FWO_', 1, channelOrder),
+    _DemoAbifEntry.text('PBAS', 2, bases),
+    _DemoAbifEntry.shorts('PLOC', 2, positions),
+    for (var index = 0; index < channelOrder.length; index++)
+      _DemoAbifEntry.shorts(
+        'DATA',
+        9 + index,
+        _syntheticTraceChannel(
+          channelOrder[index],
+          bases: bases,
+          positions: positions,
+          traceLength: traceLength,
+        ),
+      ),
+    _DemoAbifEntry.text('SMPL', 1, 'Demo_Sanger_Run_042'),
+    _DemoAbifEntry.text('MCHN', 1, 'BenchVault synthetic ABI 3730'),
+  ];
+
+  const headerSize = 6;
+  const directoryEntrySize = 28;
+  final rootOffset = headerSize;
+  final directoryOffset = headerSize + directoryEntrySize;
+  var dataOffset = directoryOffset + entries.length * directoryEntrySize;
+  for (final entry in entries) {
+    if (entry.payload.length > 4) {
+      entry.dataOffset = dataOffset;
+      dataOffset += entry.payload.length;
+    }
+  }
+
+  final output = Uint8List(dataOffset);
+  final data = ByteData.sublistView(output);
+  output.setRange(0, 4, latin1.encode('ABIF'));
+  data.setUint16(4, 101, Endian.big);
+  _writeAbifDirectoryEntry(
+    output,
+    data,
+    offset: rootOffset,
+    name: 'tdir',
+    number: 1,
+    elementType: 1023,
+    elementSize: directoryEntrySize,
+    elementCount: entries.length,
+    payload: Uint8List(0),
+    dataSize: entries.length * directoryEntrySize,
+    dataOffset: directoryOffset,
+  );
+  for (var index = 0; index < entries.length; index++) {
+    final entry = entries[index];
+    _writeAbifDirectoryEntry(
+      output,
+      data,
+      offset: directoryOffset + index * directoryEntrySize,
+      name: entry.name,
+      number: entry.number,
+      elementType: entry.elementType,
+      elementSize: entry.elementSize,
+      elementCount: entry.elementCount,
+      payload: entry.payload,
+      dataSize: entry.payload.length,
+      dataOffset: entry.dataOffset,
+    );
+    if (entry.payload.length > 4) {
+      output.setRange(
+        entry.dataOffset,
+        entry.dataOffset + entry.payload.length,
+        entry.payload,
+      );
+    }
+  }
+  return output;
+}
+
+List<int> _syntheticTraceChannel(
+  String channelBase, {
+  required String bases,
+  required List<int> positions,
+  required int traceLength,
+}) {
+  final values = List<int>.filled(traceLength, 0);
+  for (var callIndex = 0; callIndex < bases.length; callIndex++) {
+    final peak = positions[callIndex];
+    final isCalledBase = bases[callIndex] == channelBase;
+    for (var dx = -9; dx <= 9; dx++) {
+      final position = peak + dx;
+      if (position < 0 || position >= traceLength) {
+        continue;
+      }
+      final amplitude = isCalledBase ? 950 : 95;
+      final height = (amplitude * math.exp(-(dx * dx) / 20)).round();
+      values[position] = math.max(values[position], height);
+    }
+  }
+  return values;
+}
+
+class _DemoAbifEntry {
+  _DemoAbifEntry({
+    required this.name,
+    required this.number,
+    required this.elementType,
+    required this.elementSize,
+    required this.elementCount,
+    required this.payload,
+  });
+
+  factory _DemoAbifEntry.text(String name, int number, String value) {
+    return _DemoAbifEntry(
+      name: name,
+      number: number,
+      elementType: 2,
+      elementSize: 1,
+      elementCount: value.length,
+      payload: Uint8List.fromList(latin1.encode(value)),
+    );
+  }
+
+  factory _DemoAbifEntry.shorts(String name, int number, List<int> values) {
+    final payload = Uint8List(values.length * 2);
+    final data = ByteData.sublistView(payload);
+    for (var index = 0; index < values.length; index++) {
+      data.setUint16(index * 2, values[index], Endian.big);
+    }
+    return _DemoAbifEntry(
+      name: name,
+      number: number,
+      elementType: 4,
+      elementSize: 2,
+      elementCount: values.length,
+      payload: payload,
+    );
+  }
+
+  final String name;
+  final int number;
+  final int elementType;
+  final int elementSize;
+  final int elementCount;
+  final Uint8List payload;
+  int dataOffset = 0;
+}
+
+void _writeAbifDirectoryEntry(
+  Uint8List output,
+  ByteData data, {
+  required int offset,
+  required String name,
+  required int number,
+  required int elementType,
+  required int elementSize,
+  required int elementCount,
+  required Uint8List payload,
+  required int dataSize,
+  required int dataOffset,
+}) {
+  output.setRange(offset, offset + 4, latin1.encode(name.padRight(4)));
+  data.setUint32(offset + 4, number, Endian.big);
+  data.setUint16(offset + 8, elementType, Endian.big);
+  data.setUint16(offset + 10, elementSize, Endian.big);
+  data.setUint32(offset + 12, elementCount, Endian.big);
+  data.setUint32(offset + 16, dataSize, Endian.big);
+  if (dataSize <= 4 && payload.isNotEmpty) {
+    output.setRange(offset + 20, offset + 20 + payload.length, payload);
+  } else {
+    data.setUint32(offset + 20, dataOffset, Endian.big);
+  }
+  data.setUint32(offset + 24, 0, Endian.big);
 }
 
 List<int> _tinyTiffBytes({required int width, required int height}) {

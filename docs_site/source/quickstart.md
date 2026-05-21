@@ -22,7 +22,7 @@ owner.
 
 On the setup screen, use **Open Demo Backup** to explore BenchVault before
 connecting LabArchives. The synthetic notebook shows the enhanced preview
-gallery, Certify Copy witness-email flow, and cited OpenAI-search example.
+gallery, Certify Copy witness-email flow, and AI-assisted search example.
 
 The demo is deliberately broad: CSV, FASTA, AB1 trace, DNA map, SDF chemistry,
 PDF, Office, Jupyter, TIFF, PNG, ZIP, and media attachments are all present so

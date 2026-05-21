@@ -1464,6 +1464,24 @@ class BackupService {
     return length > maxBytes ? '$decoded\n\n[Preview truncated]' : decoded;
   }
 
+  Future<Uint8List?> loadAttachmentBytesPreview({
+    required BackupRecord record,
+    required RenderPart part,
+    int maxBytes = 2 * 1024 * 1024,
+  }) async {
+    final source = await _resolveOriginalAttachment(record, part);
+    if (source == null || !await source.exists()) {
+      return null;
+    }
+    final length = await source.length();
+    final previewEnd = length < maxBytes ? length : maxBytes;
+    final bytes = <int>[];
+    await for (final chunk in source.openRead(0, previewEnd)) {
+      bytes.addAll(chunk);
+    }
+    return Uint8List.fromList(bytes);
+  }
+
   Future<File?> resolveGeneratedAttachmentPreviewFile({
     required BackupRecord record,
     required RenderPart part,
@@ -1547,7 +1565,14 @@ class BackupService {
         'Type: ${part.attachmentContentType}',
     ];
     final lower = extension.toLowerCase();
-    if (lower == '.pdf') {
+    final contentType = (part.attachmentContentType ?? '').toLowerCase();
+    if (_browserImagePreviewExtensions.contains(lower) ||
+        contentType.startsWith('image/') &&
+            lower != '.svg' &&
+            lower != '.tif' &&
+            lower != '.tiff') {
+      lines.addAll(await _browserImagePreviewLines(source, lower));
+    } else if (lower == '.pdf') {
       lines.addAll(await _pdfPreviewLines(source));
     } else if (_officePreviewExtensions.contains(lower)) {
       lines.addAll(await _officePreviewLines(source, lower));
@@ -1571,6 +1596,25 @@ class BackupService {
       );
     }
     return lines.join('\n');
+  }
+
+  Future<List<String>> _browserImagePreviewLines(
+    File file,
+    String extension,
+  ) async {
+    final bytes = await _readPrefix(file, 128 * 1024);
+    final type = _browserImageType(bytes, extension);
+    final dimensions = _browserImageDimensions(bytes, type);
+    final label = type == null ? 'browser image' : '$type image';
+    return [
+      'Preview: $label',
+      if (dimensions != null) 'Image size: ${dimensions.$1} x ${dimensions.$2}',
+      if (type != null)
+        'Image header: recognized locally'
+      else
+        'Image header was not recognized locally. Copy Original to inspect it in an image viewer.',
+      'BenchVault previews browser-native images inline. If the system image decoder cannot render this exact file, the original file is still preserved.',
+    ];
   }
 
   Future<List<String>> _pdfPreviewLines(File file) async {
@@ -1763,6 +1807,151 @@ class BackupService {
       bytes.addAll(chunk);
     }
     return bytes;
+  }
+
+  String? _browserImageType(List<int> bytes, String extension) {
+    if (_startsWith(bytes, const [0x89, 0x50, 0x4e, 0x47])) {
+      return 'PNG';
+    }
+    if (_startsWith(bytes, const [0xff, 0xd8])) {
+      return 'JPEG';
+    }
+    if (_startsWith(bytes, 'GIF87a'.codeUnits) ||
+        _startsWith(bytes, 'GIF89a'.codeUnits)) {
+      return 'GIF';
+    }
+    if (_startsWith(bytes, 'RIFF'.codeUnits) &&
+        bytes.length >= 12 &&
+        latin1.decode(bytes.sublist(8, 12), allowInvalid: true) == 'WEBP') {
+      return 'WebP';
+    }
+    if (_startsWith(bytes, 'BM'.codeUnits)) {
+      return 'BMP';
+    }
+    if (_browserImagePreviewExtensions.contains(extension)) {
+      return extension.toUpperCase().replaceFirst('.', '');
+    }
+    return null;
+  }
+
+  (int, int)? _browserImageDimensions(List<int> bytes, String? type) {
+    if (type == null) {
+      return null;
+    }
+    final data = ByteData.sublistView(Uint8List.fromList(bytes));
+    switch (type) {
+      case 'PNG':
+        if (bytes.length >= 24 &&
+            latin1.decode(bytes.sublist(12, 16), allowInvalid: true) ==
+                'IHDR') {
+          return (
+            data.getUint32(16, Endian.big),
+            data.getUint32(20, Endian.big),
+          );
+        }
+      case 'JPEG':
+        return _jpegDimensions(bytes);
+      case 'GIF':
+        if (bytes.length >= 10) {
+          return (
+            data.getUint16(6, Endian.little),
+            data.getUint16(8, Endian.little),
+          );
+        }
+      case 'WebP':
+        return _webpDimensions(bytes);
+      case 'BMP':
+        if (bytes.length >= 26) {
+          final width = data.getInt32(18, Endian.little).abs();
+          final height = data.getInt32(22, Endian.little).abs();
+          if (width > 0 && height > 0) {
+            return (width, height);
+          }
+        }
+    }
+    return null;
+  }
+
+  (int, int)? _jpegDimensions(List<int> bytes) {
+    if (!_startsWith(bytes, const [0xff, 0xd8])) {
+      return null;
+    }
+    var offset = 2;
+    while (offset + 9 < bytes.length) {
+      if (bytes[offset] != 0xff) {
+        offset += 1;
+        continue;
+      }
+      while (offset < bytes.length && bytes[offset] == 0xff) {
+        offset += 1;
+      }
+      if (offset >= bytes.length) {
+        return null;
+      }
+      final marker = bytes[offset];
+      offset += 1;
+      if (marker == 0xd9 || marker == 0xda) {
+        return null;
+      }
+      if (offset + 2 > bytes.length) {
+        return null;
+      }
+      final length = bytes[offset] << 8 | bytes[offset + 1];
+      if (length < 2 || offset + length > bytes.length) {
+        return null;
+      }
+      final isStartOfFrame =
+          marker >= 0xc0 &&
+          marker <= 0xcf &&
+          marker != 0xc4 &&
+          marker != 0xc8 &&
+          marker != 0xcc;
+      if (isStartOfFrame && offset + 8 < bytes.length) {
+        final height = bytes[offset + 3] << 8 | bytes[offset + 4];
+        final width = bytes[offset + 5] << 8 | bytes[offset + 6];
+        if (width > 0 && height > 0) {
+          return (width, height);
+        }
+      }
+      offset += length;
+    }
+    return null;
+  }
+
+  (int, int)? _webpDimensions(List<int> bytes) {
+    if (bytes.length < 30 ||
+        !_startsWith(bytes, 'RIFF'.codeUnits) ||
+        latin1.decode(bytes.sublist(8, 12), allowInvalid: true) != 'WEBP') {
+      return null;
+    }
+    final chunk = latin1.decode(bytes.sublist(12, 16), allowInvalid: true);
+    if (chunk == 'VP8X' && bytes.length >= 30) {
+      final width = 1 + bytes[24] + (bytes[25] << 8) + (bytes[26] << 16);
+      final height = 1 + bytes[27] + (bytes[28] << 8) + (bytes[29] << 16);
+      return (width, height);
+    }
+    if (chunk == 'VP8L' && bytes.length >= 25 && bytes[20] == 0x2f) {
+      final b1 = bytes[21];
+      final b2 = bytes[22];
+      final b3 = bytes[23];
+      final b4 = bytes[24];
+      final width = 1 + (((b2 & 0x3f) << 8) | b1);
+      final height = 1 + (((b4 & 0x0f) << 10) | (b3 << 2) | (b2 >> 6));
+      return (width, height);
+    }
+    return null;
+  }
+
+  bool _startsWith(List<int> bytes, List<int> prefix) {
+    if (bytes.length < prefix.length) {
+      return false;
+    }
+    for (var index = 0; index < prefix.length; index++) {
+      if (bytes[index] != prefix[index]) {
+        return false;
+      }
+    }
+    return true;
   }
 
   Future<List<int>> _readTail(File file, int maxBytes) async {
@@ -3511,6 +3700,15 @@ const _officePreviewExtensions = {
   '.pptx',
   '.pps',
   '.ppsx',
+};
+
+const _browserImagePreviewExtensions = {
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.gif',
+  '.webp',
+  '.bmp',
 };
 
 const _archivePreviewExtensions = {

@@ -130,12 +130,13 @@ maintainers decide how to use the app responsibly.
   or domain-specific renderers where possible, and can save originals to a
   chosen local folder.
 - Current specialized previews include images, CSV/TSV-style tables,
-  FASTA/FASTQ/GenBank sequence viewers, MOL/SDF molecule sketches, Jupyter cell
-  cards, XLSX worksheet tables, archive/package file lists, and macOS Quick Look
-  thumbnails for supported PDF, Office, TIFF, media, HTML, SVG, and similar
-  files. Sanger traces, SnapGene/Geneious binaries, media, archives, and custom
-  instrument exports still use metadata views when a safe full renderer is not
-  available.
+  FASTA/FASTQ/GenBank sequence viewers, Sanger trace chromatogram previews,
+  MOL/SDF molecule sketches, Jupyter cell cards, XLSX worksheet tables,
+  archive/package file lists, macOS Quick Look thumbnails for supported PDF,
+  Office, TIFF, media, HTML, SVG, and similar files, and format-specific visual
+  fallback cards when Quick Look cannot render a thumbnail. SnapGene/Geneious
+  binaries, binary chemical files, archives, and custom instrument exports still
+  use metadata views when a safe full renderer is not available.
 - The app does not parse text out of Office documents, PDFs, images, SnapGene
   binaries, media, compressed archives, or proprietary instrument files for
   search.

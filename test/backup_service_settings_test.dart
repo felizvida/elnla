@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:benchvault/src/backup_models.dart';
 import 'package:benchvault/src/backup_service.dart';
@@ -584,7 +585,7 @@ void main() {
     expect(binaryPreview, isNull);
   });
 
-  test('loadAttachmentStructuredPreview summarizes PDF and ZIP packages', () async {
+  test('loadAttachmentStructuredPreview summarizes visual attachment families', () async {
     final root = await Directory.systemTemp.createTemp(
       'benchvault_structured_preview_test_',
     );
@@ -609,6 +610,29 @@ void main() {
         'docProps/core.xml',
       ]),
     );
+    await File('${originalDir.path}/plate_reader.xlsx').writeAsBytes(
+      _centralDirectoryOnlyZip([
+        '[Content_Types].xml',
+        'xl/workbook.xml',
+        'xl/worksheets/sheet1.xml',
+        'docProps/core.xml',
+      ]),
+    );
+    await File(
+      '${originalDir.path}/confocal_stack.tiff',
+    ).writeAsBytes(_tinyTiffBytes(width: 1024, height: 768));
+    await File('${originalDir.path}/movie.mp4').writeAsBytes([
+      0x00,
+      0x00,
+      0x00,
+      0x18,
+      ...latin1.encode('ftypmp42'),
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      ...latin1.encode('mp42isom'),
+    ]);
     final record = BackupRecord(
       id: 'run_005_demo',
       notebookName: 'Demo',
@@ -650,6 +674,54 @@ void main() {
     expect(zipPreview, contains('Preview: ZIP archive'));
     expect(zipPreview, contains('word/document.xml'));
     expect(zipPreview, contains('Files listed locally: 3'));
+
+    final officePreview = await service.loadAttachmentStructuredPreview(
+      record: record,
+      part: const RenderPart(
+        id: 5,
+        kindCode: 2,
+        kindLabel: 'Attachment',
+        renderText: '',
+        position: 1,
+        attachmentName: 'plate_reader.xlsx',
+        attachmentOriginalPath:
+            'notebooks/demo/2026/05/14/run_005/extracted/notebook/attachments/5/1/original/plate_reader.xlsx',
+      ),
+    );
+    expect(officePreview, contains('Preview: Office Open XML package'));
+    expect(officePreview, contains('Worksheets: 1'));
+
+    final tiffPreview = await service.loadAttachmentStructuredPreview(
+      record: record,
+      part: const RenderPart(
+        id: 5,
+        kindCode: 2,
+        kindLabel: 'Attachment',
+        renderText: '',
+        position: 1,
+        attachmentName: 'confocal_stack.tiff',
+        attachmentOriginalPath:
+            'notebooks/demo/2026/05/14/run_005/extracted/notebook/attachments/5/1/original/confocal_stack.tiff',
+      ),
+    );
+    expect(tiffPreview, contains('Preview: TIFF image'));
+    expect(tiffPreview, contains('Image size: 1024 x 768'));
+
+    final mediaPreview = await service.loadAttachmentStructuredPreview(
+      record: record,
+      part: const RenderPart(
+        id: 5,
+        kindCode: 2,
+        kindLabel: 'Attachment',
+        renderText: '',
+        position: 1,
+        attachmentName: 'movie.mp4',
+        attachmentContentType: 'video/mp4',
+        attachmentOriginalPath:
+            'notebooks/demo/2026/05/14/run_005/extracted/notebook/attachments/5/1/original/movie.mp4',
+      ),
+    );
+    expect(mediaPreview, contains('Preview: MP4/QuickTime-family media'));
   });
 
   test('AI search settings stay in local credentials', () async {
@@ -1203,6 +1275,29 @@ void main() {
     final afterExport = await service.verifyBackupIntegrity(sealed);
     expect(afterExport.isVerified, isTrue);
   });
+}
+
+List<int> _tinyTiffBytes({required int width, required int height}) {
+  final bytes = Uint8List(8 + 2 + 2 * 12 + 4);
+  final data = ByteData.sublistView(bytes);
+  bytes[0] = 0x49;
+  bytes[1] = 0x49;
+  data.setUint16(2, 42, Endian.little);
+  data.setUint32(4, 8, Endian.little);
+  data.setUint16(8, 2, Endian.little);
+  var offset = 10;
+  void writeEntry(int tag, int value) {
+    data.setUint16(offset, tag, Endian.little);
+    data.setUint16(offset + 2, 4, Endian.little);
+    data.setUint32(offset + 4, 1, Endian.little);
+    data.setUint32(offset + 8, value, Endian.little);
+    offset += 12;
+  }
+
+  writeEntry(256, width);
+  writeEntry(257, height);
+  data.setUint32(offset, 0, Endian.little);
+  return bytes;
 }
 
 List<int> _centralDirectoryOnlyZip(List<String> names) {

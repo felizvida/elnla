@@ -254,7 +254,8 @@ adds safe local previews for additional research formats. Current previews
 include common images, CSV/TSV-style tables, FASTA/FASTQ/GenBank sequence
 viewers, MOL/SDF molecule sketches, Jupyter notebook cell cards, XLSX worksheet
 tables, PDF/Office/TIFF/media thumbnails on macOS when Quick Look can render
-them, Sanger trace metadata, molecular biology file metadata, media details, and
+them, Sanger trace chromatograms, format-specific PDF/Office/TIFF/media
+fallback cards, molecular biology file metadata, media details, and
 archive/package file lists.
 
 Some proprietary formats still need their original application for full visual

@@ -5,6 +5,7 @@ enum AttachmentPreviewMode {
   inlineText,
   inlineTable,
   sequenceViewer,
+  sangerTrace,
   jupyterSummary,
   chemistrySketch,
   generatedPreview,
@@ -33,6 +34,7 @@ class AttachmentFormatSupport {
       previewMode == AttachmentPreviewMode.inlineText ||
       previewMode == AttachmentPreviewMode.inlineTable ||
       previewMode == AttachmentPreviewMode.sequenceViewer ||
+      previewMode == AttachmentPreviewMode.sangerTrace ||
       previewMode == AttachmentPreviewMode.jupyterSummary ||
       previewMode == AttachmentPreviewMode.chemistrySketch ||
       previewMode == AttachmentPreviewMode.generatedPreview ||
@@ -122,6 +124,17 @@ AttachmentFormatSupport attachmentFormatSupport(RenderPart part) {
       benchvaultSupport:
           'BenchVault previews sequence content as a compact sequence viewer and can save the original file locally.',
       previewMode: AttachmentPreviewMode.sequenceViewer,
+      labArchivesDirectView: true,
+    );
+  }
+  if (extension == '.ab1') {
+    return const AttachmentFormatSupport(
+      family: 'Sanger trace file',
+      labArchivesSupport:
+          'LabArchives stores Sanger trace attachments and sequence-analysis tools commonly open ABIF .ab1 files.',
+      benchvaultSupport:
+          'BenchVault previews ABIF base calls and trace channels when readable, preserves the original, and can save it locally for SeqTrace, SnapGene, Geneious, or compatible tools.',
+      previewMode: AttachmentPreviewMode.sangerTrace,
       labArchivesDirectView: true,
     );
   }
@@ -291,7 +304,6 @@ const _snapGeneBinaryExtensions = {
   '.gcc',
   '.sbd',
   '.geneious',
-  '.ab1',
 };
 
 const _chemicalExtensions = {'.cdx', '.cdxml', '.mol', '.sdf', '.skc'};

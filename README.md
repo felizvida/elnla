@@ -113,8 +113,9 @@ strength:
   unknown custom formats.
 - Previews LabArchives-viewable attachment families with visual or
   domain-specific views where possible: image previews, table previews,
-  sequence viewers, molecule sketches, Jupyter cell cards, spreadsheet table
-  previews, Quick Look thumbnails, and structured file lists for packages.
+  sequence viewers, Sanger trace chromatograms, molecule sketches, Jupyter cell
+  cards, spreadsheet table previews, Quick Look thumbnails, format-specific
+  PDF/Office/TIFF/media fallback cards, and structured file lists for packages.
 - Shows attachment preservation evidence in the viewer, including original file
   preservation, LabArchives-viewable status, BenchVault preview status, byte
   size, and a Copy Original action.

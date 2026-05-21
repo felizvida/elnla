@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:benchvault/src/attachment_format_support.dart';
 import 'package:benchvault/src/backup_service.dart';
 import 'package:benchvault/src/demo_backup.dart';
 import 'package:benchvault/src/notebook_search_service.dart';
+import 'package:benchvault/src/sanger_trace_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -48,6 +50,7 @@ void main() {
       containsAll(<String>[
         'Text or tabular file',
         'Molecular sequence text',
+        'Sanger trace file',
         'Molecular biology project file',
         'Chemical structure file',
         'PDF document',
@@ -76,6 +79,80 @@ void main() {
       part: zip,
     );
     expect(zipPreview, contains('Files listed locally: 3'));
+
+    final pdf = attachments.singleWhere(
+      (part) => part.attachmentName == 'qc_report.pdf',
+    );
+    final pdfPreview = await service.loadAttachmentStructuredPreview(
+      record: demo.backup,
+      part: pdf,
+    );
+    expect(pdfPreview, contains('Preview: PDF document'));
+    expect(pdfPreview, contains('BenchVault Demo QC Report'));
+
+    final spreadsheet = attachments.singleWhere(
+      (part) => part.attachmentName == 'plate_reader.xlsx',
+    );
+    final spreadsheetPreview = await service.loadAttachmentStructuredPreview(
+      record: demo.backup,
+      part: spreadsheet,
+    );
+    expect(spreadsheetPreview, contains('Preview: Office Open XML package'));
+    expect(spreadsheetPreview, contains('Worksheets: 1'));
+
+    final tiff = attachments.singleWhere(
+      (part) => part.attachmentName == 'confocal_stack.tiff',
+    );
+    final tiffPreview = await service.loadAttachmentStructuredPreview(
+      record: demo.backup,
+      part: tiff,
+    );
+    expect(tiffPreview, contains('Preview: TIFF image'));
+    expect(tiffPreview, contains('Image size: 1600 x 1200'));
+
+    final media = attachments.singleWhere(
+      (part) => part.attachmentName == 'time_lapse_preview.mp4',
+    );
+    final mediaPreview = await service.loadAttachmentStructuredPreview(
+      record: demo.backup,
+      part: media,
+    );
+    expect(mediaPreview, contains('Preview: MP4/QuickTime-family media'));
+
+    final sanger = attachments.singleWhere(
+      (part) => part.attachmentName == 'sanger_trace.ab1',
+    );
+    final sangerBytes = await service.loadAttachmentBytesPreview(
+      record: demo.backup,
+      part: sanger,
+    );
+    final sangerPreview = SangerTracePreview.fromBytes(sangerBytes);
+    expect(sangerPreview, isNotNull);
+    expect(sangerPreview!.synthetic, isFalse);
+    expect(sangerPreview.baseCount, 20);
+    expect(sangerPreview.channels, hasLength(4));
+
+    final image = attachments.singleWhere(
+      (part) => part.attachmentName == 'zebrafish_embryo.png',
+    );
+    final imageFile = await service.resolveOriginalAttachmentFile(
+      record: demo.backup,
+      part: image,
+    );
+    final codec = await ui.instantiateImageCodec(
+      await imageFile!.readAsBytes(),
+    );
+    addTearDown(codec.dispose);
+    final frame = await codec.getNextFrame();
+    addTearDown(frame.image.dispose);
+    expect(frame.image.width, 48);
+    expect(frame.image.height, 32);
+    final imagePreview = await service.loadAttachmentStructuredPreview(
+      record: demo.backup,
+      part: image,
+    );
+    expect(imagePreview, contains('Preview: PNG image'));
+    expect(imagePreview, contains('Image size: 48 x 32'));
 
     final searchResult = await NotebookSearchService(
       service,

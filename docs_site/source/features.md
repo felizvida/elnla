@@ -17,9 +17,10 @@ Original actions without offering LabArchives write-back.
 
 BenchVault keeps the original LabArchives archive and verifies reported original
 attachments by byte size. The viewer recognizes LabArchives-viewable attachment
-families and adds local summaries for additional research formats such as
-archives, Sanger traces, TIFFs, media, molecular biology files, chemical files,
-and instrument-style exports.
+families and adds local previews for additional research formats: Sanger trace
+chromatograms, molecule sketches, worksheet tables, archive file lists,
+PDF/Office/TIFF/media thumbnails or fallback cards, molecular biology files,
+chemical files, and instrument-style exports.
 
 ## Demo Backup
 
@@ -32,10 +33,10 @@ export can be tried on the same surfaces used for real local backups.
 ## Search
 
 Local search covers notebook names, page paths, rendered text, comments,
-attachment names, metadata, and backup dates. If the user saves an OpenAI key
-locally, BenchVault can send selected excerpts to OpenAI and return answers
-with page citations. Without OpenAI, local word, phrase, and typo-tolerant
-matching remains available.
+attachment names, metadata, and backup dates. If the user saves an AI API key
+locally, BenchVault can use selected excerpts for AI-assisted answers with
+links back to source pages. Without an AI key, local word, phrase, and
+typo-tolerant matching remains available.
 
 ## Integrity And Audit
 

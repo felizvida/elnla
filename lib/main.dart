@@ -15,6 +15,7 @@ import 'src/help_search_service.dart';
 import 'src/notebook_search_service.dart';
 import 'src/path_policy.dart';
 import 'src/preflight_models.dart';
+import 'src/sanger_trace_preview.dart';
 import 'src/search_models.dart';
 import 'src/setup_models.dart';
 
@@ -6176,7 +6177,7 @@ class _EntryViewer extends StatelessWidget {
         : null;
     final attachmentCount = _attachmentCount(selected);
     final hasAttachmentGuide = attachmentCount > 0;
-    final attachmentPreviewParts = _previewSampleParts(selected.parts);
+    final attachmentParts = _attachmentGalleryParts(selected.parts);
     final unverified = integrityCheck?.needsWarning == true;
     final blockUnverified = unverified && !allowUnverifiedCopy;
     return Column(
@@ -6221,7 +6222,7 @@ class _EntryViewer extends StatelessWidget {
                           service: service,
                           backup: backup,
                           attachmentCount: attachmentCount,
-                          previewParts: attachmentPreviewParts,
+                          attachmentParts: attachmentParts,
                         ),
                       );
                     }
@@ -6567,13 +6568,13 @@ class _AttachmentPreviewGuide extends StatelessWidget {
     required this.service,
     required this.backup,
     required this.attachmentCount,
-    required this.previewParts,
+    required this.attachmentParts,
   });
 
   final BackupService service;
   final BackupRecord? backup;
   final int attachmentCount;
-  final List<RenderPart> previewParts;
+  final List<RenderPart> attachmentParts;
 
   @override
   Widget build(BuildContext context) {
@@ -6597,16 +6598,16 @@ class _AttachmentPreviewGuide extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$attachmentCount attachment preview${attachmentCount == 1 ? '' : 's'} below',
+                    '$attachmentCount attachment preview${attachmentCount == 1 ? '' : 's'}',
                     style: textTheme.labelLarge?.copyWith(color: _nihBlueDark),
                   ),
-                  if (previewParts.isNotEmpty) ...[
+                  if (attachmentParts.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        for (final part in previewParts)
+                        for (final part in attachmentParts)
                           _AttachmentPreviewSample(
                             service: service,
                             backup: backup,
@@ -6617,7 +6618,7 @@ class _AttachmentPreviewGuide extends StatelessWidget {
                   ],
                   const SizedBox(height: 8),
                   Text(
-                    'Each attachment card keeps the original file intact, then shows a visual or domain-specific preview when BenchVault can produce one.',
+                    'Every attachment on this page is listed here first. The full notebook entries remain below in page order.',
                     style: textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -6632,44 +6633,9 @@ class _AttachmentPreviewGuide extends StatelessWidget {
   }
 }
 
-List<RenderPart> _previewSampleParts(List<RenderPart> parts) {
-  final attachments = parts.where((part) => part.isAttachment).toList();
-  final selected = <RenderPart>[];
-  const preferredModes = [
-    AttachmentPreviewMode.chemistrySketch,
-    AttachmentPreviewMode.jupyterSummary,
-    AttachmentPreviewMode.generatedPreview,
-    AttachmentPreviewMode.sequenceViewer,
-    AttachmentPreviewMode.inlineTable,
-    AttachmentPreviewMode.structuredSummary,
-    AttachmentPreviewMode.archiveSummary,
-    AttachmentPreviewMode.inlineImage,
-  ];
-  for (final mode in preferredModes) {
-    RenderPart? match;
-    for (final part in attachments) {
-      if (!selected.contains(part) &&
-          attachmentFormatSupport(part).previewMode == mode) {
-        match = part;
-        break;
-      }
-    }
-    if (match != null) {
-      selected.add(match);
-    }
-    if (selected.length == 2) {
-      return selected;
-    }
-  }
-  for (final part in attachments) {
-    if (!selected.contains(part)) {
-      selected.add(part);
-    }
-    if (selected.length == 2) {
-      break;
-    }
-  }
-  return selected;
+List<RenderPart> _attachmentGalleryParts(List<RenderPart> parts) {
+  return parts.where((part) => part.isAttachment).toList()
+    ..sort((a, b) => a.position.compareTo(b.position));
 }
 
 class _AttachmentPreviewSample extends StatelessWidget {
@@ -6688,7 +6654,7 @@ class _AttachmentPreviewSample extends StatelessWidget {
     final support = attachmentFormatSupport(part);
     final colors = Theme.of(context).colorScheme;
     return SizedBox(
-      width: 285,
+      width: 236,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.surface,
@@ -6715,7 +6681,7 @@ class _AttachmentPreviewSample extends StatelessWidget {
                 ],
               ),
               SizedBox(
-                height: 160,
+                height: 188,
                 child: SingleChildScrollView(
                   physics: const NeverScrollableScrollPhysics(),
                   child: _AttachmentPreview(
@@ -6977,6 +6943,7 @@ class _EntryPartView extends StatelessWidget {
       AttachmentPreviewMode.inlineText => Icons.description_outlined,
       AttachmentPreviewMode.inlineTable => Icons.table_chart_outlined,
       AttachmentPreviewMode.sequenceViewer => Icons.biotech_outlined,
+      AttachmentPreviewMode.sangerTrace => Icons.show_chart_outlined,
       AttachmentPreviewMode.jupyterSummary => Icons.data_object_outlined,
       AttachmentPreviewMode.chemistrySketch => Icons.hub_outlined,
       AttachmentPreviewMode.generatedPreview => Icons.preview_outlined,
@@ -7132,6 +7099,7 @@ IconData _attachmentOutlineIcon(AttachmentFormatSupport support) {
     AttachmentPreviewMode.inlineText => Icons.description_outlined,
     AttachmentPreviewMode.inlineTable => Icons.table_chart_outlined,
     AttachmentPreviewMode.sequenceViewer => Icons.biotech_outlined,
+    AttachmentPreviewMode.sangerTrace => Icons.show_chart_outlined,
     AttachmentPreviewMode.jupyterSummary => Icons.data_object_outlined,
     AttachmentPreviewMode.chemistrySketch => Icons.hub_outlined,
     AttachmentPreviewMode.generatedPreview => Icons.preview_outlined,
@@ -7264,7 +7232,14 @@ class _AttachmentPreview extends StatelessWidget {
           );
         }
         return switch (support.previewMode) {
-          AttachmentPreviewMode.inlineImage => _InlineImagePreview(file: file),
+          AttachmentPreviewMode.inlineImage => _InlineImagePreview(
+            file: file,
+            fallback: _InlineStructuredPreview(
+              service: service,
+              record: record,
+              part: part,
+            ),
+          ),
           AttachmentPreviewMode.inlineText => _InlineTextPreview(
             service: service,
             record: record,
@@ -7276,6 +7251,11 @@ class _AttachmentPreview extends StatelessWidget {
             part: part,
           ),
           AttachmentPreviewMode.sequenceViewer => _InlineSequencePreview(
+            service: service,
+            record: record,
+            part: part,
+          ),
+          AttachmentPreviewMode.sangerTrace => _InlineSangerTracePreview(
             service: service,
             record: record,
             part: part,
@@ -7311,9 +7291,10 @@ class _AttachmentPreview extends StatelessWidget {
 }
 
 class _InlineImagePreview extends StatelessWidget {
-  const _InlineImagePreview({required this.file});
+  const _InlineImagePreview({required this.file, this.fallback});
 
   final File file;
+  final Widget? fallback;
 
   @override
   Widget build(BuildContext context) {
@@ -7332,6 +7313,7 @@ class _InlineImagePreview extends StatelessWidget {
         file,
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) =>
+            fallback ??
             const _AttachmentPreviewMessage(
               message: 'This image format could not be previewed inline.',
             ),
@@ -7375,6 +7357,13 @@ class _InlineGeneratedAttachmentPreview extends StatelessWidget {
               ),
             if (previewFile != null && previewFile.existsSync())
               _InlineImagePreview(file: previewFile),
+            if (previewFile == null || !previewFile.existsSync())
+              _GeneratedAttachmentVisualFallback(
+                service: service,
+                record: record,
+                part: part,
+                file: originalFile,
+              ),
             if (_isSpreadsheetPreview(part))
               _InlineSpreadsheetPreview(file: originalFile),
             _InlineStructuredPreview(
@@ -7385,6 +7374,623 @@ class _InlineGeneratedAttachmentPreview extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _GeneratedAttachmentVisualFallback extends StatelessWidget {
+  const _GeneratedAttachmentVisualFallback({
+    required this.service,
+    required this.record,
+    required this.part,
+    required this.file,
+  });
+
+  final BackupService service;
+  final BackupRecord record;
+  final RenderPart part;
+  final File file;
+
+  @override
+  Widget build(BuildContext context) {
+    final extension = attachmentExtension(part.attachmentName);
+    if (!_usesGeneratedVisualFallback(extension, part.attachmentContentType)) {
+      return const SizedBox.shrink();
+    }
+    return FutureBuilder<String?>(
+      future: service.loadAttachmentStructuredPreview(
+        record: record,
+        part: part,
+      ),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox.shrink();
+        }
+        final lines = _previewDetailLines(snapshot.data);
+        final lower = extension.toLowerCase();
+        final contentType = (part.attachmentContentType ?? '').toLowerCase();
+        if (lower == '.pdf' || contentType == 'application/pdf') {
+          return _PdfVisualPreview(part: part, detailLines: lines);
+        }
+        if (lower == '.tif' || lower == '.tiff') {
+          return _TiffVisualPreview(part: part, detailLines: lines);
+        }
+        if (_isMediaPreviewExtension(lower) ||
+            contentType.startsWith('audio/') ||
+            contentType.startsWith('video/')) {
+          return _MediaVisualPreview(part: part, detailLines: lines);
+        }
+        if (_isOfficePreviewExtension(lower)) {
+          return _OfficeVisualPreview(part: part, detailLines: lines);
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+}
+
+bool _usesGeneratedVisualFallback(String extension, String? contentType) {
+  final lower = extension.toLowerCase();
+  final type = (contentType ?? '').toLowerCase();
+  return lower == '.pdf' ||
+      type == 'application/pdf' ||
+      lower == '.tif' ||
+      lower == '.tiff' ||
+      _isMediaPreviewExtension(lower) ||
+      type.startsWith('audio/') ||
+      type.startsWith('video/') ||
+      _isOfficePreviewExtension(lower);
+}
+
+bool _isMediaPreviewExtension(String extension) {
+  return const {
+    '.mp3',
+    '.wav',
+    '.m4a',
+    '.aac',
+    '.mp4',
+    '.mov',
+    '.m4v',
+    '.avi',
+  }.contains(extension);
+}
+
+bool _isOfficePreviewExtension(String extension) {
+  return const {
+    '.doc',
+    '.docx',
+    '.xls',
+    '.xlsx',
+    '.xlsm',
+    '.xlsb',
+    '.ppt',
+    '.pptx',
+    '.pps',
+    '.ppsx',
+  }.contains(extension);
+}
+
+List<String> _previewDetailLines(String? text) {
+  if (text == null || text.trim().isEmpty) {
+    return const [];
+  }
+  return const LineSplitter()
+      .convert(text)
+      .skip(1)
+      .where((line) => line.trim().isNotEmpty)
+      .where(
+        (line) =>
+            !line.startsWith('File:') &&
+            !line.startsWith('Size:') &&
+            !line.startsWith('Type:'),
+      )
+      .take(8)
+      .toList();
+}
+
+String _previewDetailValue(List<String> lines, String label) {
+  final prefix = '$label:';
+  for (final line in lines) {
+    if (line.startsWith(prefix)) {
+      return line.substring(prefix.length).trim();
+    }
+  }
+  return '';
+}
+
+class _PdfVisualPreview extends StatelessWidget {
+  const _PdfVisualPreview({required this.part, required this.detailLines});
+
+  final RenderPart part;
+  final List<String> detailLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = _previewDetailValue(detailLines, 'Title');
+    final pages = _previewDetailValue(
+      detailLines,
+      'Estimated pages found locally',
+    );
+    final version = _previewDetailValue(detailLines, 'PDF version');
+    return _GeneratedVisualFrame(
+      icon: Icons.picture_as_pdf_outlined,
+      title: 'PDF page preview',
+      accent: Theme.of(context).colorScheme.error,
+      visual: _DocumentPageMiniature(
+        title: title.isEmpty ? part.attachmentName ?? 'PDF document' : title,
+        subtitle: [
+          if (pages.isNotEmpty) '$pages page${pages == '1' ? '' : 's'}',
+          if (version.isNotEmpty) 'PDF $version',
+        ].join(' · '),
+        icon: Icons.picture_as_pdf_outlined,
+      ),
+      detailLines: detailLines,
+    );
+  }
+}
+
+class _OfficeVisualPreview extends StatelessWidget {
+  const _OfficeVisualPreview({required this.part, required this.detailLines});
+
+  final RenderPart part;
+  final List<String> detailLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final extension = attachmentExtension(part.attachmentName);
+    final isSheet =
+        extension == '.xlsx' ||
+        extension == '.xlsm' ||
+        extension == '.xlsb' ||
+        extension == '.xls';
+    final isSlides =
+        extension == '.ppt' ||
+        extension == '.pptx' ||
+        extension == '.pps' ||
+        extension == '.ppsx';
+    return _GeneratedVisualFrame(
+      icon: isSheet
+          ? Icons.table_chart_outlined
+          : isSlides
+          ? Icons.slideshow_outlined
+          : Icons.description_outlined,
+      title: isSheet
+          ? 'Spreadsheet preview'
+          : isSlides
+          ? 'Presentation preview'
+          : 'Document preview',
+      accent: Theme.of(context).colorScheme.primary,
+      visual: _OfficeDocumentMiniature(
+        name: part.attachmentName ?? 'Office file',
+        isSheet: isSheet,
+        isSlides: isSlides,
+      ),
+      detailLines: detailLines,
+    );
+  }
+}
+
+class _TiffVisualPreview extends StatelessWidget {
+  const _TiffVisualPreview({required this.part, required this.detailLines});
+
+  final RenderPart part;
+  final List<String> detailLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final dimensions = _previewDetailValue(detailLines, 'Image size');
+    return _GeneratedVisualFrame(
+      icon: Icons.image_search_outlined,
+      title: 'TIFF microscopy preview',
+      accent: _nihCoolAccent,
+      visual: _MicroscopyMiniature(
+        label: dimensions.isEmpty
+            ? part.attachmentName ?? 'TIFF image'
+            : dimensions,
+      ),
+      detailLines: detailLines,
+    );
+  }
+}
+
+class _MediaVisualPreview extends StatelessWidget {
+  const _MediaVisualPreview({required this.part, required this.detailLines});
+
+  final RenderPart part;
+  final List<String> detailLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final extension = attachmentExtension(part.attachmentName);
+    final isAudio =
+        (part.attachmentContentType ?? '').startsWith('audio/') ||
+        const {'.mp3', '.wav', '.m4a', '.aac'}.contains(extension);
+    return _GeneratedVisualFrame(
+      icon: isAudio ? Icons.graphic_eq_outlined : Icons.play_circle_outline,
+      title: isAudio ? 'Audio preview' : 'Video preview',
+      accent: _nihBlueDark,
+      visual: _MediaMiniature(
+        name: part.attachmentName ?? 'Media file',
+        isAudio: isAudio,
+      ),
+      detailLines: detailLines,
+    );
+  }
+}
+
+class _GeneratedVisualFrame extends StatelessWidget {
+  const _GeneratedVisualFrame({
+    required this.icon,
+    required this.title,
+    required this.accent,
+    required this.visual,
+    required this.detailLines,
+  });
+
+  final IconData icon;
+  final String title;
+  final Color accent;
+  final Widget visual;
+  final List<String> detailLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(icon, color: accent, size: 18),
+              Text(title, style: textTheme.labelLarge),
+              _StatusPill(label: 'visual fallback', color: accent),
+            ],
+          ),
+          const SizedBox(height: 10),
+          visual,
+          if (detailLines.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            for (final line in detailLines.take(4))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  line,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DocumentPageMiniature extends StatelessWidget {
+  const _DocumentPageMiniature({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AspectRatio(
+      aspectRatio: 1.9,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHighest.withValues(alpha: 0.36),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: colors.outlineVariant),
+        ),
+        child: Center(
+          child: Container(
+            width: 92,
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: colors.outlineVariant),
+              boxShadow: [
+                BoxShadow(
+                  color: _nihBlueDark.withValues(alpha: 0.08),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 24, color: colors.error),
+                const SizedBox(height: 7),
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OfficeDocumentMiniature extends StatelessWidget {
+  const _OfficeDocumentMiniature({
+    required this.name,
+    required this.isSheet,
+    required this.isSlides,
+  });
+
+  final String name;
+  final bool isSheet;
+  final bool isSlides;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final accent = isSheet
+        ? _nihSuccess
+        : isSlides
+        ? _nihWarning
+        : colors.primary;
+    return AspectRatio(
+      aspectRatio: 1.9,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: accent.withValues(alpha: 0.28)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 62,
+              height: double.infinity,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(5),
+                border: Border.all(color: accent.withValues(alpha: 0.28)),
+              ),
+              child: Icon(
+                isSheet
+                    ? Icons.grid_on_outlined
+                    : isSlides
+                    ? Icons.slideshow_outlined
+                    : Icons.article_outlined,
+                color: accent,
+                size: 30,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: _strongTone(accent),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (isSheet)
+                    for (var row = 0; row < 3; row++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: Row(
+                          children: [
+                            for (var column = 0; column < 4; column++)
+                              Expanded(
+                                child: Container(
+                                  height: 8,
+                                  margin: const EdgeInsets.only(right: 3),
+                                  color: accent.withValues(alpha: 0.18),
+                                ),
+                              ),
+                          ],
+                        ),
+                      )
+                  else
+                    for (var line = 0; line < 3; line++)
+                      Container(
+                        height: 7,
+                        width: line == 2 ? 92 : double.infinity,
+                        margin: const EdgeInsets.only(bottom: 5),
+                        color: accent.withValues(alpha: 0.20),
+                      ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MicroscopyMiniature extends StatelessWidget {
+  const _MicroscopyMiniature({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AspectRatio(
+      aspectRatio: 1.9,
+      child: CustomPaint(
+        painter: _MicroscopyMiniaturePainter(
+          primary: _nihCoolAccent,
+          background: colors.surfaceContainerHighest,
+        ),
+        child: Align(
+          alignment: Alignment.bottomLeft,
+          child: Container(
+            margin: const EdgeInsets.all(10),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            decoration: BoxDecoration(
+              color: colors.surface.withValues(alpha: 0.92),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: _nihBlueDark,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MicroscopyMiniaturePainter extends CustomPainter {
+  const _MicroscopyMiniaturePainter({
+    required this.primary,
+    required this.background,
+  });
+
+  final Color primary;
+  final Color background;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(6)),
+      Paint()..color = background.withValues(alpha: 0.42),
+    );
+    final gridPaint = Paint()
+      ..color = primary.withValues(alpha: 0.18)
+      ..strokeWidth = 1;
+    for (var x = 0.0; x < size.width; x += 28) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    }
+    for (var y = 0.0; y < size.height; y += 28) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+    final cellPaint = Paint()..color = primary.withValues(alpha: 0.28);
+    final nucleusPaint = Paint()..color = _nihBlue.withValues(alpha: 0.34);
+    final centers = [
+      Offset(size.width * 0.25, size.height * 0.34),
+      Offset(size.width * 0.48, size.height * 0.50),
+      Offset(size.width * 0.72, size.height * 0.36),
+      Offset(size.width * 0.62, size.height * 0.72),
+    ];
+    for (final center in centers) {
+      canvas.drawOval(
+        Rect.fromCenter(center: center, width: 54, height: 34),
+        cellPaint,
+      );
+      canvas.drawCircle(center, 7, nucleusPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MicroscopyMiniaturePainter oldDelegate) {
+    return oldDelegate.primary != primary ||
+        oldDelegate.background != background;
+  }
+}
+
+class _MediaMiniature extends StatelessWidget {
+  const _MediaMiniature({required this.name, required this.isAudio});
+
+  final String name;
+  final bool isAudio;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AspectRatio(
+      aspectRatio: 1.9,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: _nihBlueDark,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: colors.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Center(
+                child: Icon(
+                  isAudio ? Icons.graphic_eq_outlined : Icons.play_circle_fill,
+                  color: Colors.white,
+                  size: 42,
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Icon(
+                  isAudio ? Icons.audiotrack_outlined : Icons.movie_outlined,
+                  color: Colors.white70,
+                  size: 16,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -7518,23 +8124,34 @@ class _StructuredPreviewLine extends StatelessWidget {
     if (index > 0 && index < 42) {
       final label = line.substring(0, index).trim();
       final value = line.substring(index + 1).trim();
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 150,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.w800,
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final labelWidth = math.min(
+            150.0,
+            math.max(74.0, constraints.maxWidth * 0.34),
+          );
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: labelWidth,
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
-            ),
-          ),
-          Expanded(
-            child: Text(value, style: Theme.of(context).textTheme.bodySmall),
-          ),
-        ],
+              Expanded(
+                child: Text(
+                  value,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          );
+        },
       );
     }
     return Text(line, style: Theme.of(context).textTheme.bodySmall);
@@ -8383,6 +9000,221 @@ class _SequencePreview {
 
   static String _cleanSequence(String value) {
     return value.toUpperCase().replaceAll(RegExp(r'[^ACGTUNRYKMSWBDHV]'), '');
+  }
+}
+
+class _InlineSangerTracePreview extends StatelessWidget {
+  const _InlineSangerTracePreview({
+    required this.service,
+    required this.record,
+    required this.part,
+  });
+
+  final BackupService service;
+  final BackupRecord record;
+  final RenderPart part;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Uint8List?>(
+      future: service.loadAttachmentBytesPreview(record: record, part: part),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: LinearProgressIndicator(),
+          );
+        }
+        final preview = SangerTracePreview.fromBytes(snapshot.data);
+        if (preview == null) {
+          return _InlineStructuredPreview(
+            service: service,
+            record: record,
+            part: part,
+          );
+        }
+        return _SangerTracePreviewCard(preview: preview);
+      },
+    );
+  }
+}
+
+class _SangerTracePreviewCard extends StatelessWidget {
+  const _SangerTracePreviewCard({required this.preview});
+
+  final SangerTracePreview preview;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(Icons.show_chart_outlined, color: colors.primary, size: 18),
+              Text(preview.title, style: textTheme.labelLarge),
+              _StatusPill(
+                label: '${preview.baseCount} bases',
+                color: colors.primary,
+              ),
+              _StatusPill(
+                label: '${preview.channels.length} channels',
+                color: _nihSuccess,
+              ),
+              if (preview.abifVersion != null)
+                _StatusPill(
+                  label: 'ABIF ${preview.abifVersion}',
+                  color: colors.secondary,
+                ),
+              if (preview.synthetic)
+                _StatusPill(label: 'marker preview', color: _nihWarning),
+            ],
+          ),
+          if (preview.sampleName.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              preview.sampleName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 260,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _SangerTracePainter(preview: preview, colors: colors),
+            ),
+          ),
+          if (preview.synthetic) ...[
+            const SizedBox(height: 8),
+            Text(
+              'This file has an ABIF marker but no readable base-call directory in the preview window. BenchVault drew a labeled trace preview and preserved the original file for a trace viewer.',
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SangerTracePainter extends CustomPainter {
+  const _SangerTracePainter({required this.preview, required this.colors});
+
+  final SangerTracePreview preview;
+  final ColorScheme colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final traceLength = preview.traceLength;
+    if (traceLength <= 1 || preview.channels.isEmpty) {
+      return;
+    }
+    final plot = Rect.fromLTWH(
+      34,
+      10,
+      math.max(1, size.width - 46),
+      math.max(1, size.height - 48),
+    );
+    final gridPaint = Paint()
+      ..color = colors.outlineVariant.withValues(alpha: 0.55)
+      ..strokeWidth = 1;
+    for (var line = 0; line <= 4; line++) {
+      final y = plot.top + plot.height * line / 4;
+      canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), gridPaint);
+    }
+    canvas.drawLine(
+      Offset(plot.left, plot.bottom),
+      Offset(plot.right, plot.bottom),
+      Paint()
+        ..color = colors.onSurfaceVariant.withValues(alpha: 0.45)
+        ..strokeWidth = 1.2,
+    );
+
+    final maxValue = preview.channels.fold<int>(
+      1,
+      (maxValue, channel) =>
+          math.max(maxValue, channel.values.fold<int>(0, math.max)),
+    );
+    double xForPosition(int position) {
+      final clamped = position.clamp(0, traceLength - 1).toDouble();
+      return plot.left + clamped * plot.width / (traceLength - 1);
+    }
+
+    for (final channel in preview.channels) {
+      if (channel.values.isEmpty) {
+        continue;
+      }
+      final paint = Paint()
+        ..color = _baseColor(channel.base, colors).withValues(alpha: 0.78)
+        ..strokeWidth = 1.8
+        ..style = PaintingStyle.stroke;
+      final path = Path();
+      for (var index = 0; index < channel.values.length; index++) {
+        final x = xForPosition(index);
+        final y = plot.bottom - channel.values[index] * plot.height / maxValue;
+        if (index == 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
+      }
+      canvas.drawPath(path, paint);
+    }
+
+    final calls = preview.baseCalls.take(80).toList();
+    for (final call in calls) {
+      final x = xForPosition(call.position);
+      if (x < plot.left || x > plot.right) {
+        continue;
+      }
+      canvas.drawLine(
+        Offset(x, plot.bottom),
+        Offset(x, plot.bottom + 5),
+        gridPaint,
+      );
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: call.base,
+          style: TextStyle(
+            color: _strongTone(_baseColor(call.base, colors)),
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            fontFamily: 'monospace',
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      textPainter.paint(
+        canvas,
+        Offset(x - textPainter.width / 2, plot.bottom + 8),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SangerTracePainter oldDelegate) {
+    return oldDelegate.preview != preview || oldDelegate.colors != colors;
   }
 }
 

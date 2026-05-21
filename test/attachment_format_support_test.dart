@@ -36,7 +36,7 @@ void main() {
     );
     expect(
       _support('sanger_trace.ab1').previewMode,
-      AttachmentPreviewMode.structuredSummary,
+      AttachmentPreviewMode.sangerTrace,
     );
     expect(
       _support('amplicon.fasta').previewMode,
