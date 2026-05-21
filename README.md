@@ -2,6 +2,11 @@
 
 # BenchVault
 
+[![Latest release](https://img.shields.io/github/v/release/felizvida/elnla?include_prereleases&label=public%20beta)](https://github.com/felizvida/elnla/releases/latest)
+[![Documentation](https://github.com/felizvida/elnla/actions/workflows/pages.yml/badge.svg)](https://felizvida.github.io/elnla/)
+[![CI](https://github.com/felizvida/elnla/actions/workflows/ci.yml/badge.svg)](https://github.com/felizvida/elnla/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/felizvida/elnla)](LICENSE)
+
 **Public beta:** BenchVault helps LabArchives notebook owners make full-size
 local backup copies, review them offline, verify preserved attachments, and get
 a warning if protected local backup files change later.
@@ -187,6 +192,16 @@ tool/
 The original LabArchives API source PDF is intentionally kept local under
 `local_docs/` and is ignored by Git. The compact developer reference is the
 tracked substitute used during implementation.
+
+## Citation And Archiving
+
+BenchVault includes repository metadata for software indexing and release
+archiving:
+
+- [CITATION.cff](CITATION.cff) for GitHub citation support.
+- [codemeta.json](codemeta.json) for structured software metadata.
+- [.zenodo.json](.zenodo.json) so Zenodo can archive releases with useful
+  metadata after the GitHub-Zenodo integration is enabled.
 
 ## Current Limitations
 

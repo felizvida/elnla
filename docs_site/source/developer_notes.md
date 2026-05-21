@@ -39,5 +39,5 @@ Jekyll deployment.
 ## References
 
 - [Project README](https://github.com/felizvida/elnla#readme)
-- [LabArchives GOV API reference](https://github.com/felizvida/elnla/blob/main/docs/developer/labarchives_gov_api_reference.md)
+- [LabArchives API working reference](https://github.com/felizvida/elnla/blob/main/docs/developer/labarchives_gov_api_reference.md)
 - [Reference project lessons](https://github.com/felizvida/elnla/blob/main/docs/developer/reference_project_lessons.md)

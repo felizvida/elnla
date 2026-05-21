@@ -1,0 +1,83 @@
+{% extends "!layout.html" %}
+
+{% block extrahead %}
+{{ super() }}
+{% if pagename == "index" %}
+{% set canonical_url = site_url %}
+{% else %}
+{% set canonical_url = site_url ~ pagename ~ ".html" %}
+{% endif %}
+{% set page_title = title|striptags|trim if title else "BenchVault" %}
+<link rel="canonical" href="{{ canonical_url }}">
+<meta name="description" content="{{ site_description }}">
+<meta name="keywords" content="{{ site_keywords }}">
+<meta name="robots" content="index, follow">
+<meta name="author" content="BenchVault contributors">
+<meta property="og:site_name" content="BenchVault">
+<meta property="og:type" content="{% if pagename == 'index' %}website{% else %}article{% endif %}">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ site_description }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:image" content="{{ site_url }}_static/screenshots/benchvault-viewer.png">
+<meta property="og:image:alt" content="BenchVault read-only viewer showing a verified local notebook backup">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page_title }}">
+<meta name="twitter:description" content="{{ site_description }}">
+<meta name="twitter:image" content="{{ site_url }}_static/screenshots/benchvault-viewer.png">
+{% if pagename == "index" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ site_url }}#website",
+      "name": "BenchVault",
+      "url": "{{ site_url }}",
+      "description": "{{ site_description }}",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "{{ site_url }}#software",
+      "name": "BenchVault",
+      "applicationCategory": "ResearchApplication",
+      "applicationSubCategory": "Electronic lab notebook backup and offline viewer",
+      "operatingSystem": ["macOS", "Windows", "iPadOS"],
+      "softwareVersion": "{{ software_version }}",
+      "description": "{{ site_description }}",
+      "url": "{{ site_url }}",
+      "downloadUrl": "{{ release_url }}",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "isAccessibleForFree": true,
+      "softwareRequirements": "A LabArchives account with owner-level access is required for full-size notebook backup.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "creator": {
+        "@type": "Organization",
+        "name": "BenchVault contributors"
+      },
+      "keywords": "{{ site_keywords }}"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "{{ repo_url }}#source",
+      "name": "BenchVault source code",
+      "codeRepository": "{{ repo_url }}",
+      "programmingLanguage": ["Dart", "Swift", "C++", "CMake"],
+      "runtimePlatform": ["macOS", "Windows", "iPadOS"],
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "url": "{{ repo_url }}",
+      "version": "{{ software_version }}",
+      "isPartOf": {
+        "@id": "{{ site_url }}#software"
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
+{% endblock %}

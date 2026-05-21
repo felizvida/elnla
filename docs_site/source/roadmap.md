@@ -5,10 +5,10 @@ and clear integrity warnings.
 
 ## Implemented Core
 
-- Read-only LabArchives GOV backup path.
+- Read-only LabArchives backup path.
 - Full-size archive download with original attachment verification.
 - Offline viewer and readable/search sidecars.
-- Local search and optional OpenAI search.
+- Local search and optional AI-assisted search.
 - Integrity manifest, local ledger, and warning state.
 - Audit export.
 - Manual certified-copy email witness.

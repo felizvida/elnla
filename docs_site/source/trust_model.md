@@ -46,6 +46,6 @@ export records, access logs, and institution-managed chain of custody.
 ## Secret Handling
 
 Credentials, notebook access records, notebook IDs, schedules, integrity records,
-backup archives, and OpenAI keys stay local or in platform secret storage. Public
+backup archives, and AI API keys stay local or in platform secret storage. Public
 docs and code must not contain local absolute paths, credentials, raw backups, or
 source PDFs.

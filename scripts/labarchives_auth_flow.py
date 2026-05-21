@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local LabArchives GOV auth helper.
+"""Local LabArchives auth helper.
 
 Starts a localhost callback, opens or saves the API login URL, captures the
 one-time auth_code, exchanges it for user access info, and stores the raw

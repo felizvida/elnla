@@ -1,0 +1,34 @@
+{
+  "title": "BenchVault",
+  "upload_type": "software",
+  "description": "BenchVault is a public-beta desktop app for full-size LabArchives backup, offline read-only notebook review, attachment previews, local integrity checks, and optional AI-assisted search over backed-up content.",
+  "creators": [
+    {
+      "name": "BenchVault contributors"
+    }
+  ],
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "keywords": [
+    "LabArchives",
+    "electronic lab notebook",
+    "ELN",
+    "backup",
+    "offline viewer",
+    "research data preservation",
+    "tamper-evident backup",
+    "research integrity"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/felizvida/elnla",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://felizvida.github.io/elnla/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

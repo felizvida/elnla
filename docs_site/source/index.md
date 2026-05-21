@@ -112,6 +112,10 @@
 quickstart
 certified_copies
 features
+labarchives_backup
+offline_lab_notebook_viewer
+labarchives_export_comparison
+tamper_evident_backups
 limitations
 ```
 

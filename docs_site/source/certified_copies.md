@@ -30,7 +30,7 @@ The message contains:
 - sealed manifest SHA-256,
 - paths to local audit files relative to the backup folder.
 
-It does not contain notebook contents, attachments, credentials, OpenAI keys, or
+It does not contain notebook contents, attachments, credentials, AI API keys, or
 local absolute paths.
 
 ## Who Should Receive It

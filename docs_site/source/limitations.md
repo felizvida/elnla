@@ -6,7 +6,7 @@ system.
 
 ## Current Boundaries
 
-- The app targets LabArchives GOV.
+- The app targets the FedRAMP-authorized LabArchives environment used at NIH.
 - Full-size backup depends on what LabArchives includes in `notebook_backup`.
 - The app does not currently import LabArchives web UI `Create Offline
   Notebook` ZIP/HTML exports. Those exports are useful for offline viewing but
