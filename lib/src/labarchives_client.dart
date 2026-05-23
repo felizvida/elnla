@@ -248,12 +248,43 @@ class LabArchivesClient {
         parts.add('code $code');
       }
       if (description != null) {
-        parts.add(description.trim());
+        parts.add(redactLabArchivesSensitiveText(description.trim()));
       }
-      return parts.join(': ');
+      return redactLabArchivesSensitiveText(parts.join(': '));
     }
-    return body.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return redactLabArchivesSensitiveText(
+      body.replaceAll(RegExp(r'\s+'), ' ').trim(),
+    );
   }
+}
+
+String redactLabArchivesSensitiveText(String value) {
+  var redacted = value;
+  for (final key in const [
+    'akid',
+    'sig',
+    'password',
+    'auth_code',
+    'auth-code',
+  ]) {
+    redacted = redacted.replaceAllMapped(
+      RegExp('([?&]$key=)[^&\\s<>"\']+', caseSensitive: false),
+      (match) => '${match.group(1)}...',
+    );
+    redacted = redacted.replaceAllMapped(
+      RegExp(
+        '(<$key(?:\\s[^>]*)?>)(.*?)(</$key>)',
+        caseSensitive: false,
+        dotAll: true,
+      ),
+      (match) => '${match.group(1)}...${match.group(3)}',
+    );
+  }
+  redacted = redacted.replaceAllMapped(
+    RegExp(r'([?&][A-Za-z0-9_-]+=)[A-Za-z0-9_+/=-]{32,}'),
+    (match) => '${match.group(1)}...',
+  );
+  return redacted;
 }
 
 class LabArchivesException implements Exception {

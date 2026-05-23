@@ -57,6 +57,25 @@ void main() {
     );
   });
 
+  test('LabArchives error text redacts signed request details', () {
+    final redacted = redactLabArchivesSensitiveText(
+      'GET https://api.labarchives-gov.com/api/notebooks/notebook_backup'
+      '?uid=42&nbid=99&akid=visible-login-id&sig=very-secret-signature'
+      '&password=auth-code-value&token=abcdefghijklmnopqrstuvwxyz1234567890',
+    );
+
+    expect(redacted, contains('uid=42'));
+    expect(redacted, contains('nbid=99'));
+    expect(redacted, contains('akid=...'));
+    expect(redacted, contains('sig=...'));
+    expect(redacted, contains('password=...'));
+    expect(redacted, contains('token=...'));
+    expect(redacted, isNot(contains('visible-login-id')));
+    expect(redacted, isNot(contains('very-secret-signature')));
+    expect(redacted, isNot(contains('auth-code-value')));
+    expect(redacted, isNot(contains('abcdefghijklmnopqrstuvwxyz1234567890')));
+  });
+
   test(
     'production LabArchives client has no mutable HTTP verbs or endpoints',
     () {

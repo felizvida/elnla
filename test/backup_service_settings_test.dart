@@ -63,6 +63,28 @@ void main() {
     expect(loaded.selectedNotebookNbids, ['nbid_2', 'nbid_1']);
   });
 
+  test('backup notebook slugs include nbid to avoid name collisions', () {
+    final first = BackupService.backupNotebookSlug(
+      const NotebookSummary(
+        name: 'Shared Display Name',
+        nbid: 'nbid_A',
+        isDefault: true,
+      ),
+    );
+    final second = BackupService.backupNotebookSlug(
+      const NotebookSummary(
+        name: 'Shared Display Name',
+        nbid: 'nbid_B',
+        isDefault: false,
+      ),
+    );
+
+    expect(first, isNot(second));
+    expect(first, contains('shared_display_name'));
+    expect(first, contains('nbid_a'));
+    expect(second, contains('nbid_b'));
+  });
+
   test('backup settings reject and repair relative backup roots', () async {
     final root = await Directory.systemTemp.createTemp(
       'benchvault_relative_settings_test_',
@@ -197,6 +219,8 @@ void main() {
       await service.saveBackupSettings(
         BackupSettings.defaults(backupRoot.path),
       );
+      final userFile = File('${backupRoot.path}/.benchvault_preflight.tmp');
+      await userFile.writeAsString('user content');
 
       final report = await service.runPreflight();
       final backupFolder = report.checks.firstWhere(
@@ -209,6 +233,7 @@ void main() {
         report.blockingChecks.map((check) => check.id),
         isNot(contains('backup_folder')),
       );
+      expect(await userFile.readAsString(), 'user content');
     },
   );
 

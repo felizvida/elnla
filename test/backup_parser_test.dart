@@ -231,4 +231,76 @@ INSERT INTO entry_part_versions VALUES (11, 2, 6);
       'notebook/attachments/11/2/original/amplicon.fasta',
     );
   });
+
+  test(
+    'rejects unsafe attachment metadata filenames during verification',
+    () async {
+      final dir = await Directory.systemTemp.createTemp(
+        'benchvault_parser_unsafe_attachment_test_',
+      );
+      addTearDown(() => dir.delete(recursive: true));
+      await Directory('${dir.path}/notebook').create(recursive: true);
+      await File('${dir.path}/notebook.json').writeAsString(
+        jsonEncode({
+          'notebook': {'name': 'Unsafe Attachment Test'},
+        }),
+      );
+      await File('${dir.path}/notebook/tree_nodes.json').writeAsString(
+        jsonEncode([
+          {
+            'tree_node': {
+              'id': 1,
+              'parent_id': 0,
+              'entry_id': 100,
+              'display_text': null,
+              'relative_position': 1.0,
+            },
+          },
+        ]),
+      );
+      await File('${dir.path}/notebook/entries.json').writeAsString(
+        jsonEncode([
+          {
+            'entry': {'id': 100, 'tree_id': 1},
+          },
+        ]),
+      );
+      await File('${dir.path}/notebook/entry_parts.json').writeAsString(
+        jsonEncode([
+          {
+            'entry_part': {
+              'id': 9,
+              'entry_id': 100,
+              'part_type': 2,
+              'attach_file_name': '../outside.txt',
+              'attach_file_size': 4,
+              'entry_data': 'Unsafe filename',
+              'relative_position': 1.0,
+            },
+          },
+        ]),
+      );
+      await Directory(
+        '${dir.path}/notebook/attachments/9/1/original',
+      ).create(recursive: true);
+      await File('${dir.path}/outside.txt').writeAsBytes([1, 2, 3, 4]);
+      final archive = File('${dir.path}/notebook.7z');
+      await archive.writeAsBytes([9, 8, 7]);
+
+      final notebook = await BackupParser().parseExtractedBackup(
+        extractedDir: dir,
+        archivePath: 'backups/unsafe/notebook.7z',
+      );
+      final verification = await BackupParser().verifyOriginalContents(
+        extractedDir: dir,
+        archive: archive,
+        manifestFile: File('${dir.path}/original_files_manifest.json'),
+        manifestPath: 'backups/unsafe/original_files_manifest.json',
+      );
+
+      expect(notebook.nodes.single.parts.single.attachmentOriginalPath, isNull);
+      expect(verification.isComplete, isFalse);
+      expect(verification.missingOriginals.single, contains('unsafe'));
+    },
+  );
 }

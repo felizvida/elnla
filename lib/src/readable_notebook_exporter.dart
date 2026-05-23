@@ -300,14 +300,14 @@ class ReadableNotebookExporter {
   String _relativeTo(String base, String path) {
     final normalizedBase = Directory(base).absolute.path;
     final normalizedPath = File(path).absolute.path;
-    if (normalizedPath.startsWith(normalizedBase)) {
+    if (_pathIsWithinOrSame(normalizedPath, normalizedBase)) {
       final relative = normalizedPath.substring(normalizedBase.length);
       final trimmed = relative.startsWith(Platform.pathSeparator)
           ? relative.substring(1)
           : relative;
       return _portableRelativePath(trimmed);
     }
-    return path;
+    throw StateError('Path is outside the backup folder.');
   }
 
   String _portableRelativePath(String path) {
@@ -315,6 +315,24 @@ class ReadableNotebookExporter {
         .split(RegExp(r'[\\/]+'))
         .where((segment) => segment.isNotEmpty)
         .join('/');
+  }
+
+  bool _pathIsWithinOrSame(String childPath, String parentPath) {
+    final child = _normalizeForContainment(childPath);
+    final parent = _normalizeForContainment(parentPath);
+    if (child == parent) {
+      return true;
+    }
+    final separator = Platform.isWindows ? r'\' : Platform.pathSeparator;
+    final prefix = parent.endsWith(separator) ? parent : '$parent$separator';
+    return child.startsWith(prefix);
+  }
+
+  String _normalizeForContainment(String path) {
+    final normalized = Directory(path).absolute.path;
+    return Platform.isWindows
+        ? normalized.replaceAll('/', r'\').toLowerCase()
+        : normalized;
   }
 }
 

@@ -198,8 +198,8 @@ class BackupParser {
     final files = <Map<String, Object?>>[];
 
     for (final rawPart in entryParts) {
-      final fileName = _stringValue(rawPart['attach_file_name']);
-      if (fileName == null || fileName.trim().isEmpty) {
+      final rawFileName = _stringValue(rawPart['attach_file_name']);
+      if (rawFileName == null || rawFileName.trim().isEmpty) {
         continue;
       }
       expectedCount += 1;
@@ -207,6 +207,13 @@ class BackupParser {
       final originalVersion = originalVersionByPartId[partId];
       final expectedSize = _intValue(rawPart['attach_file_size']) ?? 0;
       expectedBytes += expectedSize;
+      final fileName = _safeAttachmentLeafName(rawFileName);
+      if (fileName == null) {
+        missing.add(
+          '${partId ?? 'unknown'}:$rawFileName unsafe attachment filename',
+        );
+        continue;
+      }
       final original = await _findAttachmentRendition(
         extractedDir: extractedDir,
         partId: partId,
@@ -278,30 +285,35 @@ class BackupParser {
     required String rendition,
     int? preferredVersion,
   }) async {
+    final safeFileName = _safeAttachmentLeafName(fileName);
+    if (safeFileName == null) {
+      return null;
+    }
     final attachmentsDir = Directory(
       _join(extractedDir.path, 'notebook', 'attachments'),
     );
     if (!await attachmentsDir.exists()) {
       return null;
     }
-    File directFor(int version) => File(
+    Directory renditionDirFor(int version) => Directory(
       _join(
         attachmentsDir.path,
         partId.toString(),
         version.toString(),
         rendition,
-        fileName,
       ),
     );
     if (partId != null && preferredVersion != null) {
-      final direct = directFor(preferredVersion);
-      if (await direct.exists()) {
+      final renditionDir = renditionDirFor(preferredVersion);
+      final direct = File(_join(renditionDir.path, safeFileName));
+      if (await _existingContainedFile(direct, renditionDir) != null) {
         return direct;
       }
     }
     if (partId != null) {
-      final direct = directFor(1);
-      if (await direct.exists()) {
+      final renditionDir = renditionDirFor(1);
+      final direct = File(_join(renditionDir.path, safeFileName));
+      if (await _existingContainedFile(direct, renditionDir) != null) {
         return direct;
       }
     }
@@ -312,14 +324,18 @@ class BackupParser {
     if (!await partRoot.exists()) {
       return null;
     }
-    await for (final entity in partRoot.list(recursive: true)) {
+    await for (final entity in partRoot.list(
+      recursive: true,
+      followLinks: false,
+    )) {
       if (entity is! File) {
         continue;
       }
       final normalized = entity.path.split(Platform.pathSeparator);
       if (normalized.contains(rendition) &&
           normalized.isNotEmpty &&
-          normalized.last == fileName) {
+          normalized.last == safeFileName &&
+          await _existingContainedFile(entity, partRoot) != null) {
         return entity;
       }
     }
@@ -376,14 +392,15 @@ class BackupParser {
   }) async {
     final code = _intValue(rawPart['part_type']) ?? -1;
     final attachmentName = _stringValue(rawPart['attach_file_name']);
+    final safeAttachmentName = _safeAttachmentLeafName(attachmentName);
     String? originalPath;
     String? thumbnailPath;
-    if (attachmentName != null && attachmentName.trim().isNotEmpty) {
+    if (safeAttachmentName != null) {
       final partId = _intValue(rawPart['id']);
       final original = await _findAttachmentRendition(
         extractedDir: extractedDir,
         partId: partId,
-        fileName: attachmentName,
+        fileName: safeAttachmentName,
         rendition: 'original',
         preferredVersion: originalVersion,
       );
@@ -396,7 +413,7 @@ class BackupParser {
       final thumbnail = await _findAttachmentRendition(
         extractedDir: extractedDir,
         partId: partId,
-        fileName: attachmentName,
+        fileName: safeAttachmentName,
         rendition: 'thumb',
         preferredVersion: originalVersion,
       );
@@ -748,14 +765,14 @@ String _join(
 String _relativeTo(String base, String path) {
   final normalizedBase = Directory(base).absolute.path;
   final normalizedPath = File(path).absolute.path;
-  if (normalizedPath.startsWith(normalizedBase)) {
+  if (_pathIsWithinOrSame(normalizedPath, normalizedBase)) {
     final relative = normalizedPath.substring(normalizedBase.length);
     final trimmed = relative.startsWith(Platform.pathSeparator)
         ? relative.substring(1)
         : relative;
     return _portableRelativePath(trimmed);
   }
-  return path;
+  throw StateError('Path is outside the extracted backup.');
 }
 
 String _portableRelativePath(String path) {
@@ -763,6 +780,64 @@ String _portableRelativePath(String path) {
       .split(RegExp(r'[\\/]+'))
       .where((segment) => segment.isNotEmpty)
       .join('/');
+}
+
+String? _safeAttachmentLeafName(String? value) {
+  final clean = value?.trim();
+  if (clean == null || clean.isEmpty) {
+    return null;
+  }
+  if (clean.startsWith('/') ||
+      clean.startsWith(r'\') ||
+      RegExp(r'^[A-Za-z]:[\\/]').hasMatch(clean)) {
+    return null;
+  }
+  final segments = clean
+      .split(RegExp(r'[\\/]+'))
+      .where((segment) => segment.isNotEmpty)
+      .toList();
+  if (segments.length != 1 ||
+      segments.single == '.' ||
+      segments.single == '..') {
+    return null;
+  }
+  for (var index = 0; index < clean.length; index++) {
+    if (clean.codeUnitAt(index) < 32) {
+      return null;
+    }
+  }
+  return clean;
+}
+
+Future<File?> _existingContainedFile(File file, Directory allowedRoot) async {
+  if (!await file.exists()) {
+    return null;
+  }
+  final type = await FileSystemEntity.type(file.path, followLinks: false);
+  if (type == FileSystemEntityType.link) {
+    return null;
+  }
+  final resolvedFile = await file.resolveSymbolicLinks();
+  final resolvedRoot = await allowedRoot.resolveSymbolicLinks();
+  return _pathIsWithinOrSame(resolvedFile, resolvedRoot) ? file : null;
+}
+
+bool _pathIsWithinOrSame(String childPath, String parentPath) {
+  final child = _normalizeForContainment(childPath);
+  final parent = _normalizeForContainment(parentPath);
+  if (child == parent) {
+    return true;
+  }
+  final separator = Platform.isWindows ? r'\' : Platform.pathSeparator;
+  final prefix = parent.endsWith(separator) ? parent : '$parent$separator';
+  return child.startsWith(prefix);
+}
+
+String _normalizeForContainment(String path) {
+  final normalized = Directory(path).absolute.path;
+  return Platform.isWindows
+      ? normalized.replaceAll('/', r'\').toLowerCase()
+      : normalized;
 }
 
 class _NotebookInfo {

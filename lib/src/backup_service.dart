@@ -59,6 +59,12 @@ class BackupService {
   final Directory root;
   final SecureSecretStore _secretStore;
 
+  static String backupNotebookSlug(NotebookSummary notebook) {
+    final name = _safePathComponent(notebook.name, fallback: 'notebook');
+    final nbid = _safePathComponent(notebook.nbid, fallback: 'nbid');
+    return nbid == 'nbid' ? name : '${name}_$nbid';
+  }
+
   Directory get credentialsDir =>
       Directory(_join(root.path, 'local_credentials'));
 
@@ -344,11 +350,15 @@ class BackupService {
       );
     }
     final directory = Directory(cleanPath);
+    Directory? probeDir;
     try {
       await directory.create(recursive: true);
-      final probe = File(_join(directory.path, '.benchvault_preflight.tmp'));
+      probeDir = await directory.createTemp('.benchvault_preflight.');
+      final probe = File(_join(probeDir.path, 'probe.txt'));
       await probe.writeAsString('benchvault preflight\n');
       await probe.delete();
+      await probeDir.delete(recursive: true);
+      probeDir = null;
       return PreflightCheck(
         id: 'backup_folder',
         title: 'Backup folder',
@@ -356,6 +366,13 @@ class BackupService {
         status: PreflightStatus.pass,
       );
     } catch (error) {
+      try {
+        if (probeDir != null && await probeDir.exists()) {
+          await probeDir.delete(recursive: true);
+        }
+      } catch (_) {
+        // Keep the original preflight error visible.
+      }
       return PreflightCheck(
         id: 'backup_folder',
         title: 'Backup folder',
@@ -2288,11 +2305,12 @@ class BackupService {
       try {
         emit('Queued $queueIndex/${notebooks.length}: ${notebook.name}');
         emit('Downloading ${notebook.name}');
+        final notebookSlug = backupNotebookSlug(notebook);
         notebookDir = Directory(
           _join(
             backupRoot.path,
             'notebooks',
-            _safeName(notebook.name),
+            notebookSlug,
             year,
             month,
             day,
@@ -2352,7 +2370,7 @@ class BackupService {
         await renderFile.writeAsString(renderNotebook.toPrettyJson());
 
         var record = BackupRecord(
-          id: '${session}_${_safeName(notebook.name)}',
+          id: '${session}_$notebookSlug',
           notebookName: renderNotebook.name == 'Untitled notebook'
               ? notebook.name
               : renderNotebook.name,
@@ -3549,15 +3567,6 @@ class BackupService {
     return '${value.toStringAsFixed(digits)} ${units[unitIndex]}';
   }
 
-  String _safeName(String value) {
-    final cleaned = value
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9._-]+'), '_')
-        .replaceAll(RegExp(r'_+'), '_')
-        .replaceAll(RegExp(r'^_|_$'), '');
-    return cleaned.isEmpty ? 'notebook' : cleaned;
-  }
-
   String _safeAttachmentFileName(String value) {
     final cleaned = value
         .replaceAll(RegExp(r'[\\/\x00-\x1F]+'), '_')
@@ -3585,6 +3594,15 @@ class BackupService {
     }
     throw StateError('Could not choose a unique restored attachment name.');
   }
+}
+
+String _safePathComponent(String value, {required String fallback}) {
+  final cleaned = value
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9._-]+'), '_')
+      .replaceAll(RegExp(r'_+'), '_')
+      .replaceAll(RegExp(r'^_|_$'), '');
+  return cleaned.isEmpty ? fallback : cleaned;
 }
 
 Directory _findProjectRoot() {
