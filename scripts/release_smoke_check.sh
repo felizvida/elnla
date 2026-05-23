@@ -9,6 +9,11 @@ flutter analyze
 flutter build macos
 git diff --check
 
+pubspec_version="$(awk '/^version:/ {print $2}' pubspec.yaml | cut -d+ -f1)"
+grep -q "release = \"$pubspec_version\"" docs_site/source/conf.py
+grep -q "version: \"$pubspec_version\"" CITATION.cff
+grep -q "\"version\": \"$pubspec_version\"" codemeta.json
+
 home_path_pattern='/'"Users"'/'
 private_path_pattern='/'"private"'/'
 scan_pattern="${home_path_pattern}|${private_path_pattern}|LABARCHIVES_GOV_(LOGIN_ID|ACCESS_KEY)=[A-Za-z0-9_+/=-]{20,}|OPENAI_API_KEY=sk-[A-Za-z0-9_-]+|[A-Za-z0-9._%+-]+@nih\\.gov"

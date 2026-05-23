@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
+import 'archive_extractor.dart';
+import 'auth_callback_token.dart';
 import 'backup_models.dart';
 import 'backup_parser.dart';
 import 'attachment_format_support.dart';
@@ -50,8 +52,8 @@ class BackupService {
     : root = root ?? _findProjectRoot(),
       _secretStore =
           secretStore ??
-          (root == null && MacOSKeychainSecretStore.isSupported
-              ? const MacOSKeychainSecretStore()
+          (root == null && MacOSKeychainReadOnlySecretStore.isSupported
+              ? const MacOSKeychainReadOnlySecretStore()
               : const DisabledSecretStore());
 
   final Directory root;
@@ -482,7 +484,7 @@ class BackupService {
   }
 
   Future<String?> _findArchiveExtractor() async {
-    for (final command in const ['bsdtar', 'tar', '7z']) {
+    for (final command in ArchiveExtractionGuard.supportedCommands) {
       final found = await _findCommand(command);
       if (found != null) {
         return found;
@@ -632,8 +634,9 @@ class BackupService {
       accessKey: cleanInput.accessKey,
     );
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final callbackPath = newLabArchivesCallbackPath();
     final redirectUri =
-        'http://${server.address.host}:${server.port}/labarchives_callback';
+        'http://${server.address.host}:${server.port}$callbackPath';
     final loginUrl = client
         .buildUserLoginUri(redirectUri: redirectUri)
         .toString();
@@ -646,12 +649,16 @@ class BackupService {
     );
 
     try {
-      final callback = await _waitForAuthCallback(server).timeout(
-        const Duration(minutes: 5),
-        onTimeout: () {
-          throw TimeoutException('LabArchives authorization timed out.');
-        },
-      );
+      final callback =
+          await _waitForAuthCallback(
+            server,
+            expectedPath: callbackPath,
+          ).timeout(
+            const Duration(minutes: 5),
+            onTimeout: () {
+              throw TimeoutException('LabArchives authorization timed out.');
+            },
+          );
       final error = callback['error'];
       if (error != null && error.isNotEmpty) {
         throw StateError('LabArchives authorization returned an error.');
@@ -3024,10 +3031,13 @@ class BackupService {
     );
   }
 
-  Future<Map<String, String>> _waitForAuthCallback(HttpServer server) async {
+  Future<Map<String, String>> _waitForAuthCallback(
+    HttpServer server, {
+    required String expectedPath,
+  }) async {
     await for (final request in server) {
       final uri = request.uri;
-      if (uri.path != '/labarchives_callback') {
+      if (!isExpectedLabArchivesCallback(uri, expectedPath)) {
         request.response
           ..statusCode = HttpStatus.notFound
           ..write('Not found');
@@ -3483,32 +3493,9 @@ class BackupService {
   }
 
   Future<void> _extractArchive(File archive, Directory destination) async {
-    if (await destination.exists()) {
-      await destination.delete(recursive: true);
-    }
-    await destination.create(recursive: true);
-    final attempts = <List<String>>[
-      ['bsdtar', '-xf', archive.path, '-C', destination.path],
-      ['tar', '-xf', archive.path, '-C', destination.path],
-      ['7z', 'x', '-y', '-o${destination.path}', archive.path],
-    ];
-    final errors = <String>[];
-    for (final command in attempts) {
-      try {
-        final result = await Process.run(
-          command.first,
-          command.skip(1).toList(),
-        );
-        if (result.exitCode == 0) {
-          return;
-        }
-        errors.add('${command.first}: ${result.stderr}');
-      } catch (error) {
-        errors.add('${command.first}: $error');
-      }
-    }
-    throw StateError(
-      'Could not extract ${archive.path}. ${errors.join(' | ')}',
+    await const ArchiveExtractionGuard().extract(
+      archive: archive,
+      destination: destination,
     );
   }
 

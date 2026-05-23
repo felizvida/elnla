@@ -16,6 +16,12 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
   }
   $Version = $pubspecVersion.Matches[0].Groups[1].Value.Split("+")[0]
 }
+$PubspecFullVersion = (Select-String -Path "pubspec.yaml" -Pattern "^version:\s+(.+)$" |
+  Select-Object -First 1).Matches[0].Groups[1].Value
+$BuildNumber = "1"
+if ($PubspecFullVersion.Contains("+")) {
+  $BuildNumber = $PubspecFullVersion.Split("+")[1]
+}
 
 $ReleaseDir = Join-Path $RepoRoot "dist/releases/v$Version"
 $BuildDir = Join-Path $RepoRoot "build/windows/x64/runner/Release"
@@ -24,7 +30,7 @@ $ZipPath = Join-Path $ReleaseDir $ZipName
 $ChecksumName = "SHA256SUMS-Windows.txt"
 $ChecksumPath = Join-Path $ReleaseDir $ChecksumName
 
-flutter build windows
+flutter build windows --build-name $Version --build-number $BuildNumber
 
 if (!(Test-Path $BuildDir)) {
   throw "Windows release build output was not found at $BuildDir."

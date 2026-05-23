@@ -3,12 +3,16 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-version="${1:-$(awk '/^version:/ {print $2}' pubspec.yaml | cut -d+ -f1)}"
+pubspec_full_version="$(awk '/^version:/ {print $2}' pubspec.yaml)"
+pubspec_version="$(printf '%s' "$pubspec_full_version" | cut -d+ -f1)"
+pubspec_build_number="$(printf '%s' "$pubspec_full_version" | cut -s -d+ -f2)"
+version="${1:-$pubspec_version}"
+build_number="${2:-${pubspec_build_number:-1}}"
 dist_dir="dist/releases/v${version}"
 zip_name="BenchVault-iPadOS-v${version}-unsigned-validation.zip"
 checksum_name="SHA256SUMS-iPadOS-validation.txt"
 
-flutter build ios --release --no-codesign
+flutter build ios --release --no-codesign --build-name "$version" --build-number "$build_number"
 
 app_path="build/ios/iphoneos/BenchVault.app"
 if [[ ! -d "$app_path" ]]; then

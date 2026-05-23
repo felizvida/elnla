@@ -105,4 +105,23 @@ void main() {
     expect(text, contains('require_seed_write_enabled'));
     expect(text, contains('MUTATING_ELN_ENDPOINTS'));
   });
+
+  test('macOS secrets are not written through command-line password args', () {
+    final text = File('lib/src/secure_secret_store.dart').readAsStringSync();
+
+    expect(text, isNot(contains('add-generic-password')));
+    expect(text, isNot(contains("'-w',\n      value")));
+  });
+
+  test('browser auth helpers use nonce-like callback paths', () {
+    final dartText = File('lib/src/backup_service.dart').readAsStringSync();
+    final pythonText = File(
+      'scripts/labarchives_auth_flow.py',
+    ).readAsStringSync();
+
+    expect(dartText, contains('newLabArchivesCallbackPath'));
+    expect(dartText, contains('expectedPath'));
+    expect(pythonText, contains('secrets.token_urlsafe'));
+    expect(pythonText, contains('callback_path'));
+  });
 }

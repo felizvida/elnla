@@ -12,6 +12,7 @@ import 'src/backup_service.dart';
 import 'src/attachment_format_support.dart';
 import 'src/demo_backup.dart';
 import 'src/help_search_service.dart';
+import 'src/native_secret_store.dart';
 import 'src/notebook_search_service.dart';
 import 'src/path_policy.dart';
 import 'src/preflight_models.dart';
@@ -449,7 +450,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
   @override
   void initState() {
     super.initState();
-    _service = BackupService();
+    _service = BackupService(secretStore: const NativeSecretStore());
     _nativeMenuChannel.setMethodCallHandler(_handleNativeMenuCommand);
     _backupRootPath = _service.defaultBackupRootPath;
     _loader = _demoMode

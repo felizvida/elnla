@@ -15,6 +15,7 @@ import hmac
 import http.server
 import os
 from pathlib import Path
+import secrets
 import ssl
 import sys
 import time
@@ -138,7 +139,10 @@ def main() -> int:
         print("Missing LabArchives credentials in local env file.", file=sys.stderr)
         return 2
 
-    redirect_uri = f"http://{args.host}:{args.port}{args.path}"
+    stripped_path = args.path.strip("/")
+    base_path = f"/{stripped_path}" if stripped_path else "/labarchives_callback"
+    callback_path = f"{base_path}/{secrets.token_urlsafe(18)}"
+    redirect_uri = f"http://{args.host}:{args.port}{callback_path}"
     login_url = build_login_url(access_id, access_key, redirect_uri)
 
     args.login_url_output.parent.mkdir(parents=True, exist_ok=True)
@@ -160,7 +164,7 @@ def main() -> int:
         print(f"Login URL saved to {args.login_url_output.relative_to(ROOT)}.")
 
     print("Waiting for localhost callback...")
-    callback = wait_for_callback(args.host, args.port, args.path)
+    callback = wait_for_callback(args.host, args.port, callback_path)
 
     if "error" in callback:
         print(f"LabArchives returned an error: {callback['error']}", file=sys.stderr)

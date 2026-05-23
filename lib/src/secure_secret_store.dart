@@ -67,8 +67,8 @@ class DisabledSecretStore implements SecureSecretStore {
   }) async {}
 }
 
-class MacOSKeychainSecretStore implements SecureSecretStore {
-  const MacOSKeychainSecretStore();
+class MacOSKeychainReadOnlySecretStore implements SecureSecretStore {
+  const MacOSKeychainReadOnlySecretStore();
 
   static bool get isSupported => Platform.isMacOS;
 
@@ -107,22 +107,9 @@ class MacOSKeychainSecretStore implements SecureSecretStore {
     required String account,
     required String value,
   }) async {
-    if (!isAvailable) {
-      return;
-    }
-    final result = await Process.run('security', [
-      'add-generic-password',
-      '-a',
-      account,
-      '-s',
-      service,
-      '-w',
-      value,
-      '-U',
-    ]);
-    if (result.exitCode != 0) {
-      throw StateError('Could not write secret to macOS Keychain.');
-    }
+    throw StateError(
+      'Command-line Keychain writing is disabled; use the BenchVault app to save secrets.',
+    );
   }
 
   @override
