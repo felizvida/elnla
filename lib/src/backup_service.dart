@@ -2603,7 +2603,9 @@ class BackupService {
       if (name == 'integrity_manifest.json') {
         continue;
       }
-      if (entity.path.split(Platform.pathSeparator).contains('audit')) {
+      final relativeToRun = _relativeTo(runDir.path, entity.path);
+      final runSegments = _portablePathSegments(relativeToRun);
+      if (runSegments.isNotEmpty && runSegments.first == 'audit') {
         continue;
       }
       paths.add(_relativeTo(backupRootPath, entity.path));
@@ -2818,10 +2820,12 @@ class BackupService {
     if (legacyApiKey == null || legacyApiKey.trim().isEmpty) {
       return null;
     }
-    await _writeOpenAiApiKeySecret(legacyApiKey);
-    await _deleteSecret(
-      service: BenchVaultSecretServices.legacyOpenAi,
-      account: BenchVaultSecretAccounts.legacyOpenAiApiKey,
+    await _migrateSecretBestEffort(
+      fromService: BenchVaultSecretServices.legacyOpenAi,
+      fromAccount: BenchVaultSecretAccounts.legacyOpenAiApiKey,
+      toService: BenchVaultSecretServices.openAi,
+      toAccount: BenchVaultSecretAccounts.openAiApiKey,
+      value: legacyApiKey,
     );
     return legacyApiKey;
   }
@@ -2849,19 +2853,32 @@ class BackupService {
       }
       if (candidate.service != BenchVaultSecretServices.labArchives ||
           candidate.account != account) {
-        await _writeSecret(
-          service: BenchVaultSecretServices.labArchives,
-          account: account,
+        await _migrateSecretBestEffort(
+          fromService: candidate.service,
+          fromAccount: candidate.account,
+          toService: BenchVaultSecretServices.labArchives,
+          toAccount: account,
           value: value,
-        );
-        await _deleteSecret(
-          service: candidate.service,
-          account: candidate.account,
         );
       }
       return value;
     }
     return null;
+  }
+
+  Future<void> _migrateSecretBestEffort({
+    required String fromService,
+    required String fromAccount,
+    required String toService,
+    required String toAccount,
+    required String value,
+  }) async {
+    try {
+      await _writeSecret(service: toService, account: toAccount, value: value);
+      await _deleteSecret(service: fromService, account: fromAccount);
+    } catch (_) {
+      return;
+    }
   }
 
   Future<void> _writeSecret({

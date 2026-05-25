@@ -926,6 +926,39 @@ void main() {
     );
   });
 
+  test(
+    'legacy LabArchives secrets remain usable if secure store cannot migrate',
+    () async {
+      final root = await Directory.systemTemp.createTemp(
+        'benchvault_labarchives_readonly_keychain_test_',
+      );
+      addTearDown(() => root.delete(recursive: true));
+
+      final secretStore = _ReadOnlySecureSecretStore({
+        '${BenchVaultSecretServices.legacyLabArchives}::${BenchVaultSecretAccounts.legacyLabArchivesAccessId}':
+            'legacy-login-id',
+        '${BenchVaultSecretServices.legacyLabArchives}::${BenchVaultSecretAccounts.legacyLabArchivesAccessKey}':
+            'legacy-access-key',
+      });
+      final local = Directory('${root.path}/local_credentials');
+      await local.create(recursive: true);
+      await File(
+        '${local.path}/labarchives_user.env',
+      ).writeAsString('LABARCHIVES_GOV_UID=fake_uid\n');
+
+      final service = BackupService(root: root, secretStore: secretStore);
+      final status = await service.loadSetupStatus();
+
+      expect(status.hasCredentials, isTrue);
+      expect(secretStore.writeAttempts, 2);
+      final report = await service.runPreflight();
+      final credentials = report.checks.firstWhere(
+        (check) => check.id == 'credentials',
+      );
+      expect(credentials.status, PreflightStatus.pass);
+    },
+  );
+
   test('readable copy and local search are generated from render JSON', () async {
     final root = await Directory.systemTemp.createTemp(
       'benchvault_readable_test_',
@@ -1102,6 +1135,67 @@ void main() {
     await expectLater(
       service.createCertificationEmailDraft(sealed),
       throwsA(isA<StateError>()),
+    );
+  });
+
+  test('integrity seal protects files in non-generated audit folders', () async {
+    final root = await Directory.systemTemp.createTemp(
+      'benchvault_integrity_audit_name_test_',
+    );
+    addTearDown(() => root.delete(recursive: true));
+
+    final service = BackupService(root: root);
+    final runDir = Directory(
+      '${root.path}/backups/notebooks/demo/2026/05/14/run_audit_name',
+    );
+    final attachmentDir = Directory(
+      '${runDir.path}/extracted/notebook/attachments/3/1/original/audit',
+    );
+    await attachmentDir.create(recursive: true);
+    await File('${runDir.path}/notebook.7z').writeAsBytes([1, 2, 3]);
+    await File('${runDir.path}/render_notebook.json').writeAsString(
+      jsonEncode({
+        'name': 'Audit Folder Demo',
+        'createdAt': DateTime.utc(2026, 5, 14).toIso8601String(),
+        'archivePath': 'notebooks/demo/2026/05/14/run_audit_name/notebook.7z',
+        'nodes': <Object?>[],
+      }),
+    );
+    final attachment = File('${attachmentDir.path}/raw.csv');
+    await attachment.writeAsString('sample,value\nA,1\n');
+    await Directory('${runDir.path}/audit').create();
+    await File(
+      '${runDir.path}/audit/backup_audit_summary.md',
+    ).writeAsString('generated later\n');
+
+    final record = BackupRecord(
+      id: 'run_audit_name_demo',
+      notebookName: 'Audit Folder Demo',
+      createdAt: DateTime.utc(2026, 5, 14),
+      archivePath: 'notebooks/demo/2026/05/14/run_audit_name/notebook.7z',
+      renderPath:
+          'notebooks/demo/2026/05/14/run_audit_name/render_notebook.json',
+      pageCount: 0,
+    );
+
+    final sealed = await service.sealBackupIntegrity(record);
+    await attachment.writeAsString('sample,value\nA,2\n');
+    final tampered = await service.verifyBackupIntegrity(sealed);
+
+    expect(tampered.isVerified, isFalse);
+    expect(
+      tampered.changedFiles,
+      contains(
+        'notebooks/demo/2026/05/14/run_audit_name/extracted/notebook/attachments/3/1/original/audit/raw.csv',
+      ),
+    );
+    expect(
+      tampered.extraFiles,
+      isNot(
+        contains(
+          'notebooks/demo/2026/05/14/run_audit_name/audit/backup_audit_summary.md',
+        ),
+      ),
     );
   });
 
@@ -1300,6 +1394,43 @@ void main() {
     final afterExport = await service.verifyBackupIntegrity(sealed);
     expect(afterExport.isVerified, isTrue);
   });
+}
+
+class _ReadOnlySecureSecretStore implements SecureSecretStore {
+  _ReadOnlySecureSecretStore(this._values);
+
+  final Map<String, String> _values;
+  var writeAttempts = 0;
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  String get storageLabel => 'read-only test secure store';
+
+  @override
+  Future<String?> read({
+    required String service,
+    required String account,
+  }) async {
+    return _values['$service::$account'];
+  }
+
+  @override
+  Future<void> write({
+    required String service,
+    required String account,
+    required String value,
+  }) async {
+    writeAttempts += 1;
+    throw StateError('read-only store');
+  }
+
+  @override
+  Future<void> delete({
+    required String service,
+    required String account,
+  }) async {}
 }
 
 List<int> _tinyTiffBytes({required int width, required int height}) {

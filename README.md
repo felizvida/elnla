@@ -129,8 +129,9 @@ Control-click `BenchVault.app` > `Open` if you decide to run the beta.
 - Ships with a synthetic demo backup so users can try read-only review,
   attachment previews, Certify Copy, and AI-assisted search with source
   references before connecting LabArchives.
-- Stores credentials, notebook access records, notebook IDs, schedules, and
-  backups locally or in the user-selected backup folder.
+- Stores LabArchives and AI keys in platform secret storage where available;
+  notebook metadata, schedules, integrity records, and backups stay local or in
+  the user-selected backup folder.
 - Supports manual backup plus daily or weekly scheduled backup while the app is
   open.
 

@@ -76,6 +76,15 @@ void main() {
     expect(redacted, isNot(contains('abcdefghijklmnopqrstuvwxyz1234567890')));
   });
 
+  test('LabArchives downloads have connection and idle timeouts', () {
+    final text = File('lib/src/labarchives_client.dart').readAsStringSync();
+
+    expect(text, contains('connectionTimeout'));
+    expect(text, contains('responseTimeout'));
+    expect(text, contains('downloadIdleTimeout'));
+    expect(text, contains('response.timeout(_downloadIdleTimeout)'));
+  });
+
   test(
     'production LabArchives client has no mutable HTTP verbs or endpoints',
     () {
@@ -130,6 +139,29 @@ void main() {
 
     expect(text, isNot(contains('add-generic-password')));
     expect(text, isNot(contains("'-w',\n      value")));
+  });
+
+  test('app launch secure stores are wired for macOS Windows and iPadOS', () {
+    final dartText = File(
+      'lib/src/native_secret_store.dart',
+    ).readAsStringSync();
+    final iosText = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    final windowsText = File(
+      'windows/runner/flutter_window.cpp',
+    ).readAsStringSync();
+    final windowsBuild = File(
+      'windows/runner/CMakeLists.txt',
+    ).readAsStringSync();
+
+    expect(dartText, contains('Platform.isMacOS'));
+    expect(dartText, contains('Platform.isIOS'));
+    expect(dartText, contains('Platform.isWindows'));
+    expect(iosText, contains('benchvault/native_secrets'));
+    expect(iosText, contains('SecItemAdd'));
+    expect(windowsText, contains('benchvault/native_secrets'));
+    expect(windowsText, contains('CredWriteW'));
+    expect(windowsText, contains('CredReadW'));
+    expect(windowsBuild, contains('Advapi32.lib'));
   });
 
   test('browser auth helpers use nonce-like callback paths', () {

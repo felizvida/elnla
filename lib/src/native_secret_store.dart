@@ -10,10 +10,22 @@ class NativeSecretStore implements SecureSecretStore {
   static const _channel = MethodChannel('benchvault/native_secrets');
 
   @override
-  bool get isAvailable => Platform.isMacOS;
+  bool get isAvailable =>
+      Platform.isMacOS || Platform.isIOS || Platform.isWindows;
 
   @override
-  String get storageLabel => 'macOS Keychain';
+  String get storageLabel {
+    if (Platform.isMacOS) {
+      return 'macOS Keychain';
+    }
+    if (Platform.isIOS) {
+      return 'iPadOS Keychain';
+    }
+    if (Platform.isWindows) {
+      return 'Windows Credential Manager';
+    }
+    return 'local files';
+  }
 
   @override
   Future<String?> read({

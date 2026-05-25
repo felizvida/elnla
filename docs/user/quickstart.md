@@ -284,14 +284,14 @@ typo-tolerant matching.
 If you add an AI API key, BenchVault can use selected matching excerpts to
 return an answer with links back to the local backup pages. Enable
 this only for content that your local policy allows to be used with AI-assisted
-search. On macOS app launches, the AI key is stored in macOS Keychain when
-available.
+search. App launches store the AI key in platform secret storage when available:
+macOS Keychain, Windows Credential Manager, or iPadOS Keychain.
 
 > Do not share credentials, AI keys, notebook IDs, source PDFs, or raw
 > backup archives in email, chat, public repositories, or tickets unless your
 > local policy explicitly allows it.
 
-On macOS, BenchVault uses Keychain for newly saved LabArchives access
+BenchVault uses platform secret storage for newly saved LabArchives access
 credentials and AI API keys when available. Setup details, notebook lists,
 schedules, and backup check records remain local files.
 

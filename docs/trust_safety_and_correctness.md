@@ -302,10 +302,10 @@ files, notebook indexes, backup archives, local seal records, AI keys,
 source PDFs, and local backups belong in ignored local paths or platform secret
 storage.
 
-On macOS app launches, BenchVault prefers macOS Keychain for LabArchives access
-ID/access key and AI API keys. Non-secret setup details, schedules, notebook
-indexes, and integrity records remain local. Non-macOS secure stores are still
-future work.
+App launches prefer platform-native secret storage for LabArchives access
+ID/access key and AI API keys: macOS Keychain, Windows Credential Manager, and
+iPadOS Keychain. Non-secret setup details, schedules, notebook indexes, and
+integrity records remain local.
 
 Public repository docs and code should use project-relative paths only. They
 must not include local absolute paths, credentials, notebook IDs, raw backup

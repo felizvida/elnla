@@ -61,8 +61,8 @@ until this checklist is completed on real NIH Windows workstations:
   and `SHA256SUMS-Windows.txt`.
 - Confirm folder picker paths, path separators, and relative backup paths.
 - Confirm archive extraction finds `7z`, `tar`, or another supported extractor.
-- Confirm local credential files are written with appropriate user-only
-  permissions or replaced with Windows Credential Manager integration.
+- Confirm LabArchives and AI keys save, load, update, and delete through
+  Windows Credential Manager.
 - Confirm scheduled backup behavior while the app is open.
 - Confirm Copy Original and audit export work with Windows paths.
 - Add installer packaging, Authenticode signing, and endpoint/security review
@@ -86,7 +86,8 @@ performed on a real iPad or simulator with Files access:
 - Confirm local file access through the Files app works for user-selected backup
   folders.
 - Confirm archive extraction is feasible within iPad storage and sandbox limits.
-- Confirm credential storage uses iPad Keychain or a documented local fallback.
+- Confirm LabArchives and AI keys save, load, update, and delete through iPadOS
+  Keychain.
 - Confirm background scheduling limits are accurately reflected in the UI and
   docs.
 - Confirm large notebook rendering and search remain responsive.
@@ -96,14 +97,8 @@ performed on a real iPad or simulator with Files access:
 
 ## Secure Storage Direction
 
-Current macOS app launches prefer macOS Keychain for LabArchives and AI
-secrets, with ignored local files used for non-secret setup metadata and
-fallback/test paths. Production packaging should still validate secure storage
-behavior before broad distribution:
-
-- Windows Credential Manager for Windows.
-- iPad Keychain for iPad.
-
-Until Windows and iPad integrations are implemented and validated, BenchVault
-should state plainly that those platforms use local fallback behavior and are not
-fully supported release targets.
+Current app launches prefer platform-native storage for LabArchives and AI
+secrets: macOS Keychain, Windows Credential Manager, and iPadOS Keychain.
+Ignored local files are still used for non-secret setup metadata and test/tooling
+fallback paths. Production packaging should validate secure storage behavior on
+each real target before broad distribution.

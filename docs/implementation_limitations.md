@@ -211,18 +211,20 @@ maintainers decide how to use the app responsibly.
 
 ## Credentials And Local Security
 
-- On macOS app launches, BenchVault prefers macOS Keychain for LabArchives
-  access ID/access key and the AI API key. It keeps non-secret setup
-  metadata, UID files, notebook access files, schedules, and integrity records in
-  ignored local files. They are not pushed to GitHub by design.
-- Existing local secret files are migrated to Keychain when read by the macOS
-  app. Non-macOS platforms and test/tooling paths still use the ignored local
-  file fallback until their native secure stores are implemented.
+- App launches use platform secret storage where this build provides a native
+  channel: macOS Keychain, iPadOS Keychain, and Windows Credential Manager.
+  BenchVault keeps non-secret setup metadata, UID files, notebook access files,
+  schedules, and integrity records in ignored local files. They are not pushed
+  to GitHub by design.
+- Existing local or legacy secret records are migrated to the current platform
+  secret label on a best-effort basis when read. If migration is not possible,
+  BenchVault still uses the existing readable secret instead of blocking setup
+  or backup.
 - On macOS and Linux-like systems, BenchVault attempts owner-only file
   permissions for local credential files. On Windows this permission-hardening
   path is not currently implemented.
-- Credentials are not yet stored in Windows Credential Manager, iPad Keychain,
-  hardware-backed secure storage, or an encrypted vault.
+- Hardware-backed secure storage details depend on the operating system and
+  device policy. BenchVault does not provide its own encrypted vault.
 - Backup archives and readable copies are not encrypted by BenchVault. The
   selected backup folder must be protected by the operating system, disk
   encryption, institutional storage controls, or other local security measures.
