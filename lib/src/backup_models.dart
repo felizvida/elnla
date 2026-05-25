@@ -58,12 +58,12 @@ class BackupRecord {
 
   static BackupRecord fromJson(Map<String, Object?> json) {
     return BackupRecord(
-      id: json['id'] as String,
-      notebookName: json['notebookName'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      archivePath: json['archivePath'] as String,
-      renderPath: json['renderPath'] as String,
-      pageCount: json['pageCount'] as int,
+      id: _requiredString(json, 'id'),
+      notebookName: _requiredString(json, 'notebookName'),
+      createdAt: _requiredDateTime(json, 'createdAt'),
+      archivePath: _requiredString(json, 'archivePath'),
+      renderPath: _requiredString(json, 'renderPath'),
+      pageCount: _requiredInt(json, 'pageCount'),
       readablePath: json['readablePath'] as String?,
       searchIndexPath: json['searchIndexPath'] as String?,
       integrityManifestPath: json['integrityManifestPath'] as String?,
@@ -73,6 +73,30 @@ class BackupRecord {
             )
           : null,
     );
+  }
+
+  static String _requiredString(Map<String, Object?> json, String key) {
+    final value = json[key];
+    if (value is String && value.trim().isNotEmpty) {
+      return value;
+    }
+    throw FormatException('Backup record missing required string "$key".');
+  }
+
+  static DateTime _requiredDateTime(Map<String, Object?> json, String key) {
+    final value = json[key];
+    if (value is String) {
+      return DateTime.parse(value);
+    }
+    throw FormatException('Backup record missing required date "$key".');
+  }
+
+  static int _requiredInt(Map<String, Object?> json, String key) {
+    final value = json[key];
+    if (value is int) {
+      return value;
+    }
+    throw FormatException('Backup record missing required integer "$key".');
   }
 
   BackupRecord copyWith({

@@ -72,6 +72,9 @@ class DisabledSecretStore implements SecureSecretStore {
   }) async {}
 }
 
+// "ReadOnly" refers to write operations from the CLI: secrets must be written
+// via the BenchVault app. The delete() method is intentionally included because
+// removing a stale credential from the Keychain is a safe CLI operation.
 class MacOSKeychainReadOnlySecretStore implements SecureSecretStore {
   const MacOSKeychainReadOnlySecretStore();
 

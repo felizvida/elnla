@@ -44,7 +44,7 @@ def load_env(path: Path) -> Dict[str, str]:
 
 def sign(access_id: str, access_key: str, method: str, expires_ms: str) -> str:
     message = f"{access_id}{method}{expires_ms}".encode("utf-8")
-    digest = hmac.new(access_key.encode("utf-8"), message, hashlib.sha1).digest()
+    digest = hmac.digest(access_key.encode("utf-8"), message, hashlib.sha1)
     return base64.b64encode(digest).decode("ascii")
 
 

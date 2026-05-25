@@ -565,7 +565,16 @@ class BackupParser {
     );
   }
 
+  static const _allowedTables = {
+    'entry_parts',
+    'entry_part_versions',
+    'tree_nodes',
+  };
+
   Future<Set<String>> _sqliteColumns(File db, String table) async {
+    if (!_allowedTables.contains(table)) {
+      throw ArgumentError.value(table, 'table', 'Table name not in allowlist');
+    }
     final rows = await _sqliteRows(db, "PRAGMA table_info('$table')");
     return rows
         .map((row) => _stringValue(row['name']))

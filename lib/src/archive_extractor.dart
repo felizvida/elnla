@@ -174,7 +174,6 @@ class ArchiveExtractionGuard {
   static bool _looksAbsolute(String path) {
     final normalized = path.replaceAll(r'\', '/');
     return normalized.startsWith('/') ||
-        normalized.startsWith('//') ||
         RegExp(r'^[A-Za-z]:/').hasMatch(normalized);
   }
 

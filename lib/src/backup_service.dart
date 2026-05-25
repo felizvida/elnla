@@ -50,6 +50,9 @@ class _ZipEntry {
 class BackupService {
   BackupService({Directory? root, SecureSecretStore? secretStore})
     : root = root ?? _findProjectRoot(),
+      // Only read from the Keychain when using the default project root.
+      // A custom `root` means a test/debug environment where the Keychain
+      // should not be touched; fall back to DisabledSecretStore in that case.
       _secretStore =
           secretStore ??
           (root == null && MacOSKeychainReadOnlySecretStore.isSupported
@@ -2367,6 +2370,7 @@ class BackupService {
           onProgress: (receivedBytes, totalBytes) {
             final shouldEmit =
                 receivedBytes == totalBytes ||
+                lastDownloadProgress == 0 ||
                 receivedBytes - lastDownloadProgress >= 25 * 1024 * 1024;
             if (!shouldEmit) {
               return;
@@ -3566,9 +3570,16 @@ class BackupService {
       return;
     }
     try {
-      await Process.run('chmod', ['600', file.path]);
-    } catch (_) {
-      return;
+      final result = await Process.run('chmod', ['600', file.path]);
+      if (result.exitCode != 0) {
+        stderr.writeln(
+          'Warning: could not restrict permissions on ${file.path}: ${result.stderr}',
+        );
+      }
+    } catch (e) {
+      stderr.writeln(
+        'Warning: could not restrict permissions on ${file.path}: $e',
+      );
     }
   }
 
@@ -3743,7 +3754,9 @@ String _oneLine(String value) {
 }
 
 String _csv(String value) {
-  final escaped = value.replaceAll('"', '""');
+  final escaped = value
+      .replaceAll(RegExp(r'[\r\n]+'), ' ')
+      .replaceAll('"', '""');
   return '"$escaped"';
 }
 
