@@ -182,8 +182,12 @@ class LabArchivesClient {
       } catch (_) {
         // Best-effort cleanup after an interrupted response.
       }
-      if (await partial.exists()) {
-        await partial.delete();
+      try {
+        if (await partial.exists()) {
+          await partial.delete();
+        }
+      } catch (_) {
+        // Don't let cleanup mask the original download failure.
       }
       rethrow;
     }

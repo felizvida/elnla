@@ -380,12 +380,18 @@ class BackupRunManifest {
         .whereType<Map<String, Object?>>()
         .map(BackupNotebookOutcome.fromJson)
         .toList();
+    final createdAtRaw = json['createdAt'];
+    if (createdAtRaw is! String) {
+      throw const FormatException(
+        'Backup run manifest is missing required date "createdAt".',
+      );
+    }
+    final createdAt = DateTime.parse(createdAtRaw);
     return BackupRunManifest(
       id: json['id'] as String? ?? '',
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt: createdAt,
       completedAt:
-          DateTime.tryParse(json['completedAt'] as String? ?? '') ??
-          DateTime.parse(json['createdAt'] as String),
+          DateTime.tryParse(json['completedAt'] as String? ?? '') ?? createdAt,
       totalNotebookCount:
           json['totalNotebookCount'] as int? ??
           json['notebookCount'] as int? ??
@@ -724,13 +730,23 @@ class RenderNotebook {
     final rawNodes = json['nodes'] as List<Object?>? ?? const [];
     return RenderNotebook(
       name: json['name'] as String? ?? 'Untitled notebook',
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt: _requiredCreatedAt(json),
       archivePath: json['archivePath'] as String? ?? '',
       sourceLayout: json['sourceLayout'] as String? ?? 'json',
       nodes: rawNodes
           .cast<Map<String, Object?>>()
           .map(RenderNode.fromJson)
           .toList(),
+    );
+  }
+
+  static DateTime _requiredCreatedAt(Map<String, Object?> json) {
+    final value = json['createdAt'];
+    if (value is String) {
+      return DateTime.parse(value);
+    }
+    throw const FormatException(
+      'Render notebook is missing required date "createdAt".',
     );
   }
 
@@ -766,7 +782,7 @@ class RenderNode {
   static RenderNode fromJson(Map<String, Object?> json) {
     final rawParts = json['parts'] as List<Object?>? ?? const [];
     return RenderNode(
-      id: json['id'] as int,
+      id: _requiredId(json),
       parentId: json['parentId'] as int? ?? 0,
       title: json['title'] as String? ?? 'Untitled',
       isPage: json['isPage'] as bool? ?? false,
@@ -775,6 +791,16 @@ class RenderNode {
           .cast<Map<String, Object?>>()
           .map(RenderPart.fromJson)
           .toList(),
+    );
+  }
+
+  static int _requiredId(Map<String, Object?> json) {
+    final value = json['id'];
+    if (value is int) {
+      return value;
+    }
+    throw const FormatException(
+      'Render node is missing required integer "id".',
     );
   }
 }
@@ -848,7 +874,7 @@ class RenderPart {
 
   static RenderPart fromJson(Map<String, Object?> json) {
     return RenderPart(
-      id: json['id'] as int,
+      id: _requiredId(json),
       kindCode: json['kindCode'] as int? ?? -1,
       kindLabel: json['kindLabel'] as String? ?? 'Entry part',
       renderText: json['renderText'] as String? ?? '',
@@ -864,6 +890,16 @@ class RenderPart {
       attachmentThumbnailPath: json['attachmentThumbnailPath'] as String?,
       attachmentVersion: json['attachmentVersion'] as int?,
       attachmentOriginalVersion: json['attachmentOriginalVersion'] as int?,
+    );
+  }
+
+  static int _requiredId(Map<String, Object?> json) {
+    final value = json['id'];
+    if (value is int) {
+      return value;
+    }
+    throw const FormatException(
+      'Render part is missing required integer "id".',
     );
   }
 }
