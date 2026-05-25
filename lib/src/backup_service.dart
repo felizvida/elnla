@@ -382,7 +382,7 @@ class BackupService {
         detail:
             'The configured backup folder is not writable: ${_backupFolderDisplayPath(cleanPath)}. ${_oneLine('$error')}',
         status: PreflightStatus.fail,
-        nextAction: 'Choose a folder that this Mac account can write to.',
+        nextAction: 'Choose a folder that this user account can write to.',
       );
     }
   }
@@ -414,63 +414,20 @@ class BackupService {
         nextAction: 'Choose a full backup folder path.',
       );
     }
-    if (Platform.isWindows) {
+    if (Platform.isIOS) {
       return const PreflightCheck(
         id: 'disk_space',
         title: 'Backup storage',
         detail:
-            'Disk-space preflight is not implemented on Windows in this build.',
+            'iPadOS storage is managed by the app sandbox. Desktop-style backup creation is not enabled in this beta.',
         status: PreflightStatus.info,
       );
     }
     try {
-      final result = await Process.run('df', ['-Pk', cleanPath]);
-      if (result.exitCode != 0) {
-        return PreflightCheck(
-          id: 'disk_space',
-          title: 'Backup storage',
-          detail: 'Could not measure free space: ${result.stderr}',
-          status: PreflightStatus.warning,
-        );
-      }
-      final lines = result.stdout.toString().trim().split('\n');
-      if (lines.length < 2) {
-        throw StateError('Unexpected df output.');
-      }
-      final columns = lines.last.trim().split(RegExp(r'\s+'));
-      if (columns.length < 4) {
-        throw StateError('Unexpected df columns.');
-      }
-      final availableKilobytes = int.parse(columns[3]);
-      final availableBytes = availableKilobytes * 1024;
-      final availableGiB = availableBytes / (1024 * 1024 * 1024);
-      final detail =
-          '${availableGiB.toStringAsFixed(1)} GiB available near the backup folder.';
-      if (availableGiB < 1) {
-        return PreflightCheck(
-          id: 'disk_space',
-          title: 'Backup storage',
-          detail: detail,
-          status: PreflightStatus.fail,
-          nextAction: 'Free space or choose another backup folder.',
-        );
-      }
-      if (availableGiB < 10) {
-        return PreflightCheck(
-          id: 'disk_space',
-          title: 'Backup storage',
-          detail: detail,
-          status: PreflightStatus.warning,
-          nextAction:
-              'Large notebooks may need more space; consider a roomier backup volume.',
-        );
-      }
-      return PreflightCheck(
-        id: 'disk_space',
-        title: 'Backup storage',
-        detail: detail,
-        status: PreflightStatus.pass,
-      );
+      final availableBytes = Platform.isWindows
+          ? await _windowsAvailableBytes(cleanPath)
+          : await _posixAvailableBytes(cleanPath);
+      return _diskSpaceCapacityCheck(availableBytes);
     } catch (error) {
       return PreflightCheck(
         id: 'disk_space',
@@ -481,7 +438,89 @@ class BackupService {
     }
   }
 
+  PreflightCheck _diskSpaceCapacityCheck(int availableBytes) {
+    final availableGiB = availableBytes / (1024 * 1024 * 1024);
+    final detail =
+        '${availableGiB.toStringAsFixed(1)} GiB available near the backup folder.';
+    if (availableGiB < 1) {
+      return PreflightCheck(
+        id: 'disk_space',
+        title: 'Backup storage',
+        detail: detail,
+        status: PreflightStatus.fail,
+        nextAction: 'Free space or choose another backup folder.',
+      );
+    }
+    if (availableGiB < 10) {
+      return PreflightCheck(
+        id: 'disk_space',
+        title: 'Backup storage',
+        detail: detail,
+        status: PreflightStatus.warning,
+        nextAction:
+            'Large notebooks may need more space; consider a roomier backup volume.',
+      );
+    }
+    return PreflightCheck(
+      id: 'disk_space',
+      title: 'Backup storage',
+      detail: detail,
+      status: PreflightStatus.pass,
+    );
+  }
+
+  Future<int> _posixAvailableBytes(String cleanPath) async {
+    final result = await Process.run('df', [
+      '-Pk',
+      cleanPath,
+    ]).timeout(const Duration(seconds: 10));
+    if (result.exitCode != 0) {
+      throw StateError('Could not measure free space: ${result.stderr}');
+    }
+    final lines = result.stdout.toString().trim().split('\n');
+    if (lines.length < 2) {
+      throw StateError('Unexpected df output.');
+    }
+    final columns = lines.last.trim().split(RegExp(r'\s+'));
+    if (columns.length < 4) {
+      throw StateError('Unexpected df columns.');
+    }
+    return int.parse(columns[3]) * 1024;
+  }
+
+  Future<int> _windowsAvailableBytes(String cleanPath) async {
+    final result = await Process.run('powershell.exe', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-Command',
+      r'$ErrorActionPreference = "Stop"; $item = Get-Item -LiteralPath $args[0]; $drive = Get-PSDrive -Name $item.PSDrive.Name -PSProvider FileSystem; [Console]::Out.Write([int64]$drive.Free)',
+      cleanPath,
+    ]).timeout(const Duration(seconds: 10));
+    if (result.exitCode != 0) {
+      throw StateError('Could not measure free space: ${result.stderr}');
+    }
+    final raw = result.stdout.toString().trim();
+    final bytes = int.tryParse(raw);
+    if (bytes == null) {
+      throw StateError('Unexpected Windows free-space output: $raw');
+    }
+    return bytes;
+  }
+
   Future<PreflightCheck> _archiveExtractorPreflight() async {
+    if (Platform.isIOS) {
+      return const PreflightCheck(
+        id: 'archive_extractor',
+        title: 'Archive extraction',
+        detail:
+            'iPadOS cannot run the desktop archive tools needed to unpack LabArchives .7z backups in this beta.',
+        status: PreflightStatus.fail,
+        nextAction:
+            'Create and verify full backups with the macOS or Windows app, then open the generated read-only backup on iPad.',
+      );
+    }
     final command = await _findArchiveExtractor();
     final sqliteCommand = await _findCommand('sqlite3');
     if (command != null) {
@@ -514,6 +553,9 @@ class BackupService {
   }
 
   Future<String?> _findCommand(String command) async {
+    if (Platform.isIOS) {
+      return null;
+    }
     try {
       final result = Platform.isWindows
           ? await Process.run('where', [command])
@@ -2483,12 +2525,15 @@ class BackupService {
       );
     }
     if (lower.contains('could not extract') ||
+        lower.contains('ipad') ||
         lower.contains('bsdtar') ||
         lower.contains('7z')) {
       return _BackupFailure(
         category: BackupFailureCategory.extraction,
         message: _oneLine(message),
-        nextAction: 'Install or bundle a supported archive extractor.',
+        nextAction: Platform.isIOS
+            ? 'Create and verify full backups with the macOS or Windows app, then open the generated read-only backup on iPad.'
+            : 'Install or bundle a supported archive extractor.',
       );
     }
     if (lower.contains('original attachment verification failed')) {
@@ -2607,7 +2652,9 @@ class BackupService {
       if (name == 'integrity_manifest.json') {
         continue;
       }
-      if (entity.path.split(Platform.pathSeparator).contains('audit')) {
+      final relativeToRun = _relativeTo(runDir.path, entity.path);
+      final runSegments = _portablePathSegments(relativeToRun);
+      if (runSegments.isNotEmpty && runSegments.first == 'audit') {
         continue;
       }
       paths.add(_relativeTo(backupRootPath, entity.path));
@@ -2822,10 +2869,12 @@ class BackupService {
     if (legacyApiKey == null || legacyApiKey.trim().isEmpty) {
       return null;
     }
-    await _writeOpenAiApiKeySecret(legacyApiKey);
-    await _deleteSecret(
-      service: BenchVaultSecretServices.legacyOpenAi,
-      account: BenchVaultSecretAccounts.legacyOpenAiApiKey,
+    await _migrateSecretBestEffort(
+      fromService: BenchVaultSecretServices.legacyOpenAi,
+      fromAccount: BenchVaultSecretAccounts.legacyOpenAiApiKey,
+      toService: BenchVaultSecretServices.openAi,
+      toAccount: BenchVaultSecretAccounts.openAiApiKey,
+      value: legacyApiKey,
     );
     return legacyApiKey;
   }
@@ -2853,19 +2902,32 @@ class BackupService {
       }
       if (candidate.service != BenchVaultSecretServices.labArchives ||
           candidate.account != account) {
-        await _writeSecret(
-          service: BenchVaultSecretServices.labArchives,
-          account: account,
+        await _migrateSecretBestEffort(
+          fromService: candidate.service,
+          fromAccount: candidate.account,
+          toService: BenchVaultSecretServices.labArchives,
+          toAccount: account,
           value: value,
-        );
-        await _deleteSecret(
-          service: candidate.service,
-          account: candidate.account,
         );
       }
       return value;
     }
     return null;
+  }
+
+  Future<void> _migrateSecretBestEffort({
+    required String fromService,
+    required String fromAccount,
+    required String toService,
+    required String toAccount,
+    required String value,
+  }) async {
+    try {
+      await _writeSecret(service: toService, account: toAccount, value: value);
+      await _deleteSecret(service: fromService, account: fromAccount);
+    } catch (_) {
+      return;
+    }
   }
 
   Future<void> _writeSecret({

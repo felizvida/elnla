@@ -528,11 +528,12 @@ Append notes here as coding work reveals practical behavior.
   ReportLab. System Python may not have it, so use the bundled workspace Python
   runtime or an ignored local documentation virtual environment; do not record
   machine-specific interpreter paths in tracked docs.
-- AI search credential convention: on macOS app launches, store the provider
-  API key in Keychain and keep only non-secret model metadata in ignored
-  `local_credentials/ai_search.env`; fallback/test paths may store both values in
-  the ignored file. The app defaults the model to `gpt-5.5` and uses only the
-  locally selected notebook excerpts needed for an AI-assisted response.
+- AI search credential convention: app launches store the provider API key in
+  platform secret storage when available and keep only non-secret model metadata
+  in ignored `local_credentials/ai_search.env`; fallback/test paths may store
+  both values in the ignored file. The app defaults the model to `gpt-5.5` and
+  uses only the locally selected notebook excerpts needed for an AI-assisted
+  response.
 - Search filter convention: keep search filters local and deterministic before
   AI-assisted context selection. `All`, `Text`, `Files`, `Comments`, exact phrase,
   and verified-only filters narrow the local chunk corpus first; the AI request uses

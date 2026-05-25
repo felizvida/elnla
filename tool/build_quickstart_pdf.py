@@ -587,6 +587,7 @@ def main() -> None:
         bottomMargin=0.68 * inch,
         title="BenchVault Quickstart",
         author="BenchVault",
+        pageCompression=0,
     )
     document.build(
         build_story(),

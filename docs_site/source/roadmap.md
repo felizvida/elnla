@@ -12,14 +12,13 @@ and clear integrity warnings.
 - Integrity manifest, local ledger, and warning state.
 - Audit export.
 - Manual certified-copy email witness.
-- macOS-first setup, Keychain-backed secrets, and schedule settings.
+- Platform secret storage for macOS, Windows, and iPadOS app launches.
 - CI validation for macOS, Windows, and unsigned iPadOS builds.
 
 ## Next Priorities
 
 - Richer evidence witness receipts beyond manual email.
 - Packaged macOS signing and notarization.
-- Platform-native secure storage on Windows and iPad.
 - Real Windows workstation and iPad device validation.
 - Better search result grouping and index migration.
 - Packaged background helper for scheduled backups.

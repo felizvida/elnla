@@ -58,7 +58,12 @@ class DisabledSecretStore implements SecureSecretStore {
     required String service,
     required String account,
     required String value,
-  }) async {}
+  }) async {
+    throw UnsupportedError(
+      'Secure secret storage is not available on this platform. '
+      'Secret for $service/$account was not saved.',
+    );
+  }
 
   @override
   Future<void> delete({

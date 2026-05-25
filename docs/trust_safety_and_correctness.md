@@ -302,10 +302,10 @@ files, notebook indexes, backup archives, local seal records, AI keys,
 source PDFs, and local backups belong in ignored local paths or platform secret
 storage.
 
-On macOS app launches, BenchVault prefers macOS Keychain for LabArchives access
-ID/access key and AI API keys. Non-secret setup details, schedules, notebook
-indexes, and integrity records remain local. Non-macOS secure stores are still
-future work.
+App launches prefer platform-native secret storage for LabArchives access
+ID/access key and AI API keys: macOS Keychain, Windows Credential Manager, and
+iPadOS Keychain. Non-secret setup details, schedules, notebook indexes, and
+integrity records remain local.
 
 Public repository docs and code should use project-relative paths only. They
 must not include local absolute paths, credentials, notebook IDs, raw backup
@@ -380,9 +380,14 @@ For release review:
 - Local integrity evidence is weaker than evidence stored in a separate
   controlled system.
 - Windows and iPad work is started but not validated as release targets.
+  Windows now has CI build validation plus Credential Manager and disk-space
+  preflight wiring. iPad can build for signing review, but full backup creation
+  is blocked in this beta until archive extraction no longer depends on desktop
+  command-line tools.
 - The macOS release is not yet signed or notarized.
 - SQLite backup parsing depends on a local `sqlite3` command and compatible
-  LabArchives schema.
+  LabArchives schema on desktop platforms; it is not enabled for iPadOS backup
+  creation in this beta.
 - Binary attachment contents are preserved but not generally text-indexed.
 - BenchVault does not back up external systems linked from notebook pages.
 - BenchVault is not a LabArchives editor, migration tool, legal certification

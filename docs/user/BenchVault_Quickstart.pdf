@@ -178,7 +178,7 @@ endobj
 endobj
 22 0 obj
 <<
-/Author (BenchVault) /CreationDate (D:20260521000438-04'00') /Creator (BenchVault documentation builder) /Keywords (BenchVault, LabArchives, electronic lab notebook, backup, read-only viewer) /ModDate (D:20260521000438-04'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (BenchVault) /CreationDate (D:20260525165932-04'00') /Creator (BenchVault documentation builder) /Keywords (BenchVault, LabArchives, electronic lab notebook, backup, read-only viewer) /ModDate (D:20260525165932-04'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (LabArchives backup and read-only viewer quickstart) /Title (BenchVault Quickstart) /Trapped /False
 >>
 endobj
@@ -189,73 +189,2937 @@ endobj
 endobj
 24 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1434
+/Length 3177
 >>
 stream
-Gatm:>?BQM%"?O+cm.9IKBGGi85%XaZ>BWOh1pD5`hkAF*UJG!p=HM1@cJ$/$g3`oicq9HI$-Zb6Qs8Vp##QHi,oB^-PRt]Zihk7JFj9,VR*lPYsr[^!2#!cM,2<neBm'rC;4'5->aX-"dH3&,Vb0j<21f!\4Sa28dt"=E5Imt@u(cr-6&4EU@C(i]D-G:$&&h+'#H)4/Vn#C!3*?3&DuYi3K)NIOUf$`a9gHl$4B7@aXlEfc89Z/E!)+!F.*Xi,qs6o?,5<PU0'b=(=u!gWj6oZ%s>3.Y+"Jg:64qICY!?/^us_kI*(Yh\B=Bsos03]>MWqm_QV4R4I_O!+T2?*.u37,,MA\<'CQL1KGb3tP`3a5]:1)`6KMY`6j6Ap4\1)`gkR6o;4kM>"b7m*3il/H?GkXc[iaM?qg.nr/;<[KVf+b(VFMG:O7$CKf43W*Upq9Rr?B3b\@CpW@Fu/0Op@,CCPa`.0T7$RQZ/6r*OY_;lFuJ:E-FH18h%$4l`d4%>%l'!?I]4bkIrE(6_"Z8VD2MoFp,oM3'rbL$7S<,iuJ]>j+@Ui?tF:!>jYe#(/nZ'F+!InBT)3q<o8g(%t"AiASDB(;\W1t1#;pa&dBk<_Y`SL$0AYslQ32_VYlcM'6NmRm6Ze(KuGKMCb0d[=RM<!YmnW4Acf#-1?N?@^qYOp:;"CS73AtVLQ)c1Ud%`:k='2rfFE5!]Ct<Q:->;),W$)rf2'uhq*A*\MhN"S0gp@]E@9Ji@!oq3KdCk;Ope)$5uZ)O^bN92a-[(5*CsF-K!k1H+E:kE'G8f.]ddpRC@qRrXKAQ"Ae_5LiX"+^r;SJr3fX>%&/`uZ_^2,=+J-&f,fl^XLjsK1lo?!9PHDf7X>ahZ)PJcfr\SF?mPp*AJ-iCuIuXqW@>Jh]MuMl^4J+5<I.3bMAh!A*/<l4"^$L6l7j^Uni6N4*NpR.XSTPt$*]A]4>A%AZJAC$>9jP,WO^Wc+]:Oetj:75t-T`S5MX2@ci8a(6I40ksRqdJenZ%4R30D!j$/)'`$G5&-\L_]e(4!@V$@'?8$X'&[l[%[RW9ZKX0XBU-F>)rtrUO@=b@/qo2mo!jo?4RF\G*"G._Xs2$,&cIK,$ij;VMON%J9Jg'UOsBE^WZj4GVgHeh4S0BK'.?,``1J)4;hTYWjM=0Z[2d<(7TtA:qTOM_gsD;<(;#ZBZ>^Fj7-T)T7A?f"\t][5]djBr3?,;OOblSZ-Q9SK4:YmGdTsMNl--;KGbl,t_aNc#UcZIV$(P$0NTS2_Si9.Rl),?9C7](<.416r+IT<ZNV`)OjJ1_o/dMi("Y3#3XFA%.CeoG5'3BXd]<l^UG$mDM?Tt]bpH-U&"fZ=8%0Kp[PQ1'`<Rg_'7&e>s_]%h'st'X6T"_'<X(?B=u6#RMH:>`nPBPdhZ4J\pKERa+AorJ)ZF;0E~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.984314 .988235 .992157 rg
+n 0 0 612 792 re f*
+.086275 .180392 .317647 rg
+n 0 783.36 612 8.64 re f*
+.980392 .807843 0 RG
+1.1 w
+n 44.64 774.72 m 567.36 774.72 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 310.155 27.36 Tm (Keep credentials, notebook IDs, source PDFs, and backups private and local.) Tj T* ET
+Q
+q
+1 0 0 1 50.64 731.28 cm
+Q
+q
+1 0 0 1 50.64 715.28 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL 200.476 0 Td (BENCHVAULT QUICKSTART) Tj T* -200.476 0 Td ET
+Q
+Q
+q
+1 0 0 1 50.64 638.28 cm
+q
+.086275 .180392 .317647 rg
+BT 1 0 0 1 0 39 Tm /F2 31 Tf 35 TL 15.048 0 Td (Back up LabArchives notebooks) Tj T* 111.972 0 Td (for offline review.) Tj T* -127.02 0 Td ET
+Q
+Q
+q
+1 0 0 1 50.64 614.28 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 4 Tm /F1 13 Tf 17 TL 99.6395 0 Td (Back up LabArchives notebooks and read them offline) Tj T* -99.6395 0 Td ET
+Q
+Q
+q
+1 0 0 1 261 601.08 cm
+q
+1.2 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 90 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 587.84 cm
+Q
+q
+1 0 0 1 44.64 563.34 cm
+q
+.933333 .968627 .984314 rg
+n 0 24.5 522.72 -24.5 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 7 7 cm
+q
+.086275 .180392 .317647 rg
+BT 1 0 0 1 0 2.1 Tm /F2 8.4 Tf 10.5 TL 45.1046 0 Td (Full-size archives) Tj T* -45.1046 0 Td ET
+Q
+Q
+q
+1 0 0 1 181.24 7 cm
+q
+.086275 .180392 .317647 rg
+BT 1 0 0 1 0 2.1 Tm /F2 8.4 Tf 10.5 TL 45.575 0 Td (Read-only viewer) Tj T* -45.575 0 Td ET
+Q
+Q
+q
+1 0 0 1 355.48 7 cm
+q
+.086275 .180392 .317647 rg
+BT 1 0 0 1 0 2.1 Tm /F2 8.4 Tf 10.5 TL 43.9454 0 Td (Integrity warnings) Tj T* -43.9454 0 Td ET
+Q
+Q
+q
+1 J
+1 j
+.784314 .823529 .862745 RG
+.4 w
+n 0 24.5 m 522.72 24.5 l S
+n 0 0 m 522.72 0 l S
+n 0 0 m 0 24.5 l S
+n 522.72 0 m 522.72 24.5 l S
+1 1 1 RG
+.35 w
+n 174.24 0 m 174.24 24.5 l S
+n 348.48 0 m 348.48 24.5 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 550.38 cm
+Q
+q
+1 0 0 1 50.64 547.38 cm
+Q
+q
+1 0 0 1 44.64 497.38 cm
+q
+.933333 .968627 .984314 rg
+n 0 50 522.72 -50 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 9 7 cm
+q
+BT 1 0 0 1 0 27.1 Tm 12 TL /F2 8.9 Tf 0 .368627 .635294 rg (Owner-only backup rule) Tj /F1 8.9 Tf .121569 .160784 .2 rg  T* (At NIH, full-size LabArchives notebook backup is owner-only. If a notebook is skipped because your account is not the owner,) Tj T* (ask the notebook owner to run the backup from their own account.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .894118 .933333 RG
+.45 w
+n 0 50 m 522.72 50 l S
+n 0 0 m 522.72 0 l S
+n 0 0 m 0 50 l S
+n 522.72 0 m 522.72 50 l S
+0 .368627 .635294 RG
+3 w
+n 0 0 m 0 50 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 490.38 cm
+Q
+q
+1 0 0 1 50.64 484.62 cm
+Q
+q
+1 0 0 1 165.0816 298.22 cm
+q
+1 1 1 rg
+n 0 186.4 281.8368 -186.4 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 5 5 cm
+q
+271.7568 0 0 176.4 0 0 cm
+/FormXob.f881f738f264f6999ac63a3b9373033f Do
+Q
+Q
+q
+1 J
+1 j
+.784314 .823529 .862745 RG
+.6 w
+n 0 186.4 m 281.8368 186.4 l S
+n 0 0 m 281.8368 0 l S
+n 0 0 m 0 186.4 l S
+n 281.8368 0 m 281.8368 186.4 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 290.22 cm
+Q
+q
+1 0 0 1 50.64 284.46 cm
+Q
+q
+1 0 0 1 50.64 267.46 cm
+q
+.372549 .435294 .478431 rg
+BT 1 0 0 1 0 2.2 Tm /F1 8.8 Tf 11 TL 128.4464 0 Td (May 18, 2026 \267 macOS first \267 Windows and iPad work in progress) Tj T* -128.4464 0 Td ET
+Q
+Q
+ 
+endstream
 endobj
 25 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2735
+/Length 7968
 >>
 stream
-Gau0EgN)%.&q0LUoV6V&iXib[oB+!OXL$T='<<lg;u6WYOMikF0Ec&Xqt8\Q?KF^FcRR)VU'\-Q3&imG&Ha!P1@m<I!T#Bdk;rmlJ`Rf;B6g`Z!5C.i^0Xt9,&fjj/@Me=a8sIq@Glk/q;%;N_X=E(ca*Z`_LPct!'0g?BXpG'HNoNY9iRT41TplgRPqI'G#l9!=pI.L3/A+,E;`6?nb*?o1C]uA1k&>k=8F#Cr"GA\dCY\`3kcD]jgi)=H2&704I>`)0aKAg9Qt$Q0X;08qnQ8l<P2%uKn:&#TB[%IFde-VI)\:oZZ'SEr5?!h^;7i/iT#ZYk7-o;^CiTJ^&%&+*2;KOIPq-(98F5?8gL.X.F/^t,(YX?>3?W21?Ou^ErQejnMqZ#[VJ=U+8Oj-YhhP-gL_hh"YDsaO,j#`a+D)qA8)H$aW0FJkSXbEoEd)3Ki9o)^(lbhZnB6HA@62->2#?0.3\nO:et8\^rmAAZ8,OY`<L:fa87MF&aN%)Babkd5p<X<8bpkF/9jMMkcIfn5auOd6!=9W0Y+%ckH`2&n=5B,W%>G;DP.[-V@\USJF$>]Q;sYk+MO,88orcb1FM$./#d)21VD4bQ-l]jk8X8F\@oeP8pma\OTO)_NV8R6L!it<9Z^J)[@S9!V;@r9.tV>=#phP`)7\6[hU8a1o22Ga`(2D#^/e]KB<^-J!nSt5JD,jF9!uGnqMFNi5P$]VB4pB&qZ;m/KJ@g-Lo]FV)@D$lBSe,K9XmY7gc-U_$$=.Y77N*n$ThLZ%9#"ukYWX6Qf:KaHA$U1P(!*gS_p9!r'/%UA<1qlLQ6.1/Ir@/`r_u<hU?;Z]VBk.lPg9Tn,GD#6U%[<'JG7GK[ZJ_52Z;8@ErXn:mM"r;&Ma'7.m)053$f3YhGRJO9e:f[pVeZ880&B1sglKck>lSi4/i/pZFWIo5uU0m9%,`CG\u3H:-%S@Yd<\E=,(Q:64)UOYLJ\+D?R;Y5o'.Q,3>J.r&S:JtR8VBb]F@]U"1CNn[$7O88!p6#Y)hW"b>8K,$4hpJOmoP/l@2/*8cgac'8,s1[T@]Sj6sW!R_H^cr-VmtIkPSr1\!H2aXmNITR[@:=CIJqN".r[XddJa7I`-$>1p%S]AaME7Y+-cNEjp;7cu":-(/l@>ruNb)KQU75_7f:6g.8i/9A-f8(6J6`GFhYt'Y]Tkp:O[@IT`lg<8:Zn1"I\%=]!O"%S)?m3>j#54SjK?QL:F:X$p1;q*gHQXEXWY36dM%R=>#m%Rc,pc.$b]&-dt@otTg6-!BF6*6;c@X[&\BGe#5dT#6+NErAdi,4-7sIcGZpOD'>b2q8d`hn1Y8TW-;b')MiqPRIkD'M"J-<bpllV`XVT"uGC)laqAc9R.hE*4*%:$ca;u[*n\*+dUUP_*.UOmi>GoOD9X:t7_RMglA4Xq5oFCYbU3V)X0F:kK&L;[8&e?q2/5(<dkMl$B8VSBS$oDFt7XYhJ=f%LVR_p9[Oq%PVOr^_5"mNUP.,JulTuk>&;.8Ep=i/#t'l!0]BHf]mlW<toQ?.,)@Ti+<6#BNqKPUQ"V(!,6.(Ufc#5^VY6/'j1dh#IOB)@uF$p^,STh(rJq`.^bK.j)G]MM^j[;nXsGX=@Z)7Xt%LF9@!KPY((PW4<oF!8.KiiGn23M?'LC9,@K2A*LdA$%R!`418%2.]3TY')N[DNZ!>\jeu$&u!+O/?*sm5E8_5<[9PW?n?\E\O15ketHrCKn2d\@PTRJSpOUtG^lJ]ns9>=@U^\6GJ0f)5#O:e,i"(gS1&G`f0;%AG-i%@(l_WpgPK*YU$Y@W%'&fEr9$%?keJ/kOd,1(%cB/<g<HYoG%N[/"Q>Ieh?g0+ceB70B9N*^l_+XI;HM($F!+*]"i/cRQrX@S9j]]#0-77o9c\[bpNN1+2LrpB3[;5`Ys[8?3F>fBWFHPo6b3Ed9U_3AC5+S[l9&\,M9#gJeg6RlVPCGt-uZsYX!qg<'pk575N$&Zg?Ie*?%.k7s1GWQ=F7@SG:)kt>Mr8eoVZDPqPO.(p*oHRb&=<MY!?po*o=8ZVu#qM#*,#JDEHg.O\\K(l%Gskl%I*5fo<O4`gZUS'=&3acYlT=T&&-_V`h;$(&X@#rf*W(`3FHTkTg3\$JX^qfaY1CR_0^-4UO1t2$/]q3(oC*hmK;06Zr?F"c'c?Bk#WV<4-!s&CbND&ZWjnef6<"Im^,5%?YW7.l<FS^6=;*C>K-4).3q(2L*%2o9]m?)8$]L:=ji;MeUg[S;4)T>4WSJR!'JjGYH_p:/e'tPV"*&5.)h*A4<]jNqZfS^,b$n0f19SSg4B=[W6!l.&du#qE-bR,a]G0;JA[:K6,MLrFK_0!OM]&$ZbWXm-b*Mk.WHE%ea6E..K]ZV]t43<T^/O]toe$I5$jq^4#o7K=dVnjin2TWVWQlBcWs&58LnZ-OMS0HB0Mnm72K^p'uupO^g"Im7eOL#/>VF75femFbp8B&oDoDG;o0b+$RE._&rC^%E!4KV#6lu56X7IDdP13)=2i9RWET?N=\8'-AUc])GZa&@rBGY;$BMDl:<ReXm>L#*,.htBG+P)2.SG=DmWl*:^TV9dgVBH$gK29(@;&fn$VfSc(E2)\SX'kbeZZ\6R[kFP,FQknVu^CepM05QukHi/k&$9lRJd\DSB@j*\]V#)Q@TqlD..P=U':%VQ$9s8_"JT:>K)jirobsVBY>J;kjIk!?Id"PDASJD[JgSee\L/ofr;FfMq~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 303.915 24.48 Tm (2) Tj T* ET
+Q
+q
+1 0 0 1 50.64 738.36 cm
+Q
+q
+1 0 0 1 50.64 735.36 cm
+Q
+q
+1 0 0 1 50.64 663.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 55.9 Tm /F1 9.6 Tf 13.1 TL (BenchVault is a desktop app for backing up LabArchives electronic lab notebooks and reading those backups later in a) Tj T* (read-only viewer. It is designed for lab records, experiment notes, protocols, tables, images, PDFs, sequence files,) Tj T* (instrument output, and other bench-research attachments. It is especially useful when the LabArchives website is) Tj T* (unavailable, the Internet is unavailable, or you need to review a notebook while traveling or working somewhere without) Tj T* (reliable Wi-Fi.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 655.46 cm
+Q
+q
+1 0 0 1 50.64 623.26 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (At NIH, BenchVault is built for the FedRAMP-authorized LabArchives service used by the agency. The app uses the) Tj T* (shorter name ) Tj /F3 9.6 Tf (LabArchives) Tj /F1 9.6 Tf ( throughout.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 614.86 cm
+Q
+q
+1 0 0 1 50.64 611.86 cm
+Q
+q
+1 0 0 1 50.64 609.86 cm
+Q
+q
+1 0 0 1 286.2 607.86 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 576.86 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (What BenchVault Does) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 565.86 cm
+Q
+q
+1 0 0 1 50.64 547.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 547.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Backs up every notebook that your LabArchives account is allowed to back up.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 528.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 528.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Connects to LabArchives only for sign-in, notebook listing, and backup download.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 510.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 510.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Checks credentials, storage, and safety settings before backup starts.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 491.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 491.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Keeps the original LabArchives archive file for preservation.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 473.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 473.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Lets you read backed-up notebooks when the website or network is unavailable.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 454.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 454.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Verifies full-size original attachment files after backup by byte size.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 436.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 436.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Records digital fingerprints for each backup and warns if files change later.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 417.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 417.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Creates an easy-to-read copy and search data for each backup.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 399.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 399.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Lets you search backed-up notebooks locally, with optional AI-assisted answers when you add an AI API key.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 380.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 380.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Includes a synthetic demo backup so you can try the viewer before connecting LabArchives.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 362.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 362.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Lets you schedule routine backups while the app is open.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 343.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 343.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Stores credentials and backups locally.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 338.66 cm
+Q
+q
+1 0 0 1 50.64 335.66 cm
+Q
+q
+1 0 0 1 44.64 285.66 cm
+q
+1 .972549 .847059 rg
+n 0 50 522.72 -50 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 9 7 cm
+q
+BT 1 0 0 1 0 27.1 Tm 12 TL /F2 8.9 Tf .435294 .337255 0 rg (Local handling note) Tj /F1 8.9 Tf .121569 .160784 .2 rg  T* (BenchVault is for backup and offline viewing. The production app does not add, update, delete, upload, or write content back to) Tj T* (the original LabArchives notebook.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .894118 .933333 RG
+.45 w
+n 0 50 m 522.72 50 l S
+n 0 0 m 522.72 0 l S
+n 0 0 m 0 50 l S
+n 522.72 0 m 522.72 50 l S
+.980392 .807843 0 RG
+3 w
+n 0 0 m 0 50 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 278.66 cm
+Q
+q
+1 0 0 1 50.64 275.66 cm
+Q
+q
+1 0 0 1 50.64 273.66 cm
+Q
+q
+1 0 0 1 286.2 271.66 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 240.66 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Try the Demo Backup) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 229.66 cm
+Q
+q
+1 0 0 1 50.64 197.46 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (On the setup screen, click ) Tj /F3 9.6 Tf (Open Demo Backup) Tj /F1 9.6 Tf ( to try BenchVault without entering LabArchives credentials. The demo) Tj T* (is synthetic, but it uses the same viewer, integrity-check, Certify Copy, and search surfaces used for real backups.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 189.06 cm
+Q
+q
+1 0 0 1 50.64 169.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (The demo notebook is built to show the parts that matter most during review:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 161.56 cm
+Q
+q
+1 0 0 1 50.64 130.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 130.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL (A preview gallery with CSV, FASTA, Sanger trace, SnapGene-style DNA, SDF chemistry, PDF, Excel, Jupyter, TIFF,) Tj T* (PNG, ZIP, and media attachments.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 112.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 112.06 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (A verified local-copy fingerprint so ) Tj /F3 9.3 Tf (Certify Copy) Tj /F1 9.3 Tf ( can prepare a witness email draft.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 81.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 81.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL -0.117726 Tw (An AI-assisted search example with links back to source pages, with local fallback search still available when no AI key) Tj T* 0 Tw (is configured.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 75.86 cm
+Q
+q
+1 0 0 1 50.64 73.86 cm
+Q
+q
+1 0 0 1 286.2 71.86 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+ 
+endstream
 endobj
 26 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2447
+/Length 7034
 >>
 stream
-Gau0D=`<=Y&:Vs/R&;,[**2g]LB?=MgJ.-Rg]@Wd'T>H#>jGRMMX19<cB+2?`H&Vn2[OM,,j5);k+casnCuO/P8rN2$9nL0#2=^Z)JkI[YkeC7?<t7Z@TF1&Tb#A-/2qa&\TSg7+oM3('anGo<Ij8;^k4>F=VsC6ILn7nkW`^!G>^j-E2E4g&<Y\6"eA\AC3KmU_Jp/Hj`(/j'ZoK]hI[,O[PHMoMV%,l=M9@;B69HMU#UJS0[KE_fYbI4jLOuWb_D5T>2>.C0P1u05OeP]SS[A^B],I0gU;]h<i0?-:Q%_+O[BKG0Dau03^2CK5&SG(mgpQ3OeOXMeamZPUZ5arN4n*V;*e*<<"qsqX8uY';"It*HimN>n;N@NIu>bi_ueP2=`!s[)r)ghqjkHt1[-m[IZi`KKh)It>egE9@k-47QV>OZ6u:bJB5@AU#4&Q1n420Kh%Kq(SPs=YS_E,3+Ej.$RD`p^p&fEj%P2]<Qugt.gE78+Ega%h,&7N/dP&mJ'1=IijFfCAhcY9*-7uq2WEI6@lTabj4HY.:R*,F/D^4o*3I'k)9,pi@]WGUI+X6))".lBtBGu%H#%#Zqi._(KjF;89QbV;W:D.a^DI9%/dtqBhT7d'.oQ)PVB-"D>QVHZds&)@RV@CDRbYh<UDBlBLe7G[k+o4*hPa0/u1n1eq;RdOin4/V4Mh)u)0:M6[r/5&]_"(N=(fLf_%=@GI4'j=_I)DFC2G0cAPY0_tjVAcN&J\s7Nrl\#^9@@(p#5/A^kn1ZS7o70NL8:i*chR^!lo\_l/^;-d1pu9/*iE#atW],$@<-Vd0/i"^8@8['GqLR4$?,n8d;aOHtfRfDMrPeJP)33Q=q3eaVVa^XYK(U@2<A/$UE+K.qmY:.M!ck3[kHU'87ja1J]eJ=Zg(i<*Pp<M<cka6r(BCm.,:=:6l69\p^o8Fdlr$NVmE-e,`'Fi$:(A7iW<B4qga.fq'BVR2@iJ]0b"qA8@'EfciBh?GN<M45`JJ%^K;m.59K>4@fnLLb@h;%iOAQWeaE0:#3oBdh6nk@3.r%dDQa<AgL4Xj\dtijj(,PaZp2%Uj,'@Tg,kq(nQM)1$fNa",f6Q(3uV8a-<KRLe._5ZE)?')uLM'ZMn[gDKJ+K9G\Q0IBP#Qd"n<)*(cJk))hdW;eIgV(eC>n/CE'1O=ok-]"r.*#bMf@*>$ZS+.Rs$kZD;sq&qBsO_-,E8l57VGhX?;eclo77TQCTNZgbmWnTkDFC8>)APSk/X\gfJFpG(Y[!d]on#fcG(D\P6(<)k^7i6Q=^'qXJ28.Umchl)Ls$Z,[*Q$d720ijUFq*b5"gGMK.n(.!(O)NE[o56unoc'gY&tXs:3^g(NKIiYF&3.@iq&l'7nmATVq59maqD&#LHLrDX#=3[Fp2f+fiL$X&A&nSnGX:_9a478.*E<o[SihPkR9(PDruqQVBV93=1TVl_$/0(:mmr*j7_VpY)IkD1A@FBQ2MJ["c@+adUM#LG(@8n=(iS6I9^WR<(ISC!`p:?f)3ANUIXLIhAt>:gmUI6k27@..(DWk[P@FXb#r!AQuL.fCI#k$0&IQ-?#o\V6HsfHo,YK\#](GcCWi_=(Br,K)$MC.LAj(c_K/iO+&UY@29p)U)@DVYat.B>HpB+DVDt7Y+7U7><JjLXD=A-_JHP/EGSF:`+f#a%PBO':`]B`+MBFFf$&!E"0!NY2_n[C!%k5s#-u-<L6\i'03&9>ZD$!-/*[rPiCX^RLKHQ-=7c^T3c%ZK4ecV2bh\B0fa%Od5[cfj'!C.R8?OR.eX<XIfZ!';8n+T5-[,fLS,7+TGL?0iU!Egi16\KnNdSE/,g@a%eSGZEf2sl$CISa?ZadfCG-hL/?drETZUhfh1+t<+g']]8Bgo<AY?[%7:jNQ=hpH/6dhiFYO0BN)7]:=ioV=Qo^&6msPlGM*C_2"i2Nl1l3"5D?\E1W'*62:>V\(Hs46V`T$,I^J@#&IQ*C%%KAP,qB?#)l/R+2>O:ZZQ-'m^F;,DKODbosYhSWnFbplH61,%ZtQ1p;/^8Q9q367IlM@HL?f!7@+kZ38?'bZb4[ThKZlmqU@%+0#3,/pTni8nG)u`OK7HUl'2uY>8iaUCipOU$M;GHBU5X\*M&lN/^<?nN_ejk=J?7IcO6\&d1rZ6Za4ZF_Z(A6%`mMuE?9d_$m;#FhjXqBnJ:/pd.!Jio,bMK%X17e[;dO*?QPj8V3[0)fu#1^$qZR\q\f>+GM@+9l%[8G-U#:6D5WWBSGeia>o*;X5F-XS8U(cZT]>mp-YX-@Bea"UNhZB?gGI,3D30aqC[hJ?175c&62]'*KAFZ=mo^lI[UU?dWfsilF$nB2=$g#C)Hh+SVDQPWGEV%?QHuXn1;Ne]/Q-Z"U"*m+@P%.%K19BerBb)DS;6h@3EO=71(DftK&42Y3G(_C4HK#]FMdRq&mYACSqlSJ~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 303.915 24.48 Tm (3) Tj T* ET
+Q
+q
+1 0 0 1 50.64 722.36 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Before You Start) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 711.36 cm
+Q
+q
+1 0 0 1 50.64 692.26 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (You need:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 683.86 cm
+Q
+q
+1 0 0 1 50.64 665.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 665.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Your LabArchives email address.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 646.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 646.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Your LabArchives API access ID.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 628.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 628.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Your LabArchives API access key.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 609.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 609.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (A local folder where routine backup copies should be saved.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 591.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 591.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (An AI API key if you want AI-assisted notebook search.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 586.16 cm
+Q
+q
+1 0 0 1 50.64 540.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 29.7 Tm /F1 9.6 Tf 13.1 TL (The API access ID and access key are not your LabArchives password. They are the LabArchives API credentials) Tj T* (assigned for backup access. If you do not know where to find them, ask your BenchVault, LabArchives, or IT support) Tj T* (contact before starting setup.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 532.46 cm
+Q
+q
+1 0 0 1 50.64 487.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 29.7 Tm /F1 9.6 Tf 13.1 TL (At NIH, full-size LabArchives notebook backup is available only to the notebook owner. If your account can view a) Tj T* (notebook but does not own it, BenchVault may list the notebook but LabArchives will not allow BenchVault to download) Tj T* (its full backup.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 478.76 cm
+Q
+q
+1 0 0 1 50.64 475.76 cm
+Q
+q
+1 0 0 1 44.64 437.76 cm
+q
+1 .972549 .847059 rg
+n 0 38 522.72 -38 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 9 7 cm
+q
+BT 1 0 0 1 0 15.1 Tm 12 TL /F2 8.9 Tf .435294 .337255 0 rg (Local handling note) Tj /F1 8.9 Tf .121569 .160784 .2 rg  T* (If a notebook is skipped because of ownership, ask the notebook owner to run the backup from their own LabArchives account.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .894118 .933333 RG
+.45 w
+n 0 38 m 522.72 38 l S
+n 0 0 m 522.72 0 l S
+n 0 0 m 0 38 l S
+n 522.72 0 m 522.72 38 l S
+.980392 .807843 0 RG
+3 w
+n 0 0 m 0 38 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 430.76 cm
+Q
+q
+1 0 0 1 50.64 427.76 cm
+Q
+q
+1 0 0 1 50.64 395.56 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (Choose a backup folder that is easy to protect and easy to find. A good pattern is to create a dedicated folder named) Tj T* /F3 9.6 Tf (BenchVault_Backups) Tj /F1 9.6 Tf ( in a secure local or approved institutional storage location.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 387.16 cm
+Q
+q
+1 0 0 1 50.64 385.16 cm
+Q
+q
+1 0 0 1 286.2 383.16 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 352.16 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (If macOS Blocks the App) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 341.16 cm
+Q
+q
+1 0 0 1 50.64 282.76 cm
+q
+BT 1 0 0 1 0 42.8 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (Current beta builds are not yet signed and notarized with an Apple Developer certificate. macOS may show a warning) Tj T* (that it cannot verify ) Tj /F3 9.6 Tf (BenchVault.app) Tj /F1 9.6 Tf ( or may offer to move it to the Trash. This is expected for an unsigned beta copy,) Tj T* (but you should only bypass the warning for a release you intentionally downloaded from the BenchVault GitHub release) Tj T* (page.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 274.36 cm
+Q
+q
+1 0 0 1 50.64 255.26 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (Recommended steps:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 246.86 cm
+Q
+q
+1 0 0 1 50.64 228.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (1) Tj T* ET
+Q
+q
+1 0 0 1 68.64 228.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Download BenchVault only from the project GitHub release page.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 197.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (2) Tj T* ET
+Q
+q
+1 0 0 1 68.64 197.36 cm
+q
+BT 1 0 0 1 8 15.7 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (If the release includes ) Tj /F3 9.3 Tf (SHA256SUMS-macOS.txt) Tj /F1 9.3 Tf (, compare the checksum of the downloaded zip before opening the) Tj T* (app.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 178.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (3) Tj T* ET
+Q
+q
+1 0 0 1 68.64 178.86 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Unzip the macOS package and move ) Tj /F3 9.3 Tf (BenchVault.app) Tj /F1 9.3 Tf ( to ) Tj /F3 9.3 Tf (Applications) Tj /F1 9.3 Tf ( or another folder you control.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 147.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (4) Tj T* ET
+Q
+q
+1 0 0 1 68.64 147.86 cm
+q
+BT 1 0 0 1 8 15.7 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (If macOS blocks launch, open ) Tj /F3 9.3 Tf (System Settings) Tj /F1 9.3 Tf ( > ) Tj /F3 9.3 Tf (Privacy & Security) Tj /F1 9.3 Tf (, find the BenchVault warning, and click) Tj T* /F3 9.3 Tf (Open Anyway) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 129.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (5) Tj T* ET
+Q
+q
+1 0 0 1 68.64 129.36 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (If ) Tj /F3 9.3 Tf (Open Anyway) Tj /F1 9.3 Tf ( is not visible, Control-click ) Tj /F3 9.3 Tf (BenchVault.app) Tj /F1 9.3 Tf (, choose ) Tj /F3 9.3 Tf (Open) Tj /F1 9.3 Tf (, then confirm that you want to open it.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 124.16 cm
+Q
+q
+1 0 0 1 50.64 105.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (If you did not download the app yourself, or the checksum does not match the release file, do not bypass the warning.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 96.66 cm
+Q
+q
+1 0 0 1 50.64 96.66 cm
+Q
+ 
+endstream
 endobj
 27 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2422
+/Length 8291
 >>
 stream
-Gau0EbBDVu&Dd46B'K";%,[klF.B+MS#2&0,b&Zo'!b>tJ3ncee?A<@Hq0D<L\C8CAI78pF)bjT%ci/"5E>Q/j8cB$iT2!`*#EMEi:rTK[r:6WgTrPGQ5t`u'S,;`[^U@pnsh-#,Ima?b_feP`khDOd"a#kX=/`AJhXLCY^)kWbu#.nh3hEtKig"?[).,hr7%])fGMXpS<Uqe/'=(#-W4O`5*RV/Q\lLB-b0*kDL^6`>$g7orXpd>$f%S>Y>OY5::lkqOVO8F7M^oJemPblA9C`p)tlNCX@RA=DW.a/.IF<Obi:ahWu&]Uo[OH\5(4"a0=#u?K;X$rd2CilBfCe1\9M?1IfH3c$V<W_aqZ.h"N"(caKFC4KM3X:Z[1C+J4D_7#G1<c9./rj_>hN$1Gc8[8U=%sIZb5]gc2ZG*/j):4gMu_5L-?Ac'd58bN!CAQCGp8n2+]mKAqZk[Ht-*B-Z_/I5G>cPs7W#D"+h/\Y5c3<)>OYMt8m/O:'j-&t&t`<0c3hMh_[qb@&91H7TDc,'rTXbh6V-\(ds,GO?G:2iNO30lS/b#spa=-e-KD!^*h-UW[Q:Z@g!VR;KH[*VB0r/`k?uRPj2H&D&!'OB:jaY?Ksn7ebeV]'%,4o5K/t_6!;"NRuB:^F7W%'^S%fO0ggj(P#p^$eUBCJ:8u@3FNee1bGYj$Qr#mYAj/\@H+D<HVaC"W$-_)E5=Vq>&4$r:qKT!(dfk-#U(Xq%>D42;FGH4T`p-:P_sJ7AC3e])$26GU<HM;;39L<3XM2>bb<^pe5QP$)LiO<-pd]g+I5mq5c_g3dS*!]O]=m""c,LO$s<`M=)d^/8s9V7=u-e7KIcuq"d+s>78r,2d?P:;[?X<7D0HKcK%!i1`ogfVR:24BK_&)\:(q1?mW([7b.G[l$PS!p85J1V`;U`oKdZESN6b5BQQk=!<)k*m:J-f+nJ@-'cI=;&-mgp.(5`/5ck!2bZ'.3s),J3]59^F;VKt7Z:)M2`96;)Cf(`KlY-C#(kc3js/tIQJhA\l6N&/#<hr-T0*%C$$)dE:bc1*aB@MX7W=\d$/n5R\8+)WeJGchn7:lMrM@-6D#IPH("-[VCaG<cAn(c!9I.CJ)k2kKb3o`FQ7?DeTYB%Mk*"/EJ7</"&ds#*-CJWEn:FD6G%>R]4NLIaJspm+H<AgF,-QLT\O1YP7qNhPF_qLR2=,B[kH5'E_s4>KqDe,YQ[IR8VNa$FKZN^1913M,tPKU5e.?C;-^JUej<7hP4m[/O;;[51!2e28C"nlMOe><u9S7L_/H1':-b5u`D8A\9I(pt12Nc_Y,5j)^-Q;<J0AnWUuQ2,u&"&'LT2%8;<uqmMc$p`Jd]HdiP:BP:8O#>St_1#Zeb-dfe5RDG-:qR&+CT.*ZKW3M;fN8L="7DXN"dl!$.)N@<qD0laK:.rpYpfq0EBVlH=Apg?YALA9KZ"n8dg0H@TjrEc&Fk@R]-?Z8.+FMs2Ka(6n/I&o8Rrd;]`F*>+mV/0f*duUM]/;VZ[1:An5:L''(FA68qamE.J'O1KQ?\tj\OZXe-u>$QLNU>W;=0Q/'KKtT-XP8Tl96Xom")/7j,)]KF,1C"#/q%DW$$K=U8^?H7bB>t&N%V&cKlk/mJ(+"MX>%[Ws4ee\hAOq8p3%H3m5u#[DqC(oZDu#PaoeHde8dkooqtai5Wr#A9$t"3-<`DW(7JPKJ!T8C3*>ZPqo#s$Ze\Q'h6JZHfW1Qh7JZ*"]!l7IE.A[VPts)S,N^U'N;&0_XU<]<*/Uu^+BOp;,u@F6\0Pr6_qg=N8sMTec+boKDN;NM*aR['92FrVJ$E:jA]u8Ksj-Rq,S2%(Jr>Q3Kk'\(N&"t,MVL\>rQ(&;_TqkG0R`Z&jmIC<U>:l&]Q11p$q7++mM$s)<44*cAT*EgS=t9.2I_.<B^mRY!Y3PIBFTTPZH(I&-g93Mr9B1?un.?>]eRq$/t`XYG)k+&BmrE$m.>#>V4Me.J,=2eqd/0;,?OpR5S-O/AnkmfqINmZE_#J7'IbPkP?C)\bsh*BJBh.m2kZhS]G^GrL&>Q6'`Pd,o_rMi@gQf7[=<-OhDXW1FnoU'!iJL2[%g7G+uKR1lP`@rMg3fBYH-'C`d?,egrOQ?nN7b4/6X9&?";u0@<7U_:YN:gotYahR5RA=R??nZ^O#\[M-5BqbY6(BIE3NnWS.UNZ1,Q-iUa1_6&6'SPSR7MVSO",rl,sHaRfP[[^?&s)Fd.dOZB*T.7&$<-`>jE)8NDl"=[D"NQ$CFkGt!C@ZR3:;:\+Hq13B42s!`';[CtjBC!6;<UbU-hQmuTQ@d7K<@*3%<T[Kk],7g1MsUX)5tDq"@ViM'M/p7UAm8QkR?5OEWN4=%5.WXB!Mf+/44.^$t-AYb%[=gbkF"AVU`7,L'r8k'%TN.Pc)5<KX:[Z[tO"+~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 303.915 24.48 Tm (4) Tj T* ET
+Q
+q
+1 0 0 1 50.64 739.36 cm
+Q
+q
+1 0 0 1 286.2 737.36 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 706.36 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (First Launch Setup) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 695.36 cm
+Q
+q
+1 0 0 1 50.64 676.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (1) Tj T* ET
+Q
+q
+1 0 0 1 68.64 676.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Open BenchVault.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 658.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (2) Tj T* ET
+Q
+q
+1 0 0 1 68.64 658.36 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (In ) Tj /F3 9.3 Tf (Authorize) Tj /F1 9.3 Tf (, enter your LabArchives email address, access ID, and access key.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 639.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (3) Tj T* ET
+Q
+q
+1 0 0 1 68.64 639.86 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (In ) Tj /F3 9.3 Tf (Store) Tj /F1 9.3 Tf (, choose the folder where routine backup copies should be stored.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 621.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (4) Tj T* ET
+Q
+q
+1 0 0 1 68.64 621.36 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (In ) Tj /F3 9.3 Tf (Search) Tj /F1 9.3 Tf (, leave local search enabled, or add an AI API key if you want AI-assisted notebook search.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 602.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (5) Tj T* ET
+Q
+q
+1 0 0 1 68.64 602.86 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Click ) Tj /F3 9.3 Tf (Connect and Check Notebook Access) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 584.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (6) Tj T* ET
+Q
+q
+1 0 0 1 68.64 584.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Complete the LabArchives sign-in or authorization step in the browser window that opens.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 565.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (7) Tj T* ET
+Q
+q
+1 0 0 1 68.64 565.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Return to BenchVault when the browser step finishes.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 560.66 cm
+Q
+q
+1 0 0 1 50.64 528.46 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (If the browser step does not return to BenchVault cleanly, the browser may show a LabArchives authorization code. In) Tj T* (BenchVault, go to ) Tj /F3 9.6 Tf (Review) Tj /F1 9.6 Tf (, click ) Tj /F3 9.6 Tf (Use Auth Code Instead) Tj /F1 9.6 Tf (, paste that code, then click ) Tj /F3 9.6 Tf (Connect with Auth Code) Tj /F1 9.6 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 520.06 cm
+Q
+q
+1 0 0 1 50.64 518.06 cm
+Q
+q
+1 0 0 1 286.2 516.06 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 485.06 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Run a Manual Backup) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 474.06 cm
+Q
+q
+1 0 0 1 50.64 455.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (1) Tj T* ET
+Q
+q
+1 0 0 1 68.64 455.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Review the backup status bar at the top of the window.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 437.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (2) Tj T* ET
+Q
+q
+1 0 0 1 68.64 437.06 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Open ) Tj /F3 9.3 Tf (View Details) Tj /F1 9.3 Tf ( if it says backup is blocked or a copy needs review.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 418.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (3) Tj T* ET
+Q
+q
+1 0 0 1 68.64 418.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Resolve blocking checks before backup.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 400.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (4) Tj T* ET
+Q
+q
+1 0 0 1 68.64 400.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Select the notebooks you want to back up.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 381.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (5) Tj T* ET
+Q
+q
+1 0 0 1 68.64 381.56 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Click ) Tj /F3 9.3 Tf (Back Up Selected) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 363.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (6) Tj T* ET
+Q
+q
+1 0 0 1 68.64 363.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Keep the app open while the backup is running.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 344.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (7) Tj T* ET
+Q
+q
+1 0 0 1 68.64 344.56 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Watch the status messages in ) Tj /F3 9.3 Tf (Recent Activity) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 326.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (8) Tj T* ET
+Q
+q
+1 0 0 1 68.64 326.06 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (When backup finishes, select a copy under ) Tj /F3 9.3 Tf (Saved Backup Copies) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 307.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (9) Tj T* ET
+Q
+q
+1 0 0 1 68.64 307.56 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Browse pages in ) Tj /F3 9.3 Tf (Notebook Pages) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 289.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (10) Tj T* ET
+Q
+q
+1 0 0 1 68.64 289.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Select a page to read its backed-up contents.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 283.86 cm
+Q
+q
+1 0 0 1 50.64 251.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (Before downloading notebooks, BenchVault checks that it has the information and local storage it needs. If something) Tj T* (important is missing, the app stops and shows what to fix before you try again.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 243.26 cm
+Q
+q
+1 0 0 1 50.64 211.06 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (After each run, open ) Tj /F3 9.6 Tf (Details) Tj /F1 9.6 Tf ( to see what happened to each notebook. A notebook can be backed up, skipped, or) Tj T* (marked for review. A skipped notebook may still have an older backup copy available in the viewer.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 202.66 cm
+Q
+q
+1 0 0 1 50.64 170.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (Some skipped notebooks can be retried, such as notebooks skipped because of a network, storage, extraction,) Tj T* (verification, or sign-in problem. Notebooks skipped because of ownership should be backed up by the notebook owner.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 162.06 cm
+Q
+q
+1 0 0 1 50.64 160.06 cm
+Q
+q
+1 0 0 1 286.2 158.06 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 127.06 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (How To Read Backup Results) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 116.06 cm
+Q
+q
+1 0 0 1 50.64 97.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 97.56 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F3 9.3 Tf .121569 .160784 .2 rg (Backed up) Tj /F1 9.3 Tf (: BenchVault saved the notebook backup and checked the expected original attachment files.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 66.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 66.56 cm
+q
+BT 1 0 0 1 8 15.7 Tm 12.5 TL /F3 9.3 Tf .121569 .160784 .2 rg (Needs owner action) Tj /F1 9.3 Tf (: your account can see the notebook, but LabArchives did not allow your account to download) Tj T* (the full backup. Ask the notebook owner to run BenchVault.) Tj T* ET
+Q
+Q
+ 
+endstream
 endobj
 28 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2612
+/Length 7368
 >>
 stream
-Gau0ED3*G]&cV3*1#L8>fS\N3hmZjQ'Y+E=PIN1O'Ni]pAMYin5)NOIqs-=29!Z*qc^X9<P0L^;RN\;KB''u6#;6#Kbl:fLnEV"L]_B55@9nC"3[(Rh_RoL-pR1'=Z(FGBGc;X`HuK-?M8KJ1r,(RAE1#/eL/&^T&pm@d6Np>W3'l>L?c(Eq-Id3Nr;)M<gQ`Fr?Laq"\&$o\0&f55b^\_s[egkV9+@LtOkhsb.K(&bItRF?oWAiQIMAs#$%p<+L%mZ"_n[4]H&t"JEAui-=ZL-?5-iF;Q0lKlDd^JgqfWM)<oeYpc^73eWD=#o1S-I_$pNVUT-/-jn-"gNQI)&VeK5mn*$$-]AbZ(GcM*DLT(?+n<]7bY*#(JVRr=sa)(V9*p-3&C?a>="%@i\"NV3oHZ/.\_\L*JgM?kBgB%JHoRci#1\3PC.j8\e8jGNmq5.CRhfK]dpj-'Ym-VGQ/Fb#,QaLC4*?52Ec^"C:K!^<Qk0`T"t3Z;A4c0j9\0;*M/C8q"ub'Q+P#+BnDht%fpWIVfka\Bl-I#Md<fF^"]$Lu4,LC7eLC^9Tif[`\m0;.J(+OrWXBW9W"+$h.L;(IrH+m\_j?(r4?Orm$>$_E.9ao2r1]a0i%]AWTXb_&UWO+\Q:E$Yk-o*Kq;).(B"$-]&QROcI&XPRt/[>BI.EhAVN.!ajg(]GQP_(=bS1P$FJi>@n)@HWN77o=1jei#k%U"_!m:2Eao>&u(Br%uE'a(a80dE2JSI[`?uXp1a+:4Q,MTr?4O'a.J;>uMIbpCS^(4j8^)VG[LkD"I74N!#P)<*h:_-FH"#g[i2&\e(lnpMF%c^P`&2pnYi/e6"DB+VD`GOW`4t]:7ls'+2`Ym].u6Z.WIAG\2Ts.1$ig$Kb"$S#0lB;p*dL0?,ijFrVHP$+oP!!_dC::gkNSjKRSa(N`MeAXd2h>!`Z4Ymqau4*KNOXQ$=!I^t/q)a!I&PbJl8lmpZ%PPo,^@Ao'Y"RIpj^.'q,qB(9&b8u#gq5r.4pDjsOFPO_3998t1pnmgm.ZK\&7O)tp>EucTe?S*N%f#9g_`l`Q;fK6mr#N+Xekjm6Z_L%Y-4kb.\qCpe^D)K$I5+^A2UnRR.5uM29WB'NB`Oj@6S42G8.ei(gW3E>IENaGRoaYE+$]0Smc@W^$A\IB=\JVn3i]/\]((8\M\T5lX=TEo9@K&>Nec*sjITRjCS'p.@G8.MES"a#3]HGtif,)-_&)8(MIB,9#]k:u`6_Vf:bZ+CpFNp4L@6TmMh3nAq:<W5U^QP,[t"jcj^&&7T9M&_/i`+i!B4Hk[S(>5d6P1qe'URcq,RfM]Q#DG)@='o:6p;_!S,a2r-O3-3+ACO49k?o8hJ=,<mSHX(ISjm_4s>/HQV!OC`N4HTUhd8=[qN]$t:M)kR/$-Gtq_+Nk%HLKk;o@%*qd8%DHPlBQir#J\c3Bf4!%cYYppbW_<:[%WYm5%9IdpA8AW;ZJh/<4qUHkk?80kd_cPZe`H>L-h;ZGXKDBU4\H?@hPuc#QYQU[@/nQ860k(T@)kp1gG5X?El^"%UE.3dEj45T9ZXXQAOEAaP/SM"ju@9Q(b0^T7u[mE[?jT4E'1tG#LKQgKgB'Zb[9ro$?<eVQu]#8/_h&c.'P_k,7Q;a>He9&HF:0bd>G(7SdX9qDD+k6R\<)PT_oa/V`iKj'JULR1f61;X6j]8[!C+&.*ET/b75,O<kRHWiD3.@0.k8Sc5q6fp.q;D9IJE&fm_JTd>G9qB(@cPgh9-\d-M>&5MpYt+-u[JDRB37XGrZ4le:bb>jV*3<fg!S7]_uK*UmlNoHA?XVCqSo!<M!e7)h`hlU[JW,Y1J-%lr7V3*B&eg\tX)eX2XCn>r8eC)M93HE&ukZ*ElgqsAs7jX'Yp-h7JRYo';<lBRND]^+QEH^aD7.C.uch@oQ[(<`eud6'W'SIPa_I*k9i7"05J(IG4Kp_3gZ_iJ^l-cLqgM_StId.:.o@R,G0'iAN0LeJ5X5)PJn!W0.+qs!neh:#<?qGRK[_e.7U4>ZPRP-k5R3beP7MR<=c4L&LR@Qt;lKRW_nlpnm"mj1?k]14)ZhU_2)c&jG^gT"`="jlqLp/++\7DX&-l[L&/QEK7o0$<n\iB%a0d05.B^qAlHemb.6=P.^g6_!B(gkcNsT:$1:.Ce<.fOb_P6SCid5\+/dFkq,"meCc$lI&Ple:bHHU4!`p!^<^C1d#PF&WJRQXX[:,S"Hq2gI[!m$dIJ9lDa5u?,*mSo2:'A-[3u<+gjhjLRZsm%1!gCCn8D!OK6J=Jn"/G$1&O\ranb6;W561`S`'$<OM-];$YA3N*%J)0>1i&#i-@HmM_R6:,R/AW&Vub$FL,(F9qu_ZpR=_mOcq??CSV@1;QQZ]`Krb-AW_47]SGrXZB=^f?V?K;DU=)M0BUY07@.&%/+$8dV6e.&hIf>-K$nVKrj]HQjX?#PiDm=Ek4Nd_UVtdai:>e$ft9EMVAqg*'\>,,o$ADK&(M:is50/^5hB;.'.+UhQ^[:L\bR0Q(oGo"FuF84B(GJN;C^.H\IIuCr=M90^N@#^;0K%`jJ_a3&[4,6pc_f;@RZi<7Rg5q.,BJF+3;'`BEK9+3a]p2X=t4~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 303.915 24.48 Tm (5) Tj T* ET
+Q
+q
+1 0 0 1 50.64 728.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 728.86 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F3 9.3 Tf .121569 .160784 .2 rg (Retry) Tj /F1 9.3 Tf (: the notebook was skipped for a problem that may be fixable, such as sign-in, network, storage, or extraction.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 697.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 697.86 cm
+q
+BT 1 0 0 1 8 15.7 Tm 12.5 TL /F3 9.3 Tf .121569 .160784 .2 rg (Local copy not verified) Tj /F1 9.3 Tf (: BenchVault found a later change in the local backup files. Review the details before) Tj T* (relying on that copy.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 692.66 cm
+Q
+q
+1 0 0 1 50.64 690.66 cm
+Q
+q
+1 0 0 1 286.2 688.66 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 657.66 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Confirm Full-Size Originals) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 646.66 cm
+Q
+q
+1 0 0 1 50.64 614.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (For each successful notebook backup, BenchVault checks the original attachment files that LabArchives included in the) Tj T* (backup. A successful backup means:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 606.06 cm
+Q
+q
+1 0 0 1 50.64 587.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 587.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (The LabArchives backup file was saved.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 569.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 569.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Each reported original attachment file was found in the backup.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 550.56 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 550.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Each original attachment file has the size LabArchives reported.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 532.06 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 532.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (BenchVault saved a backup check record so the viewer can warn about later file changes.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 526.86 cm
+Q
+q
+1 0 0 1 50.64 494.66 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (You normally do not need to open the technical check files. For support review, the main attachment check file is) Tj T* /F3 9.6 Tf (original_files_manifest.json) Tj /F1 9.6 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 486.26 cm
+Q
+q
+1 0 0 1 50.64 427.86 cm
+q
+BT 1 0 0 1 0 42.8 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (BenchVault also saves ) Tj /F3 9.6 Tf (integrity_manifest.json) Tj /F1 9.6 Tf ( for the whole backup run. When you open a backup later, the) Tj T* (viewer checks the protected files again. If a file was changed, removed, or added, BenchVault blocks normal viewing) Tj T* (and shows ) Tj /F3 9.6 Tf (Local copy not verified) Tj /F1 9.6 Tf ( until you review the details and deliberately choose ) Tj /F3 9.6 Tf (Open for Triage) Tj T* (Only) Tj /F1 9.6 Tf ( to review the unverified copy.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 419.46 cm
+Q
+q
+1 0 0 1 50.64 387.26 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (This helps catch accidental or suspicious changes to local backup files. It does not make the backup impossible to) Tj T* (change, and it is not a legal certification by itself.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 378.86 cm
+Q
+q
+1 0 0 1 50.64 359.76 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (BenchVault also checks that attachment paths stay inside the selected backup folder before previewing or copying files.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 351.36 cm
+Q
+q
+1 0 0 1 50.64 348.36 cm
+Q
+q
+1 0 0 1 44.64 298.36 cm
+q
+1 .972549 .847059 rg
+n 0 50 522.72 -50 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 9 7 cm
+q
+BT 1 0 0 1 0 27.1 Tm 12 TL /F2 8.9 Tf .435294 .337255 0 rg (Local handling note) Tj /F1 8.9 Tf .121569 .160784 .2 rg  T* (Protect the backup folder after it is written. BenchVault can warn when local backup files change, but it does not replace records) Tj T* (policy, chain-of-custody review, or institutional guidance.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .894118 .933333 RG
+.45 w
+n 0 50 m 522.72 50 l S
+n 0 0 m 522.72 0 l S
+n 0 0 m 0 50 l S
+n 522.72 0 m 522.72 50 l S
+.980392 .807843 0 RG
+3 w
+n 0 0 m 0 50 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 291.36 cm
+Q
+q
+1 0 0 1 50.64 288.36 cm
+Q
+q
+1 0 0 1 50.64 286.36 cm
+Q
+q
+1 0 0 1 286.2 284.36 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 253.36 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Export An Audit Summary) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 242.36 cm
+Q
+q
+1 0 0 1 50.64 210.16 cm
+q
+BT 1 0 0 1 0 16.6 Tm -0.01056 Tw 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (When a backup is selected, the backup status bar includes ) Tj /F3 9.6 Tf (Export Audit) Tj /F1 9.6 Tf (. Use it when you need a local review packet) Tj T* 0 Tw (for records staff, IT/security review, or your lab's archive process.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 201.76 cm
+Q
+q
+1 0 0 1 50.64 182.66 cm
+q
+BT 1 0 0 1 0 3.5 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (BenchVault writes four local report files under the selected backup run's ) Tj /F3 9.6 Tf (audit/) Tj /F1 9.6 Tf ( folder:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 174.26 cm
+Q
+q
+1 0 0 1 50.64 155.76 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 155.76 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F3 9.3 Tf .121569 .160784 .2 rg (backup_audit_summary.md) Tj /F1 9.3 Tf (: readable backup and file-check summary.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 137.26 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 137.26 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F3 9.3 Tf .121569 .160784 .2 rg (backup_audit_summary.json) Tj /F1 9.3 Tf (: structured backup details for support or review.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 118.76 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 118.76 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F3 9.3 Tf .121569 .160784 .2 rg (integrity_files.csv) Tj /F1 9.3 Tf (: protected file paths, sizes, digital fingerprints, and backup-time file dates.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 87.76 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 87.76 cm
+q
+BT 1 0 0 1 8 15.7 Tm 12.5 TL /F3 9.3 Tf .121569 .160784 .2 rg (external_hash_anchor.txt) Tj /F1 9.3 Tf (: a short fingerprint record that can be stored in a separate records system or other) Tj T* (write-once location.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 82.56 cm
+Q
+ 
+endstream
 endobj
 29 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2710
+/Length 6799
 >>
 stream
-Gau0D?$G!n&q0MXW42Hf_(lWi^qSJslqPKk,QjO\_nIs*"$Mt")RX+mr;*tS/VJ(NnQ@roa0MCC<RnQrIC2k!r:ot'B11?-]"I^X%qrBo5P.:2h:)8SfcOj5IiJWe+aO's5F;T7%K'';Np*sa1N,\IZ^enZMaA=N^,LotUL?"M#1<-c9%0OZb2o&A)pju&:;!OQMJrI5^o_Q,@T,bZf.rCg?U^MdoVGUYUT$XarLIQ8e*J1SXu@1$_f.qK3#Dj`&:[41E8\4JHl@8tX6tMDdDXd<Ft_uZA\:o:da27;O**b3=s^JTc\dLLEPMqO(M=24(8%g`cX>gfi=6q'OjQ1*ec.hQ4ur`Bjm;q7b(AVN-8Mch8.CD<Ti.s2ishhG(9,n?rsN*0)@HcJJN*+S*?1_cd^M;nIHsISkkPfMa40Y^Ii(J(+8$eH]\o2sr'jA;bh?_*!Hnr8T1qG_=-&NEQ)#cRf<V3[.!(Y,HhKNu-`SBd^!L=Z/",D`Au4+d?:c]7%Z%5_(Fk,kj-@]P1*Np$Ye_o:oV!I?.+]1?9'&sHgZ+jFZE2PB`M-6kVtl'HARrC)8+uubrJ1OX#TR"U&$,rp#geP,6*nQ]C]&WDo-R1"N>]M4G(XtKI4_2p"4jq$4(Li<nlpBf`+6g),qj;qIdW!mP9[EM$4g=7pm*Al2\q,W?.$&Io0sN8]&(g29W7Rd(fAdI$:Y_g]jYF/5uMNeclpFq9%!I"FfF$i4(\lZeL+M:JMQK;7b8?4*$!>Z8?u9'h@?u'gI(PbR`/=j\OW3dU^NS8m\hOF+V9JU)$W]*d#-DS=tr0E%Wr3VRfO$c^p5@g?CbP&'_IkSqJg@3$B^$K*+QefM>To'9dLDXa-/SRV9.ppl<KLT.t^O:aH`RQ3Uqj7rn\kua"%d]6*/O7MIeC8b<hLjb36-$ds!r)AZX&X6!9&`U.:Zc@oa"?MiGkRV5fuZ$_c:1pLr,]_[\Ja.\/JJRnI60dBHeRGc5KA^9Cr45`G'&9EbqM-ffV\JHSt$jA>WiC,-`EbZM/=/P$H;Vu/?0+tl(@T0_ZEDj(9I?mJpe1o9b&Xl1,p0BZM'_@(XCZ^;ejWY4hOF!!GS_W(#>U6lmjes3$t<%I"WT+bm/kNQRhVcH5=1AJ@&o7qPW^QmgI3PE:eg=ZHm-#0D/.-ik1S-1Yc2Pg=l/Y!6^kcFgg@@GE#,;]#e8d1F"U=/$A2lXW2"Zr[;1i*bEk>n/*N7d(#%1&CUJNCZIKf'U8XX"5jdgrSan-U?%$5;`>N*1f-E$Me=Vr.s'_hN5feclB1>h'/$I`p9NW&c+$"E.+ZVKK_O*O0js,P<Jo@,"NeqBN3D7X[kKs.#fgeA:`rD65(s@*cHhW&B@:gfWbq'@gD<iC68qHca7F-9=L,2/@h`70M^1Jfk0&66mkSP<"a8(Nl0Q)"hOb(=lqnVKfE8=C*5H+Yn7%0\6SR9/S-YY)8.5GX?]go2M<UfO-IPU@>r:3pYbJiGJOB39,S\ab@u/:$]hKJ!o>u/n-X,3tb`K&%g%U$^%D&Z2N!Ia$G2sXMTRkbu'N2:49bSq75:ccN!3k7Rt%#P`7j%07[gH\:P`+")CKDWjk.>=iT93WRkMhWD"iDa0nBcrq3Ea+$\N#HT^a\h"KqrErObRX6YPe-_2=Rrtc=Ii.X_/nm@%QZGbrD'JoQu_JgX[FXkalR&[7JW\1j\j22f27uc/bbquYYB_H;oURUN"*mOKM+Nh_-m1'\sIepHBh]D34FF,m9>ld*V?]4ief>ceHLMNtt^ILTfH37^HDJu)K]@lRC?nkdZ5EfQYr7=j5o=J3cBKiB)e4-4ZrNs@F,^1^+e7!uLpf$3e-i^T0rE'jTY/8r1Iem`^i+Mn+-i^SES*$FFKr$*$<4YQ.2W^&<4\$r1l)7fYDGLnfF=Ld\,ap6SlD:OoVr7nO5M+Adr)[OVQ-9qdIVkg(Q5OSsII$EU1Vgo+H_,#An=KW"EtS^O>sFSiXo-f1n:3u-\>/)+9gNpbeFk@<Y"b`Kic2*-iSIhOSE<-ln0UXTXH*]*^:[kk%_]uhNhOp!R?ar(V!W&)1Z^YNHJZ(fS(c..F-7l4nB<?tgSpk!A69*j.Q=JI%t;q#qNCo.R&tY61m7BE'OnS`WQUIpC8G`Z\(F\t=06?8\O?,$0\(n^7W-4>;fs_gq;nn24`(ec)UPs^?'f(Q9eX?2D=C.QO0XXE/F@^l_d&DrLlEPu<UP>4NRk[g1b1#UecKC]9:+osB-2#00/KIt>Q(R%S]u44O$#Fs-]:2`?(5QsD<]n,!RQ?>EH=j_T5Z2bPo<3XALTC5F1>MC!ol;*[YbQ`JNb_]\b"XKiGcZ.9NE>LQ,!V$>(Y'MD$]"FrN^qn\AGqA.W_'5IMb!7`/e]tP=KP54ejh$eMTg0R,)eNY>l:LQV2%2DcF9:(dq5sgH/%T/WU3OUJ6_*KJ9Xl-'/$_Han:Am-@sOidbcrJYdEf_Tme&!bHqj\%uW]]c/$Z]hQtY[mP+;k9RCE9G0lMEN';Z+okWi8+^s^QEQ3%I->6$\h7LWDD!u<LH2q:dHdCpc_Smrn;"2[`bjjcmBttllEDPh^OkT>AUfg%H%%j?+m7pW=hhH?>*H6+H_\#:*$`Wdj/j)n:.B;kih^I'juGc!GW'Y#GAD.??XN<A&!*[ejj'5V6Tt:TEEDTn?Bk",gS\ZT%l^=AYH(:Yc[8)mIf[HI*s2~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 303.915 24.48 Tm (6) Tj T* ET
+Q
+q
+1 0 0 1 50.64 715.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (Like the viewer warning, the audit export helps show whether local backup files changed after backup. It is not a legal) Tj T* (certification by itself.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 706.76 cm
+Q
+q
+1 0 0 1 50.64 704.76 cm
+Q
+q
+1 0 0 1 286.2 702.76 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 671.76 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Certify A Backup Copy By Email) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 660.76 cm
+Q
+q
+1 0 0 1 50.64 628.56 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (After a backup copy is verified, you can choose ) Tj /F3 9.6 Tf (Certify Copy) Tj /F1 9.6 Tf (. BenchVault opens a prepared email draft with the) Tj T* (backup copy's fingerprint.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 620.16 cm
+Q
+q
+1 0 0 1 50.64 574.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 29.7 Tm /F1 9.6 Tf 13.1 TL (Send the email to someone outside your own mailbox, such as a colleague, supervisor, SD, records staff, or a shared) Tj T* (institutional mailbox. The email can serve as a witness record that this backup-copy fingerprint existed when the) Tj T* (recipient's mail system received it.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 566.46 cm
+Q
+q
+1 0 0 1 50.64 534.26 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (The email does not include notebook contents, attachments, credentials, or local absolute paths. It includes only the) Tj T* (notebook name, backup ID, backup time, file counts, and digital fingerprints.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 525.86 cm
+Q
+q
+1 0 0 1 50.64 493.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (This certifies the local backup copy. It does not certify the live LabArchives notebook, and it does not say anything about) Tj T* (later edits made online after the backup was created.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 485.26 cm
+Q
+q
+1 0 0 1 50.64 483.26 cm
+Q
+q
+1 0 0 1 286.2 481.26 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 450.26 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Supported Attachments) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 439.26 cm
+Q
+q
+1 0 0 1 50.64 407.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (LabArchives can attach documents of any file type and format. BenchVault therefore preserves every original file it finds) Tj T* (in a full-size backup and can save it locally even when no inline preview is available.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 398.66 cm
+Q
+q
+1 0 0 1 50.64 379.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (The read-only viewer recognizes the major LabArchives attachment families:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 371.16 cm
+Q
+q
+1 0 0 1 50.64 352.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 352.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Common browser images such as PNG, JPG, JPEG, GIF, WebP, and BMP.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 321.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 321.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL (Text, tabular, structured, and sequence files such as TXT, CSV, TSV, Markdown, JSON, XML, FASTA, GenBank,) Tj T* (EMBL, BED, VCF, GFF, and GTF.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 303.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 303.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (PDFs and Microsoft Office documents.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 284.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 284.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Jupyter notebooks.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 266.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 266.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (SnapGene, Geneious, Sanger trace, and related molecular biology files.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 247.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 247.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Chemical structure files such as CDX, CDXML, MOL, SDF, and SKC.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 229.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 229.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Media files, archives, and other custom instrument exports.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 223.96 cm
+Q
+q
+1 0 0 1 50.64 152.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 55.9 Tm /F1 9.6 Tf 13.1 TL (BenchVault should preview every format LabArchives can preview, and it also adds safe local previews for additional) Tj T* -0.09216 Tw (research formats. Current previews include common images, CSV/TSV-style tables, FASTA/FASTQ/GenBank sequence) Tj T* 0 Tw (viewers, MOL/SDF molecule sketches, Jupyter notebook cell cards, XLSX worksheet tables, PDF/Office/TIFF/media) Tj T* (thumbnails on macOS when Quick Look can render them, Sanger trace chromatograms, format-specific) Tj T* (PDF/Office/TIFF/media fallback cards, molecular biology file metadata, media details, and archive/package file lists.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 144.06 cm
+Q
+q
+1 0 0 1 50.64 98.76 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 29.7 Tm /F1 9.6 Tf 13.1 TL (Some proprietary formats still need their original application for full visual inspection. HTML and SVG attachments use a) Tj T* (rendered platform preview when available. The viewer does not run embedded scripts, macros, notebooks, remote) Tj T* (resources, or instrument workflows.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 90.36 cm
+Q
+q
+1 0 0 1 50.64 58.16 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (Attachment cards show whether the original file was preserved in the backup, whether the format is usually viewable in) Tj T* (LabArchives, the reported byte size, and the relative path of the preserved original file. Use the ) Tj /F3 9.6 Tf (Copy Original) Tj /F1 9.6 Tf ( button) Tj T* ET
+Q
+Q
+ 
+endstream
 endobj
 30 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2167
+/Length 5246
 >>
 stream
-Gau0DbBDVu&DcY&B'K$A#f/I3l#E0'a)+S@`(o&U2\6:!X=8`E81W!;pB#_uEiCHMDPB*G!FhXEmL6tS_2$cpdk/tj>C(;.M7[l!'DInj\$,&:gXV&oF5kQ+!b+98]Yl,YnL4#SHM>mG7C69!jSLM#.1/(n6J><K7a)7\kE9_CMJ2EY<j,0$;4Fe/d#(ge(cVlC-=5ESfh5JES)6Y9[e.!YdX0f-VYu6es/+Ohbus0tDVun\HnTFP+5]r^H[J`2.:Rj.\"G9EfR^?[@XZq*S)Q_K>)W$eX6Hc;1-*s!`C!Gf)MRs@YC9m>j3Q`F7EkN#iTVFYFI''*]GlXREKRH]hI!([.;`TBX0rS9-;e@(LtuIOVGa7bA2Ei7,/qm5^iMW(n6fiqoL/QNB&M<8\hS7n@'8,)-QIG%qj+b4\1tc9A-%ep2D,M,(rAWF-4k6,".cEKg5Vn-1`<]Y;H5s8"k=<273tRKMc*GM@8B_&b"O_cW&dO08niPfK*=>^JkR(Es6F!uYij"LXH%NZm$XCbIXYV.A>k@;pu^OP!2m-C[cEh^3#3f52MSJ$a`C9YTn+8iYg:p0Su)LWEe>Aje_K<`lp_>4S6c7A1:qd<e$#d:CSgIlM'.M7\)8eJ?07jAacF-'^ZGWfN,Lgu&/*JYN.SSo:Q;1JgQc7plmn>_ek1-1UIdU4<id6+M?>;N4a%#r>J7OEc1Xr@B$&a;>q_/b+:*#>OcFO)cVMH$P-<JD*mlJq\b7h.rr-_"LUNk&#I\sqbbIbXR($eiE7pYm3.#4&d+cNYqiN\Ro?4-I@0Z.9ecAKWC"<F[2=ZL_Li;qCAor2rgi\Te;s$[GR+N/@L+]Y_K[tipAO`\;$WTpOF)`Vk#Yt:?5$BX(.R"]?>,q3BrZp\getIpB7`m];YGGf\_=kO'AO^.2*r=u5o^/?64-0K!@<ckL,9Q9DWi?5H17GTg;=;At2RFr;oE!@'kSSk,/8&E$Wj)ts(QE=YNP9.hN[*p\[!%qd',uqF7Y.LH9I6,sm8+-.>4"p6mdR[_#_A^e7Cq0h2LRcg:=Zd[+o,!2/_-=[BSf70d"?-A6m.tt?WH4J.G"*]!3om+'EH1:02E8m9m.9cFlD7@:>P=bmb+T%?<ae9Xuubi+"0V1<?K5_b2i@\4gQP0RZ]CICD/gTDMZ%nYd\c,b%;'6@kHnd;;E)l1>7U$c+^bN+!N^L0TEGfXOTb?9%f$#Sb>gte-l3Ui!Xnq,jt[6I`0b+"-A?3krQ;U:1V.iKlGK%RqoU%NsC5/Z.3Oj`DWQ[e>#N!;_"9Ja'^.HY,R?s;/&reQ4h?7]'i-5o8\\*5uI9:*HGOaX;Ut=fu17eU;nI(E\l9NT3@^0.u.k>(?m&9Y>dT!``a9bZ[WY:Ll^FCfUr.d1DP\DCFVbS)/RrW1iYbh#l8\E0I1'dkg.U/nhJr+4RPo!M?d"C`n6KSjj$_0o:2XC?l7OJB\"#'1/N6)Je+$L8I"tU\h%md,5BIn18/Ai`c<:+QL/Y,%c/bA,M(L94O[=4WrphS9uR=`0+BB>J(fDic/ZXZg!%J9Pqj^XDZjmKc(sMi*q7@kaOdWbUlkXUd[O<>4bN.b<YFF(NYKSeZ?)$\:4O,GD@N6]3jmB>P$7ME2h@X@%7(':>uaM!(D%oXf(^lOEWTIm/u<u`%:[Or+@m7q53FXukF"R5YTF:k6"!mmOLj@h!Z4t1NWmm9e,E8HMdrJ?-p/'H4?C!gEMU2F&lOKJN/HTo6Mb>)JKAbAC0L),cS.[3GK>IR&#dhMoh2*[al(Xkc(<[s/`(pO:IRr9TWjk?fj\NQ\e5E\E!M-=]$__A8/rb-7?C^u;`"]<n#\=KLQ8oIkYp9pUAisn;<;d[[+R*il86%)N]_SgmX&>=V.H"8mnO_?ERBc+)2F,sDtpU;'UZ5RhTF]rZbLa,lin;]L[r3qq&%Bf"0;aj]q4YN.QIIKVSMD'gC'E0#_ORSP3YTuL#1/\h>1V)W7VI4#OfAk'b]CE6LpDsT&`,fmAg::h9U]e7SWQ'Gk8g7_k$7F]tD__"#XA,&ucjppTL%T8cJ;pN[Z,%1>C&Noo0q\H(j[m-2k>O@n]+TCs9Fs2;+2kkIQ&I_3L[K3,UL=NUoW^:ZhA&+]RY"`Cs-p4]P6kLWLl)3TbD'3BE>KpLs41WD")$~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 303.915 24.48 Tm (7) Tj T* ET
+Q
+q
+1 0 0 1 50.64 728.26 cm
+q
+BT 1 0 0 1 0 3.5 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (on the card to copy the original file into a folder you choose.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 719.86 cm
+Q
+q
+1 0 0 1 50.64 719.86 cm
+Q
+q
+1 0 0 1 50.64 717.86 cm
+Q
+q
+1 0 0 1 286.2 715.86 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 684.86 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Search Backed-Up Notebooks) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 673.86 cm
+Q
+q
+1 0 0 1 162.3086 483.86 cm
+q
+1 1 1 rg
+n 0 190 287.3829 -190 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 5 5 cm
+q
+277.3029 0 0 180 0 0 cm
+/FormXob.9b462367c555f20e0e2f34c6b9fbb3f7 Do
+Q
+Q
+q
+1 J
+1 j
+.784314 .823529 .862745 RG
+.6 w
+n 0 190 m 287.3829 190 l S
+n 0 0 m 287.3829 0 l S
+n 0 0 m 0 190 l S
+n 287.3829 0 m 287.3829 190 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 470.86 cm
+q
+.372549 .435294 .478431 rg
+BT 1 0 0 1 0 2.2 Tm /F4 7.8 Tf 10 TL 171.4749 0 Td (Figure. Notebook search with AI-assisted option.) Tj T* -171.4749 0 Td ET
+Q
+Q
+q
+1 0 0 1 50.64 458.86 cm
+Q
+q
+1 0 0 1 50.64 413.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 29.7 Tm /F1 9.6 Tf 13.1 TL (Use the search field above the notebook viewer to search backed-up content. BenchVault always creates a local) Tj T* (readable copy first, then searches that copy. Use the search controls to narrow results to page text, attachments,) Tj T* (comments, exact phrases, or verified backups only.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 405.16 cm
+Q
+q
+1 0 0 1 50.64 372.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL -0.1284 Tw (Search works without AI-assisted search. In that mode, BenchVault searches the readable backup text on your computer) Tj T* 0 Tw (using word matching, phrase matching, and typo-tolerant matching.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 364.56 cm
+Q
+q
+1 0 0 1 50.64 306.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 42.8 Tm /F1 9.6 Tf 13.1 TL -0.045382 Tw (If you add an AI API key, BenchVault can use selected matching excerpts to return an answer with links back to the local) Tj T* 0 Tw -0.080337 Tw (backup pages. Enable this only for content that your local policy allows to be used with AI-assisted search. App launches) Tj T* 0 Tw (store the AI key in platform secret storage when available: macOS Keychain, Windows Credential Manager, or iPadOS) Tj T* (Keychain.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 297.76 cm
+Q
+q
+1 0 0 1 50.64 294.76 cm
+Q
+q
+1 0 0 1 44.64 244.76 cm
+q
+1 .972549 .847059 rg
+n 0 50 522.72 -50 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 9 7 cm
+q
+BT 1 0 0 1 0 27.1 Tm 12 TL /F2 8.9 Tf .435294 .337255 0 rg (Local handling note) Tj /F1 8.9 Tf .121569 .160784 .2 rg  T* (Do not share credentials, AI keys, notebook IDs, source PDFs, or raw backup archives in email, chat, public repositories, or) Tj T* (tickets unless your local policy explicitly allows it.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .894118 .933333 RG
+.45 w
+n 0 50 m 522.72 50 l S
+n 0 0 m 522.72 0 l S
+n 0 0 m 0 50 l S
+n 522.72 0 m 522.72 50 l S
+.980392 .807843 0 RG
+3 w
+n 0 0 m 0 50 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 237.76 cm
+Q
+q
+1 0 0 1 50.64 234.76 cm
+Q
+q
+1 0 0 1 50.64 202.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (BenchVault uses platform secret storage for newly saved LabArchives access credentials and AI API keys when) Tj T* (available. Setup details, notebook lists, schedules, and backup check records remain local files.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 194.16 cm
+Q
+q
+1 0 0 1 50.64 175.06 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (Useful searches include:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 166.66 cm
+Q
+q
+1 0 0 1 50.64 148.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 148.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F3 9.3 Tf 12.5 TL (Which pages mention zebrafish hypoxia imaging?) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 129.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 129.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F3 9.3 Tf 12.5 TL (Find attachment records for qPCR or RNA-seq runs.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 111.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 111.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F3 9.3 Tf 12.5 TL (What did the PI reviewer ask us to repeat?) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 92.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 92.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F3 9.3 Tf 12.5 TL (Show pages about freezer transfer or chain of custody.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 87.46 cm
+Q
+q
+1 0 0 1 50.64 87.46 cm
+Q
+ 
+endstream
 endobj
 31 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1986
+/Length 5658
 >>
 stream
-Gau0D9lo&I&A@C2lqu$[$pdehBMVB$GFWt+ENEl#kQN.R))4]2+DF:ComHfhRYpds=NtMi%gcV[qtBEp6B#/sR/NKi6uSspqN;H^BK@LV2uuaWl1aH+lc=)+d#073Yh8U^NuXc\@1^ha5=SC9X&2GSi.M,"+`jB>$CZX1j+j,eS8S(id#4%ZlVVKR-;N3=`EUo1E+9l?QrMH-N@<8f^NbsoFOS>'^8e`HJ"c*CR_COm*C'*A5se?):V7sgs!SA)eiR@U3>:^rLU/CK[[^XpfnE2ijFaCE`mafs8W-&M@d).,LS*3T%e1XG"qunj0Yk_iS03'0VgUDcm,$:O0XfC!OKWiBIgWHV</XG7[H)U%]Z`q<<O_d]Eg?4N)/T<W.6_;J^?[ieRgf!%IqO0cF5knIqM>MC/[i[33-79A7GX=K=lK7,j<PaY@b8-1C]I\nAHhma19O(9AsY/0m-V>k?"d,':>!Rm*J[;%$,<]dA<Rc9B!E31MOH/d>1&h*!h\pl0'HcTUoTA:/4I)an^Do>a^doc/4B(,.)D_$+DgYcekClNEIj)36seg!\TuVTk-%7W[I?_#k1\(+IEhKRnZc]>aMUJT`P.DhY3nf`09n0h<\l,_5obc8F,sst1ej]TSoGNU8N`Kg>X@gX+52'h^Du<_BR/J>:csJ?*_idql0AS_?b:rIK./kjh<]eV8A$"ikE-T8K75`S@#\[HaFJS2SdXIcYQdl@NA'CfdDBVNcj<%(hMJ>U7:0'XgPbce,)G%qV!,gkSZs3iVoqF74@[^RGg,k\?l3f$#<^4?P7[5fd$,=IKl*;6b+_7X6(n1BBZ:SJib]2(V><sZ(so@`CK6NKmH[rTI)`R8UcsCGn"=o&\DH1`HfJIW#.BA#&E$;_BKU-R8_2MZ97JaAr2D-%&*U7'ikQ]IZ6H[gLOo+QWU_G]OOFjKi#bFa2h!5#Dsrpj`)B@dELF"S`3#Y,r@GncNk%X\lD=GJ!!S,Y)OqbE<QN3TJ^gt:Uump3os)mA3'&A[PCoPl)F(e-<B6DWYgIUCT;t'f8#tGVP>b?q*fdE_IPSC7\38g:/Un<rbZ5fU4klb)^<`>1\J`4B1gTZ!-)!cQG?EUtF=NgRm@K%l[=U5KRlanrk\>"Af4e6RUR&5Bik:dn]r&n6Vc)'r?A$fa2iGt&nK@Bsk[QDmTiH`*ZSN`IKe^fX%&W0crj?Jt/TY7YTf<CJLQ60mBHGn_eom0>9=hD.Vi13,\@6ZS(\q^C<[D%p6Irf8WiV6!mmYX\pq:)+I"aUTRVcLJJsWmi<L8#QJPbquE[g3<MA:.=ima2A>_rk86mc[fglp#sV.D7*WhrC$mBm9!!"R*/Ub1./r.o:!cm@#;>$&*[E)Vn\]qLEdL%-C"9&7sZ08p-P:CHY?'sLrnZ>L)D=M/Xb<2eZK9'c:]=*csJfFJ8L+RMr*IbSOqlPM32:MYgQ(IA3/WaChScGa@:cgK-[G<:;:LAo)bBV16<g\+E+-8(cM5Hj._r?3>b2L_DRlQIV]jWP`W65Qr-9S"2,+2b3-pmEQ&p.n+cE*m9I=dAfo;s&W6>?O-*FMM2s2"R=WFDq1^5ss_-I8O@:[9,[&eqEW;]uL`&E?&t?d<qg[)K0o3!"\FW&q(Do9Mj`Y8/Pmg&/m&T"htl@(s-6d5`hDM:3B%-:3#+i0JbV&Ej:/N<9RN2;0YPTNhX_PT8RT*s($5LGHE'aAss(24NONg\Br5h'jR'feP`1iE%$c$'.XVhBL*U0*4f/68s`^5[1kLMlOI;NW]BMO;M,ZS%@_A]Ts$Vji+q0mC(H4_Wn^-"4?a#3./BhbpZ>8kpf;@4e)Ol7"j]l41)!WcWhp;J!%cFZj1EJj&/3+5):$T&EqE52Y1_9=Lp8tFFAnPO_8>Td`RQt=8oX304i14bfk/fm73uu)Mj0$9@.^b5fgI-O=AJT='[speT%s61Oo7`VWREA#D7+iD>[)*JKC:TbU]1>/H<?@~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 303.915 24.48 Tm (8) Tj T* ET
+Q
+q
+1 0 0 1 50.64 739.36 cm
+Q
+q
+1 0 0 1 286.2 737.36 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 706.36 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Set Auto Backup While App Is Open) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 695.36 cm
+Q
+q
+1 0 0 1 164.6379 505.36 cm
+q
+1 1 1 rg
+n 0 190 282.7242 -190 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 5 5 cm
+q
+272.6442 0 0 180 0 0 cm
+/FormXob.7a486e9aa2ad5cc979fda184428bfb0e Do
+Q
+Q
+q
+1 J
+1 j
+.784314 .823529 .862745 RG
+.6 w
+n 0 190 m 282.7242 190 l S
+n 0 0 m 282.7242 0 l S
+n 0 0 m 0 190 l S
+n 282.7242 0 m 282.7242 190 l S
+Q
+Q
+Q
+q
+1 0 0 1 50.64 492.36 cm
+q
+.372549 .435294 .478431 rg
+BT 1 0 0 1 0 2.2 Tm /F4 7.8 Tf 10 TL 202.6827 0 Td (Figure. Auto backup schedule.) Tj T* -202.6827 0 Td ET
+Q
+Q
+q
+1 0 0 1 50.64 480.36 cm
+Q
+q
+1 0 0 1 50.64 461.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (1) Tj T* ET
+Q
+q
+1 0 0 1 68.64 461.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Click the schedule button in the toolbar.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 443.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (2) Tj T* ET
+Q
+q
+1 0 0 1 68.64 443.36 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Turn ) Tj /F3 9.3 Tf (Run auto backup while app is open) Tj /F1 9.3 Tf ( on.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 424.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (3) Tj T* ET
+Q
+q
+1 0 0 1 68.64 424.86 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Choose ) Tj /F3 9.3 Tf (Daily) Tj /F1 9.3 Tf ( or ) Tj /F3 9.3 Tf (Weekly) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 406.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (4) Tj T* ET
+Q
+q
+1 0 0 1 68.64 406.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Pick the time of day.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 387.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (5) Tj T* ET
+Q
+q
+1 0 0 1 68.64 387.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Confirm the backup folder.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 369.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (6) Tj T* ET
+Q
+q
+1 0 0 1 68.64 369.36 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Click ) Tj /F3 9.3 Tf (Save) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 364.16 cm
+Q
+q
+1 0 0 1 50.64 331.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (Scheduled backups run while BenchVault is open. If the app is closed, a scheduled backup will not run until app-level) Tj T* (background scheduling is added for your platform.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 323.56 cm
+Q
+q
+1 0 0 1 50.64 321.56 cm
+Q
+q
+1 0 0 1 286.2 319.56 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 288.56 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Known Limitations) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 277.56 cm
+Q
+q
+1 0 0 1 50.64 245.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (BenchVault is meant for backup and offline viewing. It does not edit LabArchives, write records back into LabArchives,) Tj T* (back up external systems linked from notebook pages, or replace institutional records policy.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 236.96 cm
+Q
+q
+1 0 0 1 50.64 217.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (Current practical limits:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 209.46 cm
+Q
+q
+1 0 0 1 50.64 190.96 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 190.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Full-size backup is limited by LabArchives owner permissions.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 172.46 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 172.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Auto backups run only while the app is open.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 141.46 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 141.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL (Integrity checks can warn about changed local backup files, but they do not make files impossible to change and are) Tj T* (not legal certification.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 110.46 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 110.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL (The viewer uses visual or domain-specific previews where possible. Some proprietary files still need their original) Tj T* (application for full inspection.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 79.46 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 79.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL (Search does not read inside most Office, PDF, image, media, archive, or proprietary instrument files. AI-assisted) Tj T* (search uses only selected excerpts when an AI key is configured; otherwise BenchVault uses local search.) Tj T* ET
+Q
+Q
+ 
+endstream
 endobj
 32 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2070
+/Length 6133
 >>
 stream
-Gau0D9lo&I&A@C2m%mXgA&I<8R%,'jh.`A0:84VPc=e=5P#.8D"+XF;?f)#X;3XdE8l\Yrb9heZ^:1^m(Ns2<ruCo!aT:8Bi9&;ca+`1Z*2!![HOE'`7\<.\1(E%f!9-["?L.a`S1+"SGlQ6K7'I[Hi;4el+UT5&KoeY57`5]/^M!%Ed"GY`m("`Bc*8u0RoAjVdl=irN\>BL%c]LL8CeksQ"bJEnRSCOQ23S0r=-+%c!KBuDW&Q#HnTGK+$ZO"mlBcD%R_SHa7UDf`T66e[rh.m9\0-(.9Or-;jFSeGfmV\=n?m`e27Kj-Xu`NbE(Q>a,>cB+6]\R2=0s^ojnu\m'mn9g>?6T.j:$+AVK8';a?6T,i(B(/'(+F1X^:C*JX>%&%m`h@OLC7&3mG6?PuOR,b<;t:\)n0b"_7!j&>HjZc<#cU1h>k(`qGPe9,"D#SDV$:=+2-mLup*Dur^B1i,:2M.^+6%1dAcI/AT;4bm"BRR^KN$koD#6F0'9>d8'Nj:mfT@$$1299H4*T\"!mG8<MtdK47f07^p6igIO#+#0t\Y!b'mI,d_\ji>2`:1tJ7QuZP0Vu_/RTa1I-&aJ>]!BuX1q[^K-i;uU23L)\Q9H!!8N9[7$3IsD?Oc"##3.ISMCk^Z3?+/)had"$2B,MDBV5i?tX\+oK,u<H]AiuoYMrHR=/dX,>Sp-;eJd1u^F'_S3it9>iWhG.OC+he*Sfus%Kaq`XkLqtOQ,o4KY]@koNF-fl=FY8W]Y2:(.M?mAo.jf9k+^Znn!G8Dg2(Jo(nUpO#3atFkV'[AHJZ3]&7L<lp.du@K<"+M0-_)gE^)ElGdnYLZ*;u'n;Ogi.tG;sHBZo$k,K49<<X#d;Y2f4Ru!G,Jd$!kbcro]^(V,C<+RMSIKaY)"ht^Rb4)[%<MD"c:=81A_j!hAA9)R-FSos-[83N7>8)$G$iV$/7>a^h1/`/jPnsdSO"Hu8NF=1a8Cg*Up?Dd<+EdrFh2?pJh)>k-R9H='/+%m[g++5CYKkWVNor<%,8,4spD=X*/VMcTRo[W2p(-<ibuscE^lD9;que-4iESTq#a!Kjo7m=O.d!2_-m^]'q\C0s-dh,6pZrtRW=e\"m?/4*pUmp)[h?Zq6CQ=k`qmr%r5d?<'aj1rf(3EX'cU]pb'I+ra]H-Jg"^bEH&ank6jABO6_.X9an>(\[<8[B99ojO*\TmdO!=H`I(dA^%Gan>NfN?E*^%ZX_'BLqih'S83$s;G[5_CFG14M7CiH=N^p'ZEdDI)l=<47ZR6K0&G\#IRRP>D:+_8j#/Mrb+pe@F>=,KQQ#q\DZG_r9@<D/4d+TaP"[B8`2<+2*[+;K'10YIt'!1%YB'L8p8qFEUN8S>Y6WpeoJ3#U`$GC/2sb3o'1M>KN%h4)?b]h=Ug4VlcEI=VfTjD<$#$2AC#*JEljdlVop3L)W6*j%Z(\"f1^4L8S9McDotUXS@<P9_]m2L/a^9G.&&A#M,R-J15th7JF_L,o^N=N8u/f!JPa6NS.+-:^*Y:M#5!6qu5(]^r#`O4%BODL\UrCGj=LEN36RDG9%5[iD;cq.0ceKDeFJhHNi.\]f'7DfoP_<>0bYb#?-mlgfNlHL>)'@/j1*X_<ck")_Mb]errAXHDD?mPJ]<O+6'Yn5/#1GU*!S"3.:"1:<s2K0=A^/#B2=\l)TP[KRuh[6(S9-,M4>=0?j=\h^,1(<!pU?K4/#Y*fS7:o)>^iN2?rK2ZXbJuNptIqbqM/$,Ns"q)Y3M6-9%'b23-1G_Io1*@`p")KYhZ#$tC-o6FCe;eAn=n00A/\m#;93HPdN8i?_BWe[28Wa)8iA=<]J(a%pp+OICpLK7.llOjq8<0N[*ncF$Fkq:;A"J?,)r&sC`StVIVc271@Y)>fXu%6C>bGiuV8R(>52(m4KEMrQ2&[Uu8OfT)M^C`*r_kK@Y>F/9S*l=Un4[tC7Ce'J7LPjSm@r#IRDJn_Q?EPA3fKeqR-ho_@;=I'X.;Q$`BmsrHZgc"rR[APc*c.#V5\WFZD&WFd5O>"COBr2ok$*P2(c)421ONK,TX"bZ);ubk[,H0fgc~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 303.915 24.48 Tm (9) Tj T* ET
+Q
+q
+1 0 0 1 50.64 716.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 716.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL (Credentials and backups are local files protected by local machine controls; they are not stored in a built-in encrypted) Tj T* (vault.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 685.36 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 685.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL (macOS is the primary tested platform. Windows work still needs real workstation validation. iPad can be used for) Tj T* (read-only review of backups prepared by the desktop app, but full backup creation is blocked in this beta.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 680.16 cm
+Q
+q
+1 0 0 1 50.64 661.06 cm
+q
+BT 1 0 0 1 0 3.5 Tm 13.1 TL /F1 9.6 Tf .121569 .160784 .2 rg (The full limitations list is maintained in ) Tj /F3 9.6 Tf (docs/implementation_limitations.md) Tj /F1 9.6 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 652.66 cm
+Q
+q
+1 0 0 1 50.64 652.66 cm
+Q
+q
+1 0 0 1 50.64 650.66 cm
+Q
+q
+1 0 0 1 286.2 648.66 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 617.66 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (For Support: Backup Folder Structure) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 606.66 cm
+Q
+q
+1 0 0 1 50.64 587.56 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (BenchVault organizes routine copies inside the folder you choose:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 579.16 cm
+Q
+q
+1 0 0 1 50.64 383.16 cm
+%PreformattedPara
+0 0 0 rg
+BT 1 0 0 1 36 184.1 Tm /F3 7.9 Tf 9.6 TL (notebooks/) Tj T* (  notebook_name/) Tj T* (    year/) Tj T* (      month/) Tj T* (        day/) Tj T* (          run_timestamp/) Tj T* (            notebook.7z) Tj T* (            extracted/) Tj T* (            render_notebook.json) Tj T* (            readable/) Tj T* (              notebook.md) Tj T* (              search_chunks.jsonl) Tj T* (            original_files_manifest.json) Tj T* (            integrity_manifest.json) Tj T* (            backup_record.json) Tj T* (runs/) Tj T* (  year/) Tj T* (    month/) Tj T* (      day/) Tj T* (        run_timestamp.json) Tj T* ET
+Q
+q
+1 0 0 1 50.64 372.16 cm
+Q
+q
+1 0 0 1 50.64 339.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (This structure keeps each notebook separated and keeps every backup run date-stamped. Most users can skip this) Tj T* (section; you normally do not need to edit these files directly.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 331.56 cm
+Q
+q
+1 0 0 1 50.64 329.56 cm
+Q
+q
+1 0 0 1 286.2 327.56 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 296.56 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Read-Only Viewer) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 285.56 cm
+Q
+q
+1 0 0 1 50.64 253.36 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 16.6 Tm /F1 9.6 Tf 13.1 TL (The viewer is for checking and reading backed-up records. It does not edit LabArchives and it does not write changes) Tj T* (back to LabArchives.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 244.96 cm
+Q
+q
+1 0 0 1 50.64 225.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 0 3.5 Tm /F1 9.6 Tf 13.1 TL (Use the viewer to:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 217.46 cm
+Q
+q
+1 0 0 1 50.64 198.96 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 198.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Confirm a notebook was backed up.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 167.96 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 167.96 cm
+q
+BT 1 0 0 1 8 15.7 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Check each notebook's ) Tj /F3 9.3 Tf (Notebook Protection) Tj /F1 9.3 Tf ( card for latest run status, owner action, prior local copies, and) Tj T* (original-attachment verification.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 149.46 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 149.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Use the page breadcrumb and outline to orient yourself inside long notebooks.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 130.96 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 130.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Review page titles and entries.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 112.46 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 112.46 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Read text entries, rich text, and headings.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 93.96 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 93.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Check attachment names, types, sizes, and preservation status indicators.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 75.46 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 75.46 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Click the ) Tj /F3 9.3 Tf (Copy Original) Tj /F1 9.3 Tf ( button on an attachment card to copy the backed-up original file into a folder you choose.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 56.96 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 56.96 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Open the backup folder when you need to inspect the preservation archive.) Tj T* ET
+Q
+Q
+ 
+endstream
 endobj
 33 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2027
+/Length 6869
 >>
 stream
-Gau0DgN)%,&:N/3m%`93(kPhoDi&P7;`?Y9l#`dY)46(&`$D%,TG?SS])]%?W6hNFn^n`f_ub;Zm+GYWYjmL9^MsJIHi[#M&KhQ7Q9[RUK>eS<>YMk,/:/EtTaqp,gMZ)&jcV=e6MU>%@YM%WjPY;ai'A1k.h!O&56ri"B`:fdqPX_2R[A.:R-S6,/#Z7_Db5An`],U16Q&RiZTMQDU1L@_6cnBC6;a_2J]/F-r2TKpDWpk%"IA6I:?:AH3;6\+*_%9ZHun)Y@:<^6*HjkiT#l6%moTTL1qkP#YUXq8qWAafGg>*l#N@--lM1W+YD8/X>+X?^;uNcE)8=X^h:P6<_0AuSrI_?a`0)Dt=.H,kco_>#\+Shj84?3NX*=LQ(ueJ3i7c,<]=f^+qk!KC8`)FgFQSAjEc,oVEjg7BrtHFEh9c#5,Rfad%t]6,86t3d5<o`M@,p(ZEpf?dK8\W\?%%jVEm7;uIFK!*s/%8PK3GT.o#NXfC*#pU@7qa]8=&[g^&jE!D4ZX(B"&<?+UC@Jr\"h=q_/RBq[WaZpmB/n:jBHX\H.9EMQJ.*4%Pa5*4^2j.YXHEJN2G)[Y=+;iKFmG[tBYSMT(H!%5(;F15OO=?a4,G>9kV-]I4?*)$gO[cG"/>L32&B2PllPUWDRp4ONQ&in<&c3fI;G<tE,5ggPMkU1Ss:mHH.1H$K2VgI=^;ccUpAHEjk77I3_SH3?X_=g`ra3=UI9H(0V,%Rlds<:4An\1D,i,(B%DqVBn/(W%OH(`1erAm-<\\Cig[A<++LZrgg7@j)LNU0!,VZldWaO:WorO:A;edD22,%hPMO&*l*dZGk]['.^*K``sbQimT<Y\_3:"X3667P]ZC9:=.]^'la=-cX6pAVVNVQ>KMgV8JkVULW&E8oX,5:?o`c3P/`C"Cs7CaJ'<Bae!$;!"$?CXC>d-1.pGL7&m8'Z10l(sJ7k=!'XKd>7)'>n(<T?<'e@:kiJ7"CR59-Gg-=,7;ba):(!jK9&?f57VHWXq:2a$(#Z5/G/@&!LTd^@MV+m4@"`/n**CV9Ycc_0rri)j/B9J1+UZS@6'Qf(MVUe^\DmcN&SOTI3NHFF]^uQmL*]Yl2>5O@INF$P-'PYFC\$T65Zna-ankm.BpUn=\m@W\<$_d/4=G@j3$o:'^1bnYBfq397lTItY04pb;co>W+EU`Y_Mo$=p\l>>Fb<63%m@BRrXo5GU!'S![0-nFDd<msQr)WUkYi++=R.gJdLQHo&YtTX*:jtlVk"A`'lUrDl!E0.7Oqg[I)(IP=1kr+Ki@&fDIX,%&%bI`Wm6uK;p,Ma"$bY'I.J8%=3f[r\XG&o"?]B@"]>qU/4[$U:B17/,_-F$CiDq2j;-$pXKl#'QVG,DGSCo[r%5(&?UQ.Th#i2!;<YY4=.7I8rBZegPak3QMG`H]28,REQ<tF_SrfKHQmACr:j]D\L2VA>*r'uuL97nXtG/P*L=2p1\c(:>p1\NLn\?Q<AJA`4HI08+;lQ00/OuCa3[`^FCqA0O2.<p48qeY^8^g3nr8<5OFM7LiWi][RD483MW%'4`_AIj@V7.oX1?ngKgBb+/l)Qtr&D""SD06pQ.@#:=78>P)mP6SWF7qH,=I0U[[-O'Oq5Ra/ZFoNJDH>q4AG@ASbS8<ao'c[,&`3eHC$!7cH`=[HF2q7YThGqtR#WHfM*`90XdB>s$8L^GA:l^5Ua3,kEkOogb8$bB:9HgrOi!?\EZVeD[1k>#a=iJo8s!ZS"<Z(SCChR%L*E,>iIt(@t(7sP5phKu`ofRE%ZRX"$?T-9-TQ]*6oX]Gk`<L*#3JNO\%'3HO^pUe'o.fN\'1At9;sJmYB*]:lSs1%+`-]Os+8+K1UU,+cSc)KV[\f/YMT8iO*J^/m,OOiill9'uiZ?!-]gLeN20>u!;]Eb,b?N)e?KfDHmuW!k%!AU2!XkECB+90"rt-*]j>-%:>;^=75<!PE^cs=]3r>i(]G:(41;29FChQ\)^GI7nH/Cr2p.tA[V0UI/mnM#WKYc_6(EJGa~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .180392 .317647 RG
+.7 w
+n 44.64 761.76 m 567.36 761.76 l S
+.086275 .180392 .317647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 44.64 769.68 Tm (BenchVault Quickstart) Tj T* ET
+.372549 .435294 .478431 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 479.4 769.68 Tm (LabArchives backup guide) Tj T* ET
+.784314 .823529 .862745 RG
+.4 w
+n 44.64 37.44 m 567.36 37.44 l S
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 44.64 24.48 Tm (Keep credentials and raw backups local.) Tj T* ET
+Q
+q
+BT /F1 7.5 Tf 9 TL ET
+.372549 .435294 .478431 rg
+BT 1 0 0 1 301.83 24.48 Tm (10) Tj T* ET
+Q
+q
+1 0 0 1 50.64 728.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 728.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Watch the backup status bar before relying on a backup copy.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 697.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 697.86 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 15.7 Tm /F1 9.3 Tf 12.5 TL (Open the integrity details button to review whether any protected backup file changed, went missing, or unexpectedly) Tj T* (appeared.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 666.86 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 13 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 666.86 cm
+q
+BT 1 0 0 1 8 15.7 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Click ) Tj /F3 9.3 Tf (Export Audit) Tj /F1 9.3 Tf ( in the status bar to export a local Markdown summary, structured JSON, integrity-file CSV, and) Tj T* (external hash record for the selected backup.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 661.66 cm
+Q
+q
+1 0 0 1 50.64 659.66 cm
+Q
+q
+1 0 0 1 286.2 657.66 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 626.66 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Good Lab Practice) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 615.66 cm
+Q
+q
+1 0 0 1 50.64 597.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 597.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Run a manual backup after important notebook updates.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 578.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 578.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Keep routine backup scheduling enabled on the computer used for records work.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 560.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 560.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Periodically check that recent backups appear in the viewer.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 541.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 541.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Keep the backup folder in a protected location.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 523.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 523.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Do not email, upload, or commit credential files, notebook access files, notebook IDs, or raw backup archives.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 504.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 504.66 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Treat the ) Tj /F3 9.3 Tf (.7z) Tj /F1 9.3 Tf ( archive and ) Tj /F3 9.3 Tf (original_files_manifest.json) Tj /F1 9.3 Tf ( as preservation records.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 499.46 cm
+Q
+q
+1 0 0 1 50.64 497.46 cm
+Q
+q
+1 0 0 1 286.2 495.46 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 464.46 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Troubleshooting) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 453.46 cm
+Q
+q
+1 0 0 1 50.64 434.36 cm
+q
+BT 1 0 0 1 0 3.5 Tm 13.1 TL /F3 9.6 Tf .121569 .160784 .2 rg (Setup needed) Tj /F1 9.6 Tf (: Connect LabArchives credentials again from the setup screen.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 425.96 cm
+Q
+q
+1 0 0 1 50.64 393.76 cm
+q
+BT 1 0 0 1 0 16.6 Tm 13.1 TL /F3 9.6 Tf .121569 .160784 .2 rg (Skipped notebook) Tj /F1 9.6 Tf (: Your account can see the notebook, but LabArchives did not allow your account to download the) Tj T* (full backup. At NIH, the notebook owner should run the backup.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 385.36 cm
+Q
+q
+1 0 0 1 50.64 340.06 cm
+q
+BT 1 0 0 1 0 29.7 Tm 13.1 TL /F3 9.6 Tf .121569 .160784 .2 rg (Original attachment verification failed) Tj /F1 9.6 Tf (: BenchVault did not find every full-size original attachment or the) Tj T* (file sizes did not match. Run backup again. If it still fails, save the run details or screenshot the error, then contact your) Tj T* (BenchVault, LabArchives, or IT support contact.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 331.66 cm
+Q
+q
+1 0 0 1 50.64 312.56 cm
+q
+BT 1 0 0 1 0 3.5 Tm 13.1 TL /F3 9.6 Tf .121569 .160784 .2 rg (No saved notebook backups yet) Tj /F1 9.6 Tf (: Click ) Tj /F3 9.6 Tf (Back Up Selected) Tj /F1 9.6 Tf (, or check that the backup folder is available.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 304.16 cm
+Q
+q
+1 0 0 1 50.64 302.16 cm
+Q
+q
+1 0 0 1 286.2 300.16 cm
+q
+1 w
+1 J
+.980392 .807843 0 RG
+n 0 0 m 39.6 0 l S
+Q
+Q
+q
+1 0 0 1 50.64 269.16 cm
+q
+0 .368627 .635294 rg
+BT 1 0 0 1 0 3.5 Tm /F2 15.5 Tf 19 TL (Quick Checklist) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 258.16 cm
+Q
+q
+1 0 0 1 50.64 239.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 239.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Connect credentials.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 221.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 221.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Choose backup folder.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 202.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 202.66 cm
+q
+BT 1 0 0 1 8 3.2 Tm 12.5 TL /F1 9.3 Tf .121569 .160784 .2 rg (Select notebooks and click ) Tj /F3 9.3 Tf (Back Up Selected) Tj /F1 9.3 Tf (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 184.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 184.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Confirm the backup appears in the viewer.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 165.66 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 165.66 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Check that original attachment verification passed.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 50.64 147.16 cm
+BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 0 .5 Tm (\177) Tj T* ET
+Q
+q
+1 0 0 1 66.64 147.16 cm
+q
+.121569 .160784 .2 rg
+BT 1 0 0 1 8 3.2 Tm /F1 9.3 Tf 12.5 TL (Enable routine backups.) Tj T* ET
+Q
+Q
+ 
+endstream
 endobj
 xref
 0 34
@@ -284,19 +3148,19 @@ xref
 0001838625 00000 n 
 0001839037 00000 n 
 0001839159 00000 n 
-0001840685 00000 n 
-0001843512 00000 n 
-0001846051 00000 n 
-0001848565 00000 n 
-0001851269 00000 n 
-0001854071 00000 n 
-0001856330 00000 n 
-0001858408 00000 n 
-0001860570 00000 n 
+0001842388 00000 n 
+0001850408 00000 n 
+0001857494 00000 n 
+0001865837 00000 n 
+0001873257 00000 n 
+0001880108 00000 n 
+0001885406 00000 n 
+0001891116 00000 n 
+0001897301 00000 n 
 trailer
 <<
 /ID 
-[<bcca1fcf0d77472d9b61c321610cafab><bcca1fcf0d77472d9b61c321610cafab>]
+[<13575ba2433337de8ae80cec9997552d><13575ba2433337de8ae80cec9997552d>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 22 0 R
@@ -304,5 +3168,5 @@ trailer
 /Size 34
 >>
 startxref
-1862689
+1904222
 %%EOF

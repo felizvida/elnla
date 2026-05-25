@@ -30,12 +30,24 @@ class LabArchivesClient {
     required this.accessKey,
     this.uid,
     HttpClient? httpClient,
-  }) : _httpClient = httpClient ?? HttpClient();
+    Duration connectionTimeout = const Duration(seconds: 20),
+    Duration responseTimeout = const Duration(seconds: 30),
+    Duration backupPreparationTimeout = const Duration(minutes: 10),
+    Duration downloadIdleTimeout = const Duration(seconds: 90),
+  }) : _httpClient = httpClient ?? HttpClient(),
+       _responseTimeout = responseTimeout,
+       _backupPreparationTimeout = backupPreparationTimeout,
+       _downloadIdleTimeout = downloadIdleTimeout {
+    _httpClient.connectionTimeout = connectionTimeout;
+  }
 
   final String accessId;
   final String accessKey;
   final String? uid;
   final HttpClient _httpClient;
+  final Duration _responseTimeout;
+  final Duration _backupPreparationTimeout;
+  final Duration _downloadIdleTimeout;
 
   static const _mutableMethodPrefixes = [
     'add_',
@@ -128,14 +140,16 @@ class LabArchivesClient {
       operation: LabArchivesReadOnlyOperation.notebookBackup,
       params: {'uid': userId, 'nbid': notebook.nbid, 'json': 'true'},
     );
-    final request = await _httpClient.getUrl(uri);
+    final request = await _httpClient.getUrl(uri).timeout(_responseTimeout);
     request.headers.set(
       HttpHeaders.userAgentHeader,
       'benchvault-readonly-backup/0.1',
     );
-    final response = await request.close();
+    final response = await request.close().timeout(_backupPreparationTimeout);
     if (response.statusCode != HttpStatus.ok) {
-      final body = await utf8.decodeStream(response);
+      final body = await utf8.decodeStream(
+        response.timeout(_downloadIdleTimeout),
+      );
       throw LabArchivesException(
         'Backup failed for ${notebook.name}: HTTP ${response.statusCode} ${_safeError(body)}',
       );
@@ -150,7 +164,7 @@ class LabArchivesClient {
       sink = partial.openWrite();
       var received = 0;
       final total = response.contentLength >= 0 ? response.contentLength : null;
-      await for (final chunk in response) {
+      await for (final chunk in response.timeout(_downloadIdleTimeout)) {
         received += chunk.length;
         sink.add(chunk);
         onProgress?.call(received, total);
@@ -183,13 +197,15 @@ class LabArchivesClient {
       operation: LabArchivesReadOnlyOperation.userAccessInfo,
       params: {'login_or_email': email, 'password': authCode},
     );
-    final request = await _httpClient.getUrl(uri);
+    final request = await _httpClient.getUrl(uri).timeout(_responseTimeout);
     request.headers.set(
       HttpHeaders.userAgentHeader,
       'benchvault-readonly-setup/0.1',
     );
-    final response = await request.close();
-    final body = await utf8.decodeStream(response);
+    final response = await request.close().timeout(_responseTimeout);
+    final body = await utf8.decodeStream(
+      response.timeout(_downloadIdleTimeout),
+    );
     if (response.statusCode != HttpStatus.ok) {
       throw LabArchivesException(
         'Authorization failed: HTTP ${response.statusCode} ${_safeError(body)}',

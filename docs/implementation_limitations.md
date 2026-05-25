@@ -1,6 +1,6 @@
 # BenchVault Implementation Limitations
 
-Last reviewed: May 20, 2026.
+Last reviewed: May 25, 2026.
 
 This document lists what BenchVault does today and where it still has limits.
 It is meant to help notebook owners, records staff, IT/security reviewers, and
@@ -78,6 +78,9 @@ maintainers decide how to use the app responsibly.
 - Backups are full-run copies, not incremental or resumable downloads. Large
   notebooks may take time and storage, and an interrupted backup must be run
   again.
+- Backup downloads use a longer server-preparation window than setup/login
+  requests, but extremely large notebooks can still fail if the network stalls
+  or LabArchives does not complete the archive response.
 - The latest run can retry eligible skipped notebooks. Owner-permission failures
   are not treated as retryable because only notebook owners can download
   full-size backups.
@@ -89,10 +92,15 @@ maintainers decide how to use the app responsibly.
 - The implementation relies on local command-line extractors and tries `bsdtar`,
   `tar`, then `7z`. If none of those can read the LabArchives `.7z` archive on
   the current platform, backup parsing will fail after download.
+- iPadOS backup creation is blocked in this beta because iPad apps cannot rely
+  on desktop command-line archive tools. iPad work should use read-only backups
+  already prepared and verified by the macOS or Windows app until a pure app
+  extraction path is implemented.
 - JSON backup tables are the primary parser path. If JSON tables are absent but
   `notebook/db.sqlite3` is present, BenchVault can parse a SQLite layout through
-  the local `sqlite3` command. If `sqlite3` is unavailable or the schema differs
-  materially, SQLite parsing will fail with a compatibility message.
+  the local `sqlite3` command on desktop platforms. If `sqlite3` is unavailable,
+  if the schema differs materially, or if the archive is opened on iPadOS,
+  SQLite parsing will fail with a compatibility message.
 - Extraction errors are reported as backup failures. BenchVault does not repair
   corrupt archives.
 - The original `.7z` archive is retained for successful backups, so unsupported
@@ -211,18 +219,20 @@ maintainers decide how to use the app responsibly.
 
 ## Credentials And Local Security
 
-- On macOS app launches, BenchVault prefers macOS Keychain for LabArchives
-  access ID/access key and the AI API key. It keeps non-secret setup
-  metadata, UID files, notebook access files, schedules, and integrity records in
-  ignored local files. They are not pushed to GitHub by design.
-- Existing local secret files are migrated to Keychain when read by the macOS
-  app. Non-macOS platforms and test/tooling paths still use the ignored local
-  file fallback until their native secure stores are implemented.
+- App launches use platform secret storage where this build provides a native
+  channel: macOS Keychain, iPadOS Keychain, and Windows Credential Manager.
+  BenchVault keeps non-secret setup metadata, UID files, notebook access files,
+  schedules, and integrity records in ignored local files. They are not pushed
+  to GitHub by design.
+- Existing local or legacy secret records are migrated to the current platform
+  secret label on a best-effort basis when read. If migration is not possible,
+  BenchVault still uses the existing readable secret instead of blocking setup
+  or backup.
 - On macOS and Linux-like systems, BenchVault attempts owner-only file
   permissions for local credential files. On Windows this permission-hardening
   path is not currently implemented.
-- Credentials are not yet stored in Windows Credential Manager, iPad Keychain,
-  hardware-backed secure storage, or an encrypted vault.
+- Hardware-backed secure storage details depend on the operating system and
+  device policy. BenchVault does not provide its own encrypted vault.
 - Backup archives and readable copies are not encrypted by BenchVault. The
   selected backup folder must be protected by the operating system, disk
   encryption, institutional storage controls, or other local security measures.
@@ -247,14 +257,15 @@ maintainers decide how to use the app responsibly.
 - macOS is the only platform currently built and exercised as the primary
   target.
 - Windows support now has GitHub Actions build validation and prerelease zip
-  packaging on `windows-latest`, but credential permission hardening, extractor
-  availability, file-picker behavior, installer packaging, signing, and real
-  workstation testing still need validation on Windows.
+  packaging on `windows-latest`; Credential Manager and disk-space preflight are
+  wired, but extractor availability, file-picker behavior, installer packaging,
+  signing, and real workstation testing still need validation on Windows.
 - iPad support now has GitHub Actions unsigned build validation and an unsigned
-  validation zip, but background scheduling, local archive extraction, Files app
-  access, document picking, credential storage, Apple signing,
-  provisioning, and real-device testing must be completed before it can be
-  considered supported.
+  validation zip. Credential storage is wired to iPadOS Keychain, but full
+  backup creation is intentionally blocked until LabArchives `.7z` extraction
+  and SQLite parsing no longer depend on desktop commands. Files app access,
+  document picking, background scheduling, Apple signing, provisioning, and
+  real-device testing must be completed before it can be considered supported.
 - The app is not currently distributed as a signed, notarized, managed, or
   institutionally packaged installer. macOS may block the unsigned beta copy
   until the user explicitly allows it in `System Settings` > `Privacy &
