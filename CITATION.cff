@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If BenchVault helps your lab, cite the software release you used."
 title: "BenchVault"
-version: "1.0.17"
-date-released: "2026-05-21"
+version: "1.0.18"
+date-released: "2026-05-25"
 type: software
-doi: "10.5281/zenodo.20329339"
+doi: "10.5281/zenodo.20329338"
 abstract: >-
   BenchVault is a public-beta desktop app for full-size LabArchives backup,
   offline read-only notebook review, attachment previews, local integrity
