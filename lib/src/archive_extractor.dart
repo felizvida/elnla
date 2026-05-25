@@ -4,11 +4,17 @@ class ArchiveExtractionGuard {
   const ArchiveExtractionGuard();
 
   static const supportedCommands = ['bsdtar', 'tar', '7z'];
+  static bool get supportsExternalExtractors => !Platform.isIOS;
 
   Future<void> extract({
     required File archive,
     required Directory destination,
   }) async {
+    if (!supportsExternalExtractors) {
+      throw const ArchiveExtractionException(
+        'Archive extraction is not available on iPadOS in this beta. Create and verify full backups with the macOS or Windows app, then open the generated read-only backup on iPad.',
+      );
+    }
     final parent = destination.parent;
     await parent.create(recursive: true);
     final temp = await parent.createTemp(

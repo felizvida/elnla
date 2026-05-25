@@ -574,6 +574,11 @@ class BackupParser {
   }
 
   Future<List<Map<String, Object?>>> _sqliteRows(File db, String sql) async {
+    if (Platform.isIOS) {
+      throw StateError(
+        'SQLite backup parsing is not available on iPadOS in this beta. Open backups that already include BenchVault read-only sidecars, or parse this archive first with the macOS or Windows app.',
+      );
+    }
     final ProcessResult result;
     try {
       result = await Process.run('sqlite3', ['-json', db.path, sql]);

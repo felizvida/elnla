@@ -63,6 +63,8 @@ until this checklist is completed on real NIH Windows workstations:
 - Confirm archive extraction finds `7z`, `tar`, or another supported extractor.
 - Confirm LabArchives and AI keys save, load, update, and delete through
   Windows Credential Manager.
+- Confirm backup-folder and disk-space preflight work on a normal user account,
+  on external drives, and on common institutional storage locations.
 - Confirm scheduled backup behavior while the app is open.
 - Confirm Copy Original and audit export work with Windows paths.
 - Add installer packaging, Authenticode signing, and endpoint/security review
@@ -85,7 +87,10 @@ performed on a real iPad or simulator with Files access:
   `SHA256SUMS-iPadOS-validation.txt`.
 - Confirm local file access through the Files app works for user-selected backup
   folders.
-- Confirm archive extraction is feasible within iPad storage and sandbox limits.
+- Confirm read-only viewing works for backups already prepared by the desktop
+  app.
+- Do not enable full backup creation on iPad until LabArchives `.7z` extraction
+  and SQLite parsing work without desktop command-line tools.
 - Confirm LabArchives and AI keys save, load, update, and delete through iPadOS
   Keychain.
 - Confirm background scheduling limits are accurately reflected in the UI and

@@ -81,8 +81,37 @@ void main() {
 
     expect(text, contains('connectionTimeout'));
     expect(text, contains('responseTimeout'));
+    expect(text, contains('backupPreparationTimeout'));
     expect(text, contains('downloadIdleTimeout'));
+    expect(text, contains('Duration(minutes: 10)'));
+    expect(text, contains('timeout(_backupPreparationTimeout)'));
     expect(text, contains('response.timeout(_downloadIdleTimeout)'));
+  });
+
+  test('desktop backup preflight is platform-specific and iPad-safe', () {
+    final serviceText = File('lib/src/backup_service.dart').readAsStringSync();
+    final extractorText = File(
+      'lib/src/archive_extractor.dart',
+    ).readAsStringSync();
+    final parserText = File('lib/src/backup_parser.dart').readAsStringSync();
+
+    expect(serviceText, contains('powershell.exe'));
+    expect(serviceText, contains('Get-PSDrive'));
+    expect(
+      serviceText,
+      isNot(contains('Disk-space preflight is not implemented on Windows')),
+    );
+    expect(serviceText, isNot(contains('this Mac account can write')));
+    expect(serviceText, contains('Platform.isIOS'));
+    expect(extractorText, contains('supportsExternalExtractors'));
+    expect(
+      extractorText,
+      contains('Archive extraction is not available on iPadOS'),
+    );
+    expect(
+      parserText,
+      contains('SQLite backup parsing is not available on iPadOS'),
+    );
   });
 
   test(

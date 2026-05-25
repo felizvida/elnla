@@ -18,8 +18,13 @@ system.
   reproduction of the LabArchives web UI.
 - Attachment contents are preserved, but not every binary format is text-indexed.
 - Auto backup runs only while the app is open.
-- macOS is the primary target; Windows and iPad are validation targets until real
-  platform testing and signing are complete.
+- macOS is the primary target.
+- Windows has CI build validation plus Credential Manager and disk-space
+  preflight wiring, but still needs real workstation testing and signing.
+- iPadOS has unsigned build validation and Keychain wiring, but full backup
+  creation is blocked in this beta because LabArchives `.7z` extraction still
+  depends on desktop command-line tools. Use iPad for read-only review of
+  backups prepared by the desktop app.
 
 ## Evidence Boundaries
 
