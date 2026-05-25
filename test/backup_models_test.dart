@@ -73,4 +73,58 @@ void main() {
     expect(records, hasLength(1));
     expect(records.single.id, 'run_001_demo_lab');
   });
+
+  test('render notebooks reject missing or invalid createdAt', () {
+    final valid = <String, Object?>{
+      'name': 'Demo Lab Notebook',
+      'createdAt': '2026-05-14T12:00:00.000Z',
+      'archivePath': 'notebooks/demo_lab/2026/05/14/run_001/notebook.7z',
+      'nodes': const <Object?>[],
+    };
+
+    final missingCreatedAt = Map<String, Object?>.of(valid)
+      ..remove('createdAt');
+    final invalidCreatedAt = Map<String, Object?>.of(valid)
+      ..['createdAt'] = 'not-a-date';
+
+    expect(
+      () => RenderNotebook.fromJson(missingCreatedAt),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => RenderNotebook.fromJson(invalidCreatedAt),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('render nodes and parts reject missing structural IDs', () {
+    final validNode = <String, Object?>{
+      'id': 42,
+      'parentId': 0,
+      'title': 'Zebrafish hypoxia assay',
+      'isPage': true,
+      'position': 1,
+      'parts': const <Object?>[],
+    };
+    final validPart = <String, Object?>{
+      'id': 7,
+      'kindCode': 2,
+      'kindLabel': 'Attachment',
+      'renderText': 'Raw imaging export',
+      'position': 1,
+      'comments': const <Object?>[],
+    };
+
+    final missingNodeId = Map<String, Object?>.of(validNode)..remove('id');
+    final missingPartId = Map<String, Object?>.of(validPart)..remove('id');
+
+    expect(
+      () => RenderNode.fromJson(missingNodeId),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => RenderPart.fromJson(missingPartId),
+      throwsA(isA<FormatException>()),
+    );
+  });
 }
