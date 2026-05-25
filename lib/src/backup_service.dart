@@ -2281,7 +2281,11 @@ class BackupService {
       return await action();
     } finally {
       if (locked) {
-        await lock.unlock();
+        try {
+          await lock.unlock();
+        } catch (_) {
+          // Still close the file handle below even if unlock fails.
+        }
       }
       await lock.close();
     }
@@ -2517,7 +2521,9 @@ class BackupService {
     if (lower.contains('authorization failed') ||
         lower.contains('missing local credentials') ||
         lower.contains('missing labarchives uid') ||
-        lower.contains('auth')) {
+        lower.contains('authoriz') ||
+        lower.contains('auth_code') ||
+        lower.contains('auth code')) {
       return _BackupFailure(
         category: BackupFailureCategory.authorization,
         message: _oneLine(message),

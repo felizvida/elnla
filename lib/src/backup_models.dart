@@ -380,12 +380,18 @@ class BackupRunManifest {
         .whereType<Map<String, Object?>>()
         .map(BackupNotebookOutcome.fromJson)
         .toList();
+    final createdAtRaw = json['createdAt'];
+    if (createdAtRaw is! String) {
+      throw const FormatException(
+        'Backup run manifest is missing required date "createdAt".',
+      );
+    }
+    final createdAt = DateTime.parse(createdAtRaw);
     return BackupRunManifest(
       id: json['id'] as String? ?? '',
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt: createdAt,
       completedAt:
-          DateTime.tryParse(json['completedAt'] as String? ?? '') ??
-          DateTime.parse(json['createdAt'] as String),
+          DateTime.tryParse(json['completedAt'] as String? ?? '') ?? createdAt,
       totalNotebookCount:
           json['totalNotebookCount'] as int? ??
           json['notebookCount'] as int? ??
@@ -724,7 +730,9 @@ class RenderNotebook {
     final rawNodes = json['nodes'] as List<Object?>? ?? const [];
     return RenderNotebook(
       name: json['name'] as String? ?? 'Untitled notebook',
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       archivePath: json['archivePath'] as String? ?? '',
       sourceLayout: json['sourceLayout'] as String? ?? 'json',
       nodes: rawNodes
@@ -766,7 +774,7 @@ class RenderNode {
   static RenderNode fromJson(Map<String, Object?> json) {
     final rawParts = json['parts'] as List<Object?>? ?? const [];
     return RenderNode(
-      id: json['id'] as int,
+      id: json['id'] as int? ?? 0,
       parentId: json['parentId'] as int? ?? 0,
       title: json['title'] as String? ?? 'Untitled',
       isPage: json['isPage'] as bool? ?? false,
@@ -848,7 +856,7 @@ class RenderPart {
 
   static RenderPart fromJson(Map<String, Object?> json) {
     return RenderPart(
-      id: json['id'] as int,
+      id: json['id'] as int? ?? 0,
       kindCode: json['kindCode'] as int? ?? -1,
       kindLabel: json['kindLabel'] as String? ?? 'Entry part',
       renderText: json['renderText'] as String? ?? '',

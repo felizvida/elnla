@@ -55,10 +55,12 @@ import UIKit
   }
 
   private func keychainQuery(service: String, account: String) -> [String: Any] {
+    // Pin synchronizable=false so credentials never sync to iCloud Keychain.
     return [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: service,
-      kSecAttrAccount as String: account
+      kSecAttrAccount as String: account,
+      kSecAttrSynchronizable as String: false
     ]
   }
 
