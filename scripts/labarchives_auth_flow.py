@@ -117,18 +117,19 @@ def wait_for_callback(
             return
 
     server = http.server.ThreadingHTTPServer((host, port), CallbackHandler)
-    # Use a short per-call timeout so the deadline loop can check elapsed time.
-    server.timeout = min(10, timeout)
-    deadline = time.monotonic() + timeout
-    while not result:
-        if time.monotonic() >= deadline:
-            server.server_close()
-            raise TimeoutError(
-                f"LabArchives authorization timed out after {timeout} seconds. "
-                "Re-run the script to try again."
-            )
-        server.handle_request()
-    server.server_close()
+    try:
+        # Use a short per-call timeout so the deadline loop can check elapsed time.
+        server.timeout = min(10, timeout)
+        deadline = time.monotonic() + timeout
+        while not result:
+            if time.monotonic() >= deadline:
+                raise TimeoutError(
+                    f"LabArchives authorization timed out after {timeout} seconds. "
+                    "Re-run the script to try again."
+                )
+            server.handle_request()
+    finally:
+        server.server_close()
     return result
 
 
@@ -177,7 +178,11 @@ def main() -> int:
         print(f"Login URL saved to {args.login_url_output.relative_to(ROOT)}.")
 
     print("Waiting for localhost callback...")
-    callback = wait_for_callback(args.host, args.port, callback_path)
+    try:
+        callback = wait_for_callback(args.host, args.port, callback_path)
+    except TimeoutError as error:
+        print(str(error), file=sys.stderr)
+        return 1
 
     if "error" in callback:
         print(f"LabArchives returned an error: {callback['error']}", file=sys.stderr)
