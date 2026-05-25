@@ -523,7 +523,11 @@ class NotebookSearchService {
       final response = await request.close().timeout(
         const Duration(seconds: 90),
       );
-      final responseBody = await utf8.decoder.bind(response).join();
+      // Timeout the body read independently; response.close() only covers headers.
+      final responseBody = await utf8.decoder
+          .bind(response)
+          .join()
+          .timeout(const Duration(seconds: 120));
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw AiApiHttpException(response.statusCode, responseBody);
       }

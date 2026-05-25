@@ -230,6 +230,7 @@ class LabArchivesClient {
   String _signatureFor(String method, String expires) {
     final key = utf8.encode(accessKey);
     final message = utf8.encode('$accessId$method$expires');
+    // SHA-1 is required by the LabArchives API signature scheme; not a free choice.
     return base64Encode(Hmac(sha1, key).convert(message).bytes);
   }
 

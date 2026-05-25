@@ -58,12 +58,12 @@ class BackupRecord {
 
   static BackupRecord fromJson(Map<String, Object?> json) {
     return BackupRecord(
-      id: json['id'] as String,
-      notebookName: json['notebookName'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      archivePath: json['archivePath'] as String,
-      renderPath: json['renderPath'] as String,
-      pageCount: json['pageCount'] as int,
+      id: json['id'] as String? ?? '',
+      notebookName: json['notebookName'] as String? ?? '',
+      createdAt: DateTime.parse(json['createdAt'] as String? ?? '1970-01-01T00:00:00Z'),
+      archivePath: json['archivePath'] as String? ?? '',
+      renderPath: json['renderPath'] as String? ?? '',
+      pageCount: json['pageCount'] as int? ?? 0,
       readablePath: json['readablePath'] as String?,
       searchIndexPath: json['searchIndexPath'] as String?,
       integrityManifestPath: json['integrityManifestPath'] as String?,

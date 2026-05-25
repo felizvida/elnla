@@ -240,7 +240,7 @@ class ReadableNotebookExporter {
   List<String> _splitText(String text, {required int maxChars}) {
     final clean = text.trim();
     if (clean.isEmpty) {
-      return const [''];
+      return const [];
     }
     if (clean.length <= maxChars) {
       return [clean];
