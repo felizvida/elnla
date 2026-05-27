@@ -155,7 +155,7 @@ class BackupService {
 
   BackupSettings _safeBackupSettings(BackupSettings settings) {
     final backupRootPath = settings.backupRootPath.trim();
-    if (!isAbsoluteBackupRootPath(backupRootPath)) {
+    if (backupRootPathValidationError(backupRootPath) != null) {
       return settings.copyWith(backupRootPath: defaultBackupRootPath);
     }
     return settings.copyWith(backupRootPath: backupRootPath);
@@ -343,13 +343,14 @@ class BackupService {
         nextAction: 'Choose a protected local backup folder.',
       );
     }
-    if (!isAbsoluteBackupRootPath(cleanPath)) {
-      return const PreflightCheck(
+    final pathError = backupRootPathValidationError(cleanPath);
+    if (pathError != null) {
+      return PreflightCheck(
         id: 'backup_folder',
         title: 'Backup folder',
-        detail: 'The configured backup folder is a relative path.',
+        detail: pathError,
         status: PreflightStatus.fail,
-        nextAction: 'Choose a full folder path.',
+        nextAction: 'Choose a dedicated protected local backup folder.',
       );
     }
     final directory = Directory(cleanPath);
@@ -405,13 +406,14 @@ class BackupService {
         status: PreflightStatus.warning,
       );
     }
-    if (!isAbsoluteBackupRootPath(cleanPath)) {
-      return const PreflightCheck(
+    final pathError = backupRootPathValidationError(cleanPath);
+    if (pathError != null) {
+      return PreflightCheck(
         id: 'disk_space',
         title: 'Backup storage',
-        detail: 'Disk space cannot be checked for a relative backup path.',
+        detail: 'Disk space cannot be checked: $pathError',
         status: PreflightStatus.warning,
-        nextAction: 'Choose a full backup folder path.',
+        nextAction: 'Choose a dedicated backup folder.',
       );
     }
     if (Platform.isIOS) {
@@ -784,22 +786,32 @@ class BackupService {
   Future<List<BackupRecord>> loadBackups() async {
     final records = <BackupRecord>[];
     for (final directory in await _backupSearchDirs()) {
-      if (!await directory.exists()) {
-        continue;
-      }
-      await for (final entity in directory.list(
-        recursive: true,
-        followLinks: false,
-      )) {
-        if (entity is! File || !entity.path.endsWith('backup_record.json')) {
+      for (final searchDir in await _backupRecordSearchDirs(directory)) {
+        if (!await searchDir.exists()) {
           continue;
         }
-        try {
-          final json =
-              jsonDecode(await entity.readAsString()) as Map<String, Object?>;
-          records.add(BackupRecord.fromJson(json));
-        } catch (_) {
-          continue;
+        await for (final entity in searchDir.list(
+          recursive: true,
+          followLinks: false,
+        )) {
+          if (entity is! File || !entity.path.endsWith('backup_record.json')) {
+            continue;
+          }
+          try {
+            final contained = await _existingContainedBackupFile(
+              entity,
+              directory.absolute,
+            );
+            if (contained == null) {
+              continue;
+            }
+            final json =
+                jsonDecode(await contained.readAsString())
+                    as Map<String, Object?>;
+            records.add(BackupRecord.fromJson(json));
+          } catch (_) {
+            continue;
+          }
         }
       }
     }
@@ -814,13 +826,24 @@ class BackupService {
       if (!await runsDir.exists()) {
         continue;
       }
-      await for (final entity in runsDir.list(recursive: true)) {
+      await for (final entity in runsDir.list(
+        recursive: true,
+        followLinks: false,
+      )) {
         if (entity is! File || !entity.path.endsWith('.json')) {
           continue;
         }
         try {
+          final contained = await _existingContainedBackupFile(
+            entity,
+            backupRoot.absolute,
+          );
+          if (contained == null) {
+            continue;
+          }
           final json =
-              jsonDecode(await entity.readAsString()) as Map<String, Object?>;
+              jsonDecode(await contained.readAsString())
+                  as Map<String, Object?>;
           runs.add(BackupRunManifest.fromJson(json));
         } catch (_) {
           continue;
@@ -851,6 +874,7 @@ class BackupService {
     await recordFile.writeAsString(
       const JsonEncoder.withIndent('  ').convert(sealedRecord.toJson()),
     );
+    await _setOwnerOnlyPermissions(recordFile);
 
     final manifest = await _buildIntegrityManifest(
       record: sealedRecord,
@@ -861,6 +885,7 @@ class BackupService {
     await manifestFile.writeAsString(
       const JsonEncoder.withIndent('  ').convert(manifest),
     );
+    await _setOwnerOnlyPermissions(manifestFile);
     final manifestSha256 = await _sha256File(manifestFile);
     await _appendIntegrityLedger(
       record: sealedRecord,
@@ -980,7 +1005,7 @@ class BackupService {
     final runDir = renderFile.parent;
     final backupRoot = await _backupRootForFile(renderFile);
     final auditDir = Directory(_join(runDir.path, 'audit'));
-    await auditDir.create(recursive: true);
+    await _createPrivateDirectory(auditDir, privateRoot: runDir);
 
     final generatedAt = DateTime.now().toUtc();
     final jsonFile = File(_join(auditDir.path, 'backup_audit_summary.json'));
@@ -1018,6 +1043,7 @@ class BackupService {
     await jsonFile.writeAsString(
       const JsonEncoder.withIndent('  ').convert(summary),
     );
+    await _setOwnerOnlyPermissions(jsonFile);
     await markdownFile.writeAsString(
       _auditMarkdown(
         record: record,
@@ -1031,7 +1057,9 @@ class BackupService {
         evidenceWitnessPlan: EvidenceWitnessPlan.futureImplementationPlan(),
       ),
     );
+    await _setOwnerOnlyPermissions(markdownFile);
     await csvFile.writeAsString(_auditCsv(manifestEntries));
+    await _setOwnerOnlyPermissions(csvFile);
     await hashAnchorFile.writeAsString(
       _externalHashAnchor(
         record: record,
@@ -1040,6 +1068,7 @@ class BackupService {
         evidenceWitnessPlan: EvidenceWitnessPlan.futureImplementationPlan(),
       ),
     );
+    await _setOwnerOnlyPermissions(hashAnchorFile);
 
     return BackupAuditExport(
       generatedAt: generatedAt,
@@ -1411,6 +1440,9 @@ class BackupService {
       runDir: renderFile.parent,
       backupRootPath: backupRoot.path,
     );
+    await _hardenPrivateTree(
+      Directory(_join(renderFile.parent.path, 'readable')),
+    );
     final updated = record.copyWith(
       readablePath: artifacts.markdownPath,
       searchIndexPath: artifacts.searchIndexPath,
@@ -1422,6 +1454,7 @@ class BackupService {
       await recordFile.writeAsString(
         const JsonEncoder.withIndent('  ').convert(updated.toJson()),
       );
+      await _setOwnerOnlyPermissions(recordFile);
     }
     return updated;
   }
@@ -2326,12 +2359,14 @@ class BackupService {
     final parser = BackupParser();
     final session = _timestamp();
     final backupRoot = await _configuredBackupDir();
+    await _createPrivateDirectory(backupRoot);
+    await _writeBackupRootMarker(backupRoot);
     final now = DateTime.now().toUtc();
     final year = now.year.toString().padLeft(4, '0');
     final month = now.month.toString().padLeft(2, '0');
     final day = now.day.toString().padLeft(2, '0');
     final runDir = Directory(_join(backupRoot.path, 'runs', year, month, day));
-    await runDir.create(recursive: true);
+    await _createPrivateDirectory(runDir, privateRoot: backupRoot);
 
     final records = <BackupRecord>[];
     final outcomes = <BackupNotebookOutcome>[];
@@ -2366,7 +2401,7 @@ class BackupService {
             session,
           ),
         );
-        await notebookDir.create(recursive: true);
+        await _createPrivateDirectory(notebookDir, privateRoot: backupRoot);
         final archive = File(_join(notebookDir.path, 'notebook.7z'));
         await client.downloadNotebookBackup(
           notebook: notebook,
@@ -2388,10 +2423,12 @@ class BackupService {
             );
           },
         );
+        await _setOwnerOnlyPermissions(archive);
 
         emit('Extracting ${notebook.name}');
         final extracted = Directory(_join(notebookDir.path, 'extracted'));
         await _extractArchive(archive, extracted);
+        await _hardenPrivateTree(extracted);
 
         emit('Indexing ${notebook.name}');
         final renderNotebook = await parser.parseExtractedBackup(
@@ -2409,6 +2446,7 @@ class BackupService {
           manifestFile: originalsManifest,
           manifestPath: _relativeTo(backupRoot.path, originalsManifest.path),
         );
+        await _setOwnerOnlyPermissions(originalsManifest);
         if (!contentVerification.isComplete) {
           throw StateError(
             'Original attachment verification failed for ${notebook.name}: ${_verificationFailureSummary(contentVerification)}',
@@ -2418,6 +2456,7 @@ class BackupService {
           _join(notebookDir.path, 'render_notebook.json'),
         );
         await renderFile.writeAsString(renderNotebook.toPrettyJson());
+        await _setOwnerOnlyPermissions(renderFile);
 
         var record = BackupRecord(
           id: '${session}_$notebookSlug',
@@ -2437,10 +2476,14 @@ class BackupService {
           runDir: notebookDir,
           backupRootPath: backupRoot.path,
         );
+        await _hardenPrivateTree(
+          Directory(_join(notebookDir.path, 'readable')),
+        );
         record = record.copyWith(
           readablePath: readable.markdownPath,
           searchIndexPath: readable.searchIndexPath,
         );
+        await _hardenPrivateTree(notebookDir);
         emit('Sealing integrity manifest for ${notebook.name}');
         record = await sealBackupIntegrity(record);
         records.add(record);
@@ -3246,6 +3289,15 @@ class BackupService {
     return [configured, legacy];
   }
 
+  Future<List<Directory>> _backupRecordSearchDirs(Directory backupRoot) async {
+    final rootDir = backupRoot.absolute;
+    final legacy = backupDir.absolute;
+    if (rootDir.path == legacy.path) {
+      return [rootDir];
+    }
+    return [Directory(_join(rootDir.path, 'notebooks'))];
+  }
+
   Future<Directory> _backupRootForFile(File file) async {
     for (final directory in await _backupSearchDirs()) {
       if (_pathIsWithinOrSame(file.path, directory.path)) {
@@ -3498,6 +3550,7 @@ class BackupService {
     await manifest.writeAsString(
       const JsonEncoder.withIndent('  ').convert(run.toJson()),
     );
+    await _setOwnerOnlyPermissions(manifest);
     return run;
   }
 
@@ -3571,8 +3624,93 @@ class BackupService {
     return value.replaceAll('\t', ' ').replaceAll(RegExp(r'[\r\n]+'), ' ');
   }
 
+  Future<void> _writeBackupRootMarker(Directory backupRoot) async {
+    final marker = File(_join(backupRoot.path, '.benchvault_backup_root'));
+    if (!await marker.exists()) {
+      await marker.writeAsString(
+        [
+          'BenchVault backup root',
+          'Created: ${DateTime.now().toUtc().toIso8601String()}',
+          '',
+        ].join('\n'),
+      );
+    }
+    await _setOwnerOnlyPermissions(marker);
+  }
+
+  Future<void> _createPrivateDirectory(
+    Directory directory, {
+    Directory? privateRoot,
+  }) async {
+    await directory.create(recursive: true);
+    if (privateRoot != null) {
+      await _hardenDirectoryChain(directory, privateRoot);
+      return;
+    }
+    await _setOwnerOnlyDirectoryPermissions(directory);
+  }
+
+  Future<void> _hardenDirectoryChain(
+    Directory directory,
+    Directory privateRoot,
+  ) async {
+    final privateRootPath = privateRoot.absolute.path;
+    var current = directory.absolute;
+    final chain = <Directory>[];
+    while (_pathIsWithinOrSame(current.path, privateRootPath)) {
+      chain.add(current);
+      if (current.path == privateRootPath) {
+        break;
+      }
+      current = current.parent;
+    }
+    for (final dir in chain.reversed) {
+      if (await dir.exists()) {
+        await _setOwnerOnlyDirectoryPermissions(dir);
+      }
+    }
+  }
+
+  Future<void> _hardenPrivateTree(Directory directory) async {
+    if (!await directory.exists()) {
+      return;
+    }
+    await _setOwnerOnlyDirectoryPermissions(directory);
+    await for (final entity in directory.list(
+      recursive: true,
+      followLinks: false,
+    )) {
+      final type = await FileSystemEntity.type(entity.path, followLinks: false);
+      if (type == FileSystemEntityType.directory) {
+        await _setOwnerOnlyDirectoryPermissions(Directory(entity.path));
+      } else if (type == FileSystemEntityType.file) {
+        await _setOwnerOnlyPermissions(File(entity.path));
+      }
+    }
+  }
+
+  Future<void> _setOwnerOnlyDirectoryPermissions(Directory directory) async {
+    if (Platform.isWindows) {
+      await _setWindowsOwnerOnlyAcl(directory.path);
+      return;
+    }
+    try {
+      final result = await Process.run('chmod', ['700', directory.path]);
+      if (result.exitCode != 0) {
+        stderr.writeln(
+          'Warning: could not restrict permissions on ${directory.path}: ${result.stderr}',
+        );
+      }
+    } catch (e) {
+      stderr.writeln(
+        'Warning: could not restrict permissions on ${directory.path}: $e',
+      );
+    }
+  }
+
   Future<void> _setOwnerOnlyPermissions(File file) async {
     if (Platform.isWindows) {
+      await _setWindowsOwnerOnlyAcl(file.path);
       return;
     }
     try {
@@ -3587,6 +3725,41 @@ class BackupService {
         'Warning: could not restrict permissions on ${file.path}: $e',
       );
     }
+  }
+
+  Future<void> _setWindowsOwnerOnlyAcl(String path) async {
+    final account = _windowsCurrentAccountName();
+    if (account == null) {
+      stderr.writeln('Warning: could not determine Windows account for $path.');
+      return;
+    }
+    try {
+      final result = await Process.run('icacls', [
+        path,
+        '/inheritance:r',
+        '/grant:r',
+        '$account:(F)',
+      ]);
+      if (result.exitCode != 0) {
+        stderr.writeln(
+          'Warning: could not restrict permissions on $path: ${result.stderr}',
+        );
+      }
+    } catch (e) {
+      stderr.writeln('Warning: could not restrict permissions on $path: $e');
+    }
+  }
+
+  String? _windowsCurrentAccountName() {
+    final username = Platform.environment['USERNAME']?.trim();
+    if (username == null || username.isEmpty) {
+      return null;
+    }
+    final domain = Platform.environment['USERDOMAIN']?.trim();
+    if (domain == null || domain.isEmpty) {
+      return username;
+    }
+    return '$domain\\$username';
   }
 
   Future<void> _extractArchive(File archive, Directory destination) async {

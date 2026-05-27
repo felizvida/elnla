@@ -21,4 +21,17 @@ void main() {
       throwsStateError,
     );
   });
+
+  test('backup root policy rejects filesystem roots', () {
+    for (final path in ['/', r'C:\', r'\\server\share']) {
+      expect(isAbsoluteBackupRootPath(path), isTrue);
+      expect(
+        backupRootPathValidationError(path),
+        contains('dedicated backup folder'),
+      );
+      expect(() => requireAbsoluteBackupRootPath(path), throwsStateError);
+    }
+
+    expect(backupRootPathValidationError(r'\\server\share\BenchVault'), isNull);
+  });
 }
