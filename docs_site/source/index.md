@@ -5,10 +5,15 @@
   <section class="bv-hero">
     <div class="bv-hero__copy">
       <p class="bv-kicker">Public beta · macOS first</p>
-      <h1>BenchVault public beta</h1>
-      <p class="bv-lede">Full-size LabArchives backups you can read offline. Preserve original attachments, preview research files, search local readable copies, and get warnings if protected backup files change later.</p>
+      <h1>BenchVault</h1>
+      <p class="bv-lede">A local-first LabArchives backup and read-only notebook viewer for research teams that need working copies they can inspect, search, and verify offline.</p>
+      <ul class="bv-hero-facts" aria-label="BenchVault trust summary">
+        <li>Full-size backup archives</li>
+        <li>Original attachments preserved</li>
+        <li>Integrity warnings after file changes</li>
+      </ul>
       <div class="bv-actions" aria-label="Primary documentation links">
-        <a class="bv-button bv-button--primary" href="https://github.com/felizvida/elnla/releases/latest">Download Beta</a>
+        <a class="bv-button bv-button--primary" href="https://github.com/felizvida/elnla/releases/latest">Download beta</a>
         <a class="bv-button" href="quickstart.html">Quickstart</a>
         <a class="bv-button" href="_static/BenchVault_Quickstart.pdf">Printable PDF</a>
         <a class="bv-button" href="https://github.com/felizvida/elnla">GitHub</a>
@@ -26,6 +31,25 @@
 
   <section class="bv-note bv-note--quiet">
     <strong>Software archive:</strong> BenchVault releases are archived on Zenodo. Stable DOI: <a href="https://doi.org/10.5281/zenodo.20329338">10.5281/zenodo.20329338</a>.
+  </section>
+
+  <section class="bv-proof-bar" aria-label="BenchVault operating model">
+    <div>
+      <span>Access model</span>
+      <strong>Read-only LabArchives calls</strong>
+    </div>
+    <div>
+      <span>Storage model</span>
+      <strong>Backups stay in folders you choose</strong>
+    </div>
+    <div>
+      <span>Search model</span>
+      <strong>Local first, AI optional</strong>
+    </div>
+    <div>
+      <span>Evidence model</span>
+      <strong>Verified copies can be witnessed</strong>
+    </div>
   </section>
 
   <section class="bv-beta-strip" aria-label="Public beta path">
@@ -80,17 +104,17 @@
       <h2>Start with the backup workflow.</h2>
       <ul class="bv-link-list">
         <li><a href="quickstart.html">Quickstart</a></li>
-        <li><a href="features.html">Product Features</a></li>
-        <li><a href="limitations.html">Implementation Limitations</a></li>
+        <li><a href="features.html">Product features</a></li>
+        <li><a href="limitations.html">Implementation limitations</a></li>
       </ul>
     </div>
     <div>
       <p class="bv-kicker">For reviewers and maintainers</p>
       <h2>Review the verification model.</h2>
       <ul class="bv-link-list">
-        <li><a href="trust_model.html">Trust And Safety Model</a></li>
-        <li><a href="evidence_witness.html">Evidence Witness Architecture</a></li>
-        <li><a href="developer_notes.html">Developer Notes</a></li>
+        <li><a href="trust_model.html">Trust and safety model</a></li>
+        <li><a href="evidence_witness.html">Evidence witness architecture</a></li>
+        <li><a href="developer_notes.html">Developer notes</a></li>
       </ul>
     </div>
   </section>
