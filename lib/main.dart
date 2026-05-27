@@ -32,6 +32,17 @@ const _nihMist = Color(0xffeef6f8);
 const _nihBorder = Color(0xffd5dee3);
 const _nihSuccess = Color(0xff0f6460);
 const _nihWarning = Color(0xff8a5a00);
+const _benchVaultInk = Color(0xff182230);
+const _benchVaultMutedInk = Color(0xff4d5b68);
+const _benchVaultShell = Color(0xfff4f8fa);
+const _benchVaultFontFamily = 'Avenir Next';
+const _benchVaultFontFallback = <String>[
+  'Segoe UI',
+  'Roboto',
+  'Arial',
+  'sans-serif',
+];
+const _panelRadius = 8.0;
 const _nativeFolderPickerChannel = MethodChannel(
   'benchvault/native_folder_picker',
 );
@@ -68,22 +79,30 @@ class BenchVaultApp extends StatelessWidget {
           surfaceContainer: _nihPanel,
           surfaceContainerHighest: _nihMist,
           outlineVariant: _nihBorder,
+          onSurface: _benchVaultInk,
+          onSurfaceVariant: _benchVaultMutedInk,
         );
-    final baseTheme = ThemeData(colorScheme: scheme, useMaterial3: true);
+    final baseTheme = ThemeData(
+      colorScheme: scheme,
+      useMaterial3: true,
+      fontFamily: _benchVaultFontFamily,
+      fontFamilyFallback: _benchVaultFontFallback,
+    );
+    final textTheme = _benchVaultTextTheme(baseTheme.textTheme);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'BenchVault',
       theme: baseTheme.copyWith(
-        textTheme: _zeroLetterSpacing(baseTheme.textTheme),
-        primaryTextTheme: _zeroLetterSpacing(baseTheme.primaryTextTheme),
+        textTheme: textTheme,
+        primaryTextTheme: _benchVaultTextTheme(baseTheme.primaryTextTheme),
         visualDensity: VisualDensity.compact,
-        scaffoldBackgroundColor: _nihSurface,
+        scaffoldBackgroundColor: _benchVaultShell,
         appBarTheme: const AppBarTheme(
           backgroundColor: _nihBlueDark,
           foregroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 56,
+          toolbarHeight: 64,
           titleSpacing: 16,
         ),
         filledButtonTheme: FilledButtonThemeData(
@@ -91,28 +110,55 @@ class BenchVaultApp extends StatelessWidget {
             backgroundColor: _nihBlue,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(_panelRadius),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            textStyle: textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(_panelRadius),
             ),
             side: BorderSide(color: scheme.outlineVariant),
+            foregroundColor: _nihBlue,
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+            textStyle: textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: _nihBlue,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(_panelRadius),
+            ),
+            textStyle: textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         iconButtonTheme: IconButtonThemeData(
           style: IconButton.styleFrom(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(_panelRadius),
             ),
           ),
         ),
         chipTheme: baseTheme.chipTheme.copyWith(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          backgroundColor: _nihMist.withValues(alpha: 0.52),
+          selectedColor: _nihBlueLightest.withValues(alpha: 0.72),
+          labelStyle: textTheme.labelMedium?.copyWith(
+            color: _benchVaultInk,
+            fontWeight: FontWeight.w600,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_panelRadius),
+          ),
           side: BorderSide(color: scheme.outlineVariant),
         ),
         dividerTheme: const DividerThemeData(
@@ -121,7 +167,9 @@ class BenchVaultApp extends StatelessWidget {
           space: 1,
         ),
         listTileTheme: ListTileThemeData(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_panelRadius),
+          ),
           selectedColor: _nihBlueDark,
           iconColor: _nihBlue,
           selectedTileColor: _nihBlueLightest.withValues(alpha: 0.68),
@@ -134,37 +182,121 @@ class BenchVaultApp extends StatelessWidget {
         ),
         snackBarTheme: SnackBarThemeData(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_panelRadius),
+          ),
         ),
         dialogTheme: DialogThemeData(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_panelRadius),
+          ),
           backgroundColor: scheme.surface,
+        ),
+        popupMenuTheme: PopupMenuThemeData(
+          color: scheme.surface,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_panelRadius),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
         ),
         segmentedButtonTheme: SegmentedButtonThemeData(
           style: ButtonStyle(
             visualDensity: VisualDensity.compact,
             shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(_panelRadius),
+              ),
             ),
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+          fillColor: Colors.white.withValues(alpha: 0.92),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(_panelRadius),
+          ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(_panelRadius),
             borderSide: BorderSide(color: scheme.outlineVariant),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(_panelRadius),
             borderSide: BorderSide(color: scheme.primary, width: 2),
+          ),
+          labelStyle: textTheme.labelLarge?.copyWith(
+            color: _benchVaultMutedInk,
+          ),
+          helperStyle: textTheme.bodySmall?.copyWith(
+            color: _benchVaultMutedInk,
           ),
         ),
       ),
       home: const BenchVaultHome(),
     );
   }
+}
+
+TextTheme _benchVaultTextTheme(TextTheme textTheme) {
+  final clean = _zeroLetterSpacing(
+    textTheme,
+  ).apply(bodyColor: _benchVaultInk, displayColor: _nihBlueDark);
+  return clean.copyWith(
+    displayLarge: clean.displayLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+      height: 1.08,
+    ),
+    displayMedium: clean.displayMedium?.copyWith(
+      fontWeight: FontWeight.w800,
+      height: 1.10,
+    ),
+    displaySmall: clean.displaySmall?.copyWith(
+      fontWeight: FontWeight.w800,
+      height: 1.12,
+    ),
+    headlineLarge: clean.headlineLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+      height: 1.12,
+    ),
+    headlineMedium: clean.headlineMedium?.copyWith(
+      fontWeight: FontWeight.w800,
+      height: 1.14,
+    ),
+    headlineSmall: clean.headlineSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+      height: 1.16,
+    ),
+    titleLarge: clean.titleLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+      height: 1.18,
+    ),
+    titleMedium: clean.titleMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+      height: 1.22,
+    ),
+    titleSmall: clean.titleSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+      height: 1.24,
+    ),
+    bodyLarge: clean.bodyLarge?.copyWith(height: 1.48),
+    bodyMedium: clean.bodyMedium?.copyWith(height: 1.44),
+    bodySmall: clean.bodySmall?.copyWith(
+      color: _benchVaultMutedInk,
+      height: 1.36,
+    ),
+    labelLarge: clean.labelLarge?.copyWith(
+      fontWeight: FontWeight.w700,
+      height: 1.16,
+    ),
+    labelMedium: clean.labelMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+      height: 1.14,
+    ),
+    labelSmall: clean.labelSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+      height: 1.12,
+    ),
+  );
 }
 
 TextTheme _zeroLetterSpacing(TextTheme textTheme) {
@@ -186,6 +318,53 @@ TextTheme _zeroLetterSpacing(TextTheme textTheme) {
     labelMedium: clean(textTheme.labelMedium),
     labelSmall: clean(textTheme.labelSmall),
   );
+}
+
+List<BoxShadow> _surfaceShadow({double alpha = 0.07, double dy = 8}) {
+  return [
+    BoxShadow(
+      color: _nihBlueDark.withValues(alpha: alpha),
+      blurRadius: 22,
+      offset: Offset(0, dy),
+    ),
+  ];
+}
+
+class _WorkbenchBackground extends StatelessWidget {
+  const _WorkbenchBackground({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_benchVaultShell, _nihSurface],
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _AppBarBackdrop extends StatelessWidget {
+  const _AppBarBackdrop();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xff0f223e), _nihBlueDark, Color(0xff1b3b66)],
+        ),
+      ),
+    );
+  }
 }
 
 class BenchVaultMark extends StatelessWidget {
@@ -354,16 +533,20 @@ class _AppTitle extends StatelessWidget {
           return const SizedBox.shrink();
         }
         if (constraints.maxWidth < 118) {
-          return const Text(
+          return Text(
             'BenchVault',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            style: textTheme.titleLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+            ),
           );
         }
         return Row(
           children: [
             BenchVaultMark(
-              size: 36,
+              size: 40,
               backgroundColor: Colors.white.withValues(alpha: 0.12),
               foregroundColor: Colors.white,
               accentColor: _nihCoolAccent,
@@ -379,6 +562,7 @@ class _AppTitle extends StatelessWidget {
                     'BenchVault',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                   if (constraints.maxWidth >= 210)
                     Text(
@@ -1799,6 +1983,7 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
             _backups.isEmpty;
         return Scaffold(
           appBar: AppBar(
+            flexibleSpace: const _AppBarBackdrop(),
             title: const _AppTitle(),
             centerTitle: false,
             actions: [
@@ -1923,99 +2108,134 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
               const SizedBox(width: 12),
             ],
           ),
-          body: snapshot.hasError
-              ? _InitialLoadErrorPanel(
-                  error: snapshot.error!,
-                  onRetry: () {
-                    setState(() {
-                      _loader = _isDemoSession
-                          ? _loadDemo(
-                              showSearchShowcase:
-                                  _productDemoActive || _demoSearchMode,
-                            )
-                          : _refresh(propagateErrors: true);
-                    });
-                  },
-                  onOpenSetup: () {
-                    setState(() {
-                      _productDemoActive = false;
-                      _loader = Future<void>.value();
-                      _setupStatus = const LocalSetupStatus(
-                        hasCredentials: false,
-                        hasUserAccess: false,
-                        hasNotebookIndex: false,
-                        notebookCount: 0,
-                      );
-                      _status =
-                          'Setup needed: connect LabArchives credentials.';
-                    });
-                  },
-                )
-              : loadingInitial
-              ? _InitialLoadingState(status: _status)
-              : Column(
-                  children: [
-                    _BackupHealthStrip(
-                      status: _status,
-                      detail: _scheduleDetail,
-                      setupReady: _setupStatus?.isReady ?? false,
-                      preflight: _preflightReport,
-                      integrity: _integrityCheck,
-                      latestRun: _latestRun,
-                      selectedBackup: _selectedBackup,
-                      busy: _busy || _setupBusy,
-                      preflightBusy: _preflightBusy,
-                      auditBusy: _auditBusy,
-                      onDetails: _showBackupHealthDetails,
-                      onRefresh: () => unawaited(_refreshPreflight()),
-                      onChooseBackupFolder: _showScheduleDialog,
-                      onExportAudit: _selectedBackup == null
-                          ? null
-                          : _exportAuditSummary,
-                    ),
-                    if (_isDemoSession && (_setupStatus?.isReady ?? false))
-                      _DemoTourBar(
-                        onPreviewAttachments: _showDemoAttachmentGallery,
-                        onBrowsePages: _showDemoBrowsePage,
-                        onTrySearch: () => unawaited(_tryDemoSearch()),
+          body: _WorkbenchBackground(
+            child: snapshot.hasError
+                ? _InitialLoadErrorPanel(
+                    error: snapshot.error!,
+                    onRetry: () {
+                      setState(() {
+                        _loader = _isDemoSession
+                            ? _loadDemo(
+                                showSearchShowcase:
+                                    _productDemoActive || _demoSearchMode,
+                              )
+                            : _refresh(propagateErrors: true);
+                      });
+                    },
+                    onOpenSetup: () {
+                      setState(() {
+                        _productDemoActive = false;
+                        _loader = Future<void>.value();
+                        _setupStatus = const LocalSetupStatus(
+                          hasCredentials: false,
+                          hasUserAccess: false,
+                          hasNotebookIndex: false,
+                          notebookCount: 0,
+                        );
+                        _status =
+                            'Setup needed: connect LabArchives credentials.';
+                      });
+                    },
+                  )
+                : loadingInitial
+                ? _InitialLoadingState(status: _status)
+                : Column(
+                    children: [
+                      _BackupHealthStrip(
+                        status: _status,
+                        detail: _scheduleDetail,
+                        setupReady: _setupStatus?.isReady ?? false,
+                        preflight: _preflightReport,
+                        integrity: _integrityCheck,
+                        latestRun: _latestRun,
+                        selectedBackup: _selectedBackup,
+                        busy: _busy || _setupBusy,
+                        preflightBusy: _preflightBusy,
+                        auditBusy: _auditBusy,
+                        onDetails: _showBackupHealthDetails,
+                        onRefresh: () => unawaited(_refreshPreflight()),
+                        onChooseBackupFolder: _showScheduleDialog,
+                        onExportAudit: _selectedBackup == null
+                            ? null
+                            : _exportAuditSummary,
                       ),
-                    if ((_setupStatus?.isReady ?? false) &&
-                        (_searchPanelOpen ||
-                            _searchResult != null ||
-                            _searchBusy))
-                      _SearchPanel(
-                        controller: _searchController,
-                        result: _searchResult,
-                        busy: _searchBusy,
-                        openAiReady: _openAiSearchReady,
-                        demoMode: _isDemoSession,
-                        scope: _searchScope,
-                        exactPhrase: _searchExactPhrase,
-                        verifiedOnly: _searchVerifiedOnly,
-                        onScopeChanged: (scope) =>
-                            setState(() => _searchScope = scope),
-                        onExactPhraseChanged: (value) =>
-                            setState(() => _searchExactPhrase = value),
-                        onVerifiedOnlyChanged: (value) =>
-                            setState(() => _searchVerifiedOnly = value),
-                        onSearch: _runSearch,
-                        onSettings: _showSearchSettingsDialog,
-                        onSelectHit: _selectSearchHit,
-                      ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          if (!(_setupStatus?.isReady ?? false)) {
-                            return _CredentialSetupPanel(
-                              busy: _setupBusy,
-                              initialBackupRootPath: _backupRootPath,
-                              onConnectBrowser: _connectWithBrowser,
-                              onConnectAuthCode: _connectWithAuthCode,
-                              onOpenDemo: _openProductDemo,
-                            );
-                          }
-                          if (constraints.maxWidth < 840) {
-                            return _NarrowLayout(
+                      if (_isDemoSession && (_setupStatus?.isReady ?? false))
+                        _DemoTourBar(
+                          onPreviewAttachments: _showDemoAttachmentGallery,
+                          onBrowsePages: _showDemoBrowsePage,
+                          onTrySearch: () => unawaited(_tryDemoSearch()),
+                        ),
+                      if ((_setupStatus?.isReady ?? false) &&
+                          (_searchPanelOpen ||
+                              _searchResult != null ||
+                              _searchBusy))
+                        _SearchPanel(
+                          controller: _searchController,
+                          result: _searchResult,
+                          busy: _searchBusy,
+                          openAiReady: _openAiSearchReady,
+                          demoMode: _isDemoSession,
+                          scope: _searchScope,
+                          exactPhrase: _searchExactPhrase,
+                          verifiedOnly: _searchVerifiedOnly,
+                          onScopeChanged: (scope) =>
+                              setState(() => _searchScope = scope),
+                          onExactPhraseChanged: (value) =>
+                              setState(() => _searchExactPhrase = value),
+                          onVerifiedOnlyChanged: (value) =>
+                              setState(() => _searchVerifiedOnly = value),
+                          onSearch: _runSearch,
+                          onSettings: _showSearchSettingsDialog,
+                          onSelectHit: _selectSearchHit,
+                        ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            if (!(_setupStatus?.isReady ?? false)) {
+                              return _CredentialSetupPanel(
+                                busy: _setupBusy,
+                                initialBackupRootPath: _backupRootPath,
+                                onConnectBrowser: _connectWithBrowser,
+                                onConnectAuthCode: _connectWithAuthCode,
+                                onOpenDemo: _openProductDemo,
+                              );
+                            }
+                            if (constraints.maxWidth < 840) {
+                              return _NarrowLayout(
+                                service: _service,
+                                notebooks: _notebooks,
+                                selectedNotebookNbids: _selectedNotebookNbids,
+                                backups: _backups,
+                                latestRun: _latestRun,
+                                selectedBackup: _selectedBackup,
+                                notebook: _selectedNotebook,
+                                selectedNode: _selectedNode,
+                                selectedSearchHit: _selectedSearchHit,
+                                integrityCheck: _integrityCheck,
+                                allowUnverifiedCopy: _allowUnverifiedCopy,
+                                log: _log,
+                                onSelectBackup: _selectBackup,
+                                onNotebookSelectionChanged:
+                                    _updateNotebookBackupSelection,
+                                onSelectNode: (node) =>
+                                    setState(() => _selectedNode = node),
+                                onDownloadAttachment: _downloadAttachment,
+                                onReviewIntegrity: () {
+                                  final check = _integrityCheck;
+                                  if (check != null) {
+                                    unawaited(_showIntegrityWarning(check));
+                                  }
+                                },
+                                onOpenUnverifiedCopy: _openUnverifiedCopy,
+                                onRetryRunFailures: _busy || _setupBusy
+                                    ? null
+                                    : _retryLatestRunFailures,
+                                initialTabIndex: _isDemoSession
+                                    ? _demoInitialTabIndex
+                                    : 0,
+                              );
+                            }
+                            return _WideLayout(
                               service: _service,
                               notebooks: _notebooks,
                               selectedNotebookNbids: _selectedNotebookNbids,
@@ -2044,46 +2264,13 @@ class _BenchVaultHomeState extends State<BenchVaultHome> {
                               onRetryRunFailures: _busy || _setupBusy
                                   ? null
                                   : _retryLatestRunFailures,
-                              initialTabIndex: _isDemoSession
-                                  ? _demoInitialTabIndex
-                                  : 0,
                             );
-                          }
-                          return _WideLayout(
-                            service: _service,
-                            notebooks: _notebooks,
-                            selectedNotebookNbids: _selectedNotebookNbids,
-                            backups: _backups,
-                            latestRun: _latestRun,
-                            selectedBackup: _selectedBackup,
-                            notebook: _selectedNotebook,
-                            selectedNode: _selectedNode,
-                            selectedSearchHit: _selectedSearchHit,
-                            integrityCheck: _integrityCheck,
-                            allowUnverifiedCopy: _allowUnverifiedCopy,
-                            log: _log,
-                            onSelectBackup: _selectBackup,
-                            onNotebookSelectionChanged:
-                                _updateNotebookBackupSelection,
-                            onSelectNode: (node) =>
-                                setState(() => _selectedNode = node),
-                            onDownloadAttachment: _downloadAttachment,
-                            onReviewIntegrity: () {
-                              final check = _integrityCheck;
-                              if (check != null) {
-                                unawaited(_showIntegrityWarning(check));
-                              }
-                            },
-                            onOpenUnverifiedCopy: _openUnverifiedCopy,
-                            onRetryRunFailures: _busy || _setupBusy
-                                ? null
-                                : _retryLatestRunFailures,
-                          );
-                        },
+                          },
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+          ),
         );
       },
     );
@@ -2104,8 +2291,9 @@ class _InitialLoadingState extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(_panelRadius),
             border: Border.all(color: colors.outlineVariant),
+            boxShadow: _surfaceShadow(alpha: 0.06, dy: 7),
           ),
           child: Padding(
             padding: const EdgeInsets.all(18),
@@ -2152,8 +2340,9 @@ class _InitialLoadErrorPanel extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(_panelRadius),
             border: Border.all(color: colors.error.withValues(alpha: 0.35)),
+            boxShadow: _surfaceShadow(alpha: 0.06, dy: 7),
           ),
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -2263,7 +2452,14 @@ class _DemoTourBar extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: BoxDecoration(
-        color: colors.surface,
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            _nihBlueLightest.withValues(alpha: 0.58),
+            colors.surface.withValues(alpha: 0.96),
+          ],
+        ),
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
       ),
       child: LayoutBuilder(
@@ -2275,11 +2471,12 @@ class _DemoTourBar extends StatelessWidget {
                 width: 30,
                 height: 30,
                 decoration: BoxDecoration(
-                  color: _nihBlueLightest,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: colors.primary.withValues(alpha: 0.16),
                   ),
+                  boxShadow: _surfaceShadow(alpha: 0.04, dy: 2),
                 ),
                 child: Icon(Icons.explore_outlined, color: colors.primary),
               ),
@@ -2457,7 +2654,14 @@ class _BackupHealthStrip extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: strong ? 0.12 : 0.07),
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            tone.withValues(alpha: strong ? 0.16 : 0.10),
+            colors.surface.withValues(alpha: 0.96),
+          ],
+        ),
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
       ),
       child: Column(
@@ -2466,19 +2670,42 @@ class _BackupHealthStrip extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: strong ? 12 : 9,
+              vertical: strong ? 13 : 10,
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final leading = busy || preflightBusy
-                    ? SizedBox.square(
-                        dimension: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          color: tone,
+                    ? Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: tone.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(_panelRadius),
+                          border: Border.all(
+                            color: tone.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: tone,
+                          ),
                         ),
                       )
-                    : Icon(icon, color: tone, size: strong ? 24 : 21);
+                    : Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: tone.withValues(alpha: strong ? 0.13 : 0.10),
+                          borderRadius: BorderRadius.circular(_panelRadius),
+                          border: Border.all(
+                            color: tone.withValues(alpha: 0.24),
+                          ),
+                        ),
+                        child: Icon(icon, color: tone, size: strong ? 23 : 21),
+                      );
                 final summary = Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2491,7 +2718,10 @@ class _BackupHealthStrip extends StatelessWidget {
                             (strong
                                     ? textTheme.titleSmall
                                     : textTheme.labelLarge)
-                                ?.copyWith(color: tone),
+                                ?.copyWith(
+                                  color: _strongTone(tone),
+                                  fontWeight: FontWeight.w800,
+                                ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -2510,7 +2740,7 @@ class _BackupHealthStrip extends StatelessWidget {
                   runSpacing: 8,
                   alignment: WrapAlignment.end,
                   children: [
-                    IconButton(
+                    IconButton.filledTonal(
                       tooltip: 'Refresh protection checks',
                       onPressed: busy || preflightBusy ? null : onRefresh,
                       icon: const Icon(Icons.refresh_outlined),
@@ -2665,17 +2895,18 @@ class _StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = _strongTone(color);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: foreground.withValues(alpha: 0.12),
+        color: foreground.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: foreground.withValues(alpha: 0.28)),
+        border: Border.all(color: foreground.withValues(alpha: 0.24)),
       ),
       child: Text(
         label,
-        style: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: foreground),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: foreground,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }
@@ -2889,8 +3120,7 @@ class _CredentialSetupPanelState extends State<_CredentialSetupPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: _nihSurface,
+    return _WorkbenchBackground(
       child: LayoutBuilder(
         builder: (context, constraints) {
           final narrow = constraints.maxWidth < 920;
@@ -3286,9 +3516,17 @@ class _ProductDemoPitchCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.primaryContainer.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(8),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colors.primaryContainer.withValues(alpha: 0.82),
+            colors.surface.withValues(alpha: 0.96),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(_panelRadius),
         border: Border.all(color: colors.primary.withValues(alpha: 0.20)),
+        boxShadow: _surfaceShadow(alpha: 0.045, dy: 5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -3303,7 +3541,7 @@ class _ProductDemoPitchCard extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     color: colors.surface,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(_panelRadius),
                     border: Border.all(
                       color: colors.primary.withValues(alpha: 0.20),
                     ),
@@ -3403,8 +3641,13 @@ class _SetupTrustRail extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: _nihBlueDark,
-        borderRadius: BorderRadius.circular(8),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_nihBlueDark, Color(0xff10233f)],
+        ),
+        borderRadius: BorderRadius.circular(_panelRadius),
+        boxShadow: _surfaceShadow(alpha: 0.08, dy: 8),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -3488,7 +3731,7 @@ class _SetupTrustItem extends StatelessWidget {
             height: 30,
             decoration: BoxDecoration(
               color: _nihCoolAccent.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(_panelRadius),
             ),
             child: Icon(icon, color: Colors.white, size: 17),
           ),
@@ -3543,8 +3786,9 @@ class _SetupWizardCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(_panelRadius),
         border: Border.all(color: colors.outlineVariant),
+        boxShadow: _surfaceShadow(alpha: 0.055, dy: 7),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3982,7 +4226,7 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
       minute: _minutesAfterMidnight % 60,
     );
     return AlertDialog(
-      title: const Text('Auto Backup While App Is Open'),
+      title: const Text('Auto backup while app is open'),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Column(
@@ -4498,9 +4742,16 @@ class _SearchPanel extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: maxPanelHeight),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         decoration: BoxDecoration(
-          color: _nihMist.withValues(alpha: 0.42),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              _nihMist.withValues(alpha: 0.55),
+              colors.surface.withValues(alpha: 0.96),
+            ],
+          ),
           border: Border(bottom: BorderSide(color: colors.outlineVariant)),
         ),
         child: SingleChildScrollView(
@@ -4766,8 +5017,9 @@ class _SearchSourceResultTile extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(_panelRadius),
         border: Border.all(color: colors.outlineVariant),
+        boxShadow: _surfaceShadow(alpha: 0.035, dy: 3),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
@@ -4910,8 +5162,7 @@ class _WideLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: _nihSurface,
+    return _WorkbenchBackground(
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
@@ -4979,8 +5230,11 @@ class _WorkspacePane extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(_panelRadius),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.86),
+        ),
+        boxShadow: _surfaceShadow(alpha: 0.055, dy: 7),
       ),
       child: child,
     );
@@ -5693,7 +5947,8 @@ class _BackupRunSummary extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.07),
-        border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+        borderRadius: BorderRadius.circular(_panelRadius),
+        border: Border.all(color: tone.withValues(alpha: 0.20)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -6409,7 +6664,14 @@ class _PageContextBar extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
       decoration: BoxDecoration(
-        color: colors.primaryContainer.withValues(alpha: 0.30),
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            colors.primaryContainer.withValues(alpha: 0.34),
+            colors.surface.withValues(alpha: 0.92),
+          ],
+        ),
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
       ),
       child: Column(
@@ -9908,9 +10170,16 @@ class _PaneHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
-        color: _nihMist.withValues(alpha: 0.66),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            _nihMist.withValues(alpha: 0.72),
+            colors.surface.withValues(alpha: 0.96),
+          ],
+        ),
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
       ),
       child: Row(
@@ -9920,8 +10189,9 @@ class _PaneHeader extends StatelessWidget {
             height: 30,
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(_panelRadius),
               border: Border.all(color: colors.primary.withValues(alpha: 0.18)),
+              boxShadow: _surfaceShadow(alpha: 0.035, dy: 2),
             ),
             child: Icon(icon, size: 17, color: colors.primary),
           ),
@@ -9959,9 +10229,26 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: colors.outline),
-            const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center),
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer.withValues(alpha: 0.42),
+                borderRadius: BorderRadius.circular(_panelRadius),
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: 0.14),
+                ),
+              ),
+              child: Icon(icon, size: 28, color: colors.primary),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+            ),
           ],
         ),
       ),

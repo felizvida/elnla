@@ -7,7 +7,7 @@ from pathlib import Path
 project = "BenchVault"
 author = "BenchVault contributors"
 copyright = "2026, BenchVault contributors"
-release = "1.0.18"
+release = "1.0.19"
 version = release
 
 site_url = "https://felizvida.github.io/elnla/"

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:benchvault/src/backup_models.dart';
 import 'package:benchvault/src/backup_service.dart';
+import 'package:benchvault/src/setup_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -73,6 +74,79 @@ void main() {
     expect(records, hasLength(1));
     expect(records.single.id, 'run_001_demo_lab');
   });
+
+  test(
+    'loadBackups scans only notebook records in configured backup roots',
+    () async {
+      final root = await Directory.systemTemp.createTemp(
+        'benchvault_scoped_record_test_',
+      );
+      final backupRoot = await Directory.systemTemp.createTemp(
+        'benchvault_scoped_record_root_',
+      );
+      addTearDown(() async {
+        if (await root.exists()) {
+          await root.delete(recursive: true);
+        }
+        if (await backupRoot.exists()) {
+          await backupRoot.delete(recursive: true);
+        }
+      });
+
+      final service = BackupService(root: root);
+      await service.saveBackupSettings(
+        BackupSettings.defaults(backupRoot.path),
+      );
+
+      Future<void> writeRecord(Directory directory, BackupRecord record) async {
+        await directory.create(recursive: true);
+        await File('${directory.path}/backup_record.json').writeAsString(
+          const JsonEncoder.withIndent('  ').convert(record.toJson()),
+        );
+      }
+
+      await writeRecord(
+        Directory('${backupRoot.path}/notebooks/demo/run_001'),
+        BackupRecord(
+          id: 'run_001_demo_lab',
+          notebookName: 'Demo Lab Notebook',
+          createdAt: DateTime.utc(2026, 5, 14),
+          archivePath: 'notebooks/demo/run_001/notebook.7z',
+          renderPath: 'notebooks/demo/run_001/render_notebook.json',
+          pageCount: 1,
+        ),
+      );
+      await writeRecord(
+        Directory('${backupRoot.path}/loose/run_002'),
+        BackupRecord(
+          id: 'run_002_loose',
+          notebookName: 'Loose Record',
+          createdAt: DateTime.utc(2026, 5, 15),
+          archivePath: 'loose/run_002/notebook.7z',
+          renderPath: 'loose/run_002/render_notebook.json',
+          pageCount: 1,
+        ),
+      );
+      await writeRecord(
+        Directory('${root.path}/backups/legacy/run_003'),
+        BackupRecord(
+          id: 'run_003_legacy',
+          notebookName: 'Legacy Record',
+          createdAt: DateTime.utc(2026, 5, 16),
+          archivePath: 'legacy/run_003/notebook.7z',
+          renderPath: 'legacy/run_003/render_notebook.json',
+          pageCount: 1,
+        ),
+      );
+
+      final records = await service.loadBackups();
+
+      expect(records.map((record) => record.id), [
+        'run_003_legacy',
+        'run_001_demo_lab',
+      ]);
+    },
+  );
 
   test('render notebooks reject missing or invalid createdAt', () {
     final valid = <String, Object?>{

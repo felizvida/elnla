@@ -64,6 +64,15 @@ class NotebookSearchService {
     }
 
     final contextHits = _contextHits(cleanQuery, chunks, filters);
+    if (contextHits.isEmpty) {
+      return NotebookSearchResult(
+        query: cleanQuery,
+        answer: _localAnswer(localHits, filters: filters),
+        hits: localHits,
+        usedOpenAi: false,
+        filters: filters,
+      );
+    }
     try {
       final answer = await _askOpenAi(
         query: cleanQuery,
@@ -136,22 +145,7 @@ class NotebookSearchService {
     List<NotebookSearchChunk> chunks,
     NotebookSearchFilters filters,
   ) {
-    final localHits = _rankLocal(query, chunks, filters: filters, limit: 24);
-    if (localHits.any((hit) => hit.score > 0)) {
-      return localHits;
-    }
-    final latest = [...chunks]
-      ..sort((a, b) => b.backupCreatedAt.compareTo(a.backupCreatedAt));
-    return latest
-        .take(24)
-        .map(
-          (chunk) => NotebookSearchHit(
-            chunk: chunk,
-            score: 0,
-            snippet: _snippet(chunk.text, const []),
-          ),
-        )
-        .toList();
+    return _rankLocal(query, chunks, filters: filters, limit: 24);
   }
 
   List<NotebookSearchHit> _rankLocal(

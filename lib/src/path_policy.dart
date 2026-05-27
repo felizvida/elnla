@@ -28,6 +28,9 @@ String? backupRootPathValidationError(String path) {
   if (!isAbsoluteBackupRootPath(cleanPath)) {
     return 'Choose a full folder path, not a relative name.';
   }
+  if (_isFilesystemRootPath(cleanPath)) {
+    return 'Choose a dedicated backup folder, not a drive or share root.';
+  }
   return null;
 }
 
@@ -38,4 +41,23 @@ String requireAbsoluteBackupRootPath(String path) {
     throw StateError(error);
   }
   return cleanPath;
+}
+
+bool _isFilesystemRootPath(String path) {
+  final normalized = path.trim().replaceAll(r'\', '/');
+  if (normalized == '/') {
+    return true;
+  }
+  if (RegExp(r'^[A-Za-z]:/?$').hasMatch(normalized)) {
+    return true;
+  }
+  if (normalized.startsWith('//')) {
+    final parts = normalized
+        .substring(2)
+        .split('/')
+        .where((part) => part.isNotEmpty)
+        .toList();
+    return parts.length <= 2;
+  }
+  return false;
 }

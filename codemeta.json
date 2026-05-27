@@ -2,7 +2,7 @@
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "name": "BenchVault",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "identifier": "https://doi.org/10.5281/zenodo.20329338",
   "description": "BenchVault is a public-beta desktop app for full-size LabArchives backup, offline read-only notebook review, attachment previews, local integrity checks, and optional AI-assisted search over backed-up content.",
   "codeRepository": "https://github.com/felizvida/elnla",
@@ -42,7 +42,7 @@
     }
   ],
   "copyrightYear": "2026",
-  "datePublished": "2026-05-25",
+  "datePublished": "2026-05-27",
   "developmentStatus": "active",
   "operatingSystem": [
     "macOS",

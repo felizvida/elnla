@@ -399,6 +399,60 @@ void main() {
     );
   });
 
+  test('latest backup run scan ignores symlinked manifests', () async {
+    if (Platform.isWindows) {
+      return;
+    }
+
+    final root = await Directory.systemTemp.createTemp(
+      'benchvault_run_symlink_test_',
+    );
+    final outside = await Directory.systemTemp.createTemp(
+      'benchvault_run_symlink_outside_',
+    );
+    addTearDown(() async {
+      if (await root.exists()) {
+        await root.delete(recursive: true);
+      }
+      if (await outside.exists()) {
+        await outside.delete(recursive: true);
+      }
+    });
+
+    final runsDir = Directory('${root.path}/backups/runs/2026/05/14');
+    await runsDir.create(recursive: true);
+    final realRun = BackupRunManifest(
+      id: 'real_run',
+      createdAt: DateTime.utc(2026, 5, 14),
+      completedAt: DateTime.utc(2026, 5, 14, 0, 1),
+      totalNotebookCount: 0,
+      records: const [],
+      outcomes: const [],
+      log: const [],
+    );
+    await File('${runsDir.path}/real_run.json').writeAsString(
+      const JsonEncoder.withIndent('  ').convert(realRun.toJson()),
+    );
+
+    final outsideRun = BackupRunManifest(
+      id: 'outside_run',
+      createdAt: DateTime.utc(2026, 5, 15),
+      completedAt: DateTime.utc(2026, 5, 15, 0, 1),
+      totalNotebookCount: 0,
+      records: const [],
+      outcomes: const [],
+      log: const [],
+    );
+    await File('${outside.path}/outside_run.json').writeAsString(
+      const JsonEncoder.withIndent('  ').convert(outsideRun.toJson()),
+    );
+    await Link('${runsDir.path}/outside_link').create(outside.path);
+
+    final latest = await BackupService(root: root).loadLatestBackupRun();
+
+    expect(latest?.id, 'real_run');
+  });
+
   test(
     'restoreAttachment copies backed-up original without overwriting',
     () async {
@@ -1041,6 +1095,22 @@ void main() {
     expect(updated.readablePath, isNot(startsWith(root.path)));
     expect(updated.searchIndexPath, isNot(startsWith(root.path)));
 
+    if (!Platform.isWindows) {
+      int permissionBits(FileSystemEntity entity) =>
+          entity.statSync().mode & 0x1ff;
+
+      expect(permissionBits(File('${runDir.path}/backup_record.json')), 0x180);
+      expect(permissionBits(Directory('${runDir.path}/readable')), 0x1c0);
+      expect(
+        permissionBits(File('${runDir.path}/readable/notebook.md')),
+        0x180,
+      );
+      expect(
+        permissionBits(File('${runDir.path}/readable/search_chunks.jsonl')),
+        0x180,
+      );
+    }
+
     final markdown = await File(
       '${root.path}/backups/${updated.readablePath}',
     ).readAsString();
@@ -1084,6 +1154,16 @@ void main() {
     );
     expect(verifiedOnlyResult.hits, isEmpty);
     expect(verifiedOnlyResult.answer, contains('selected search filters'));
+
+    await service.saveOpenAiSearchSettings(
+      const OpenAiSearchSettings(apiKey: 'test-ai-key', model: 'test-model'),
+    );
+    final noMatchWithAi = await NotebookSearchService(
+      service,
+    ).search('xqzvunmatchedtoken98765');
+    expect(noMatchWithAi.usedOpenAi, isFalse);
+    expect(noMatchWithAi.hits, isEmpty);
+    expect(noMatchWithAi.answer, 'No local matches found.');
   });
 
   test('integrity seal detects byte-level backup changes', () async {
